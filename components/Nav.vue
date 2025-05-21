@@ -29,6 +29,11 @@
         <b-icon-people />
         Chat (beta)
       </b-nav-item>
+      
+      <b-nav-item to="/time-reports">
+        <b-icon-stopwatch />
+        Time Reports
+      </b-nav-item>
     </b-nav>
     <ChatJitsiMeet />
   </b-container>
