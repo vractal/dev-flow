@@ -7,6 +7,7 @@ import './models/Comment'
 import './models/Profile'
 import './models/Organization'
 import './models/Report'
+import './models/TimeEntry'
 
 const isProduction = process.env.NODE_ENV === 'production'
 

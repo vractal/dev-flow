@@ -16,6 +16,18 @@
           <small>{{ cardDueDate }}</small></b-badge
         >
       </span>
+      <span class="ml-2">
+        <b-button 
+          v-b-tooltip.hover 
+          title="Start Timer" 
+          size="sm" 
+          variant="outline-primary" 
+          class="time-track-btn"
+          @click.stop="startTimer"
+        >
+          <b-icon icon="stopwatch"></b-icon>
+        </b-button>
+      </span>
     </div>
     <div class="pointer" @click="open()">
       <div v-if="multiple" class="mb-2">
@@ -237,6 +249,22 @@ export default {
     close() {
       this.$router.push(this.$route.path)
     },
+    async startTimer() {
+      try {
+        await this.$axios.$post('/api/time-entries/start', {
+          card: this.card._id,
+          description: ''
+        })
+        this.$toast.success('Timer started for: ' + this.card.title)
+      } catch (error) {
+        console.error('Error starting timer:', error)
+        if (error.response && error.response.data && error.response.data.runningTimer) {
+          this.$toast.error('You already have a running timer')
+        } else {
+          this.$toast.error('Failed to start timer')
+        }
+      }
+    },
   },
 }
 </script>
@@ -252,6 +280,11 @@ export default {
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-end;
+}
+.time-track-btn {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.7rem;
+  margin-top: 5px;
 }
 .estimateBadge {
   position: absolute;
