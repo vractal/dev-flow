@@ -3,14 +3,13 @@
     <b-navbar toggleable="md" variant="dark" type="dark">
       <b-container fluid>
         <b-navbar-brand to="/admin">
-          <div class="d-flex justify-content-center">
-            <Organization />
-          </div>
+          <Organization />
         </b-navbar-brand>
         <b-navbar-toggle target="header-menu" />
         <b-collapse id="header-menu" is-nav>
           <b-navbar-nav />
           <b-navbar-nav class="ml-auto">
+            <TimeTrackerHeader class="mr-3" />
             <b-nav-item-dropdown right>
               <template #button-content>
                 <Avatar :name="user.name" :src="user.avatarUrl" size="3rem" />
@@ -26,7 +25,13 @@
   </header>
 </template>
 <script>
+import TimeTrackerHeader from './TimeTrackerHeader.vue'
+
 export default {
+  components: {
+    TimeTrackerHeader,
+  },
+
   computed: {
     organization() {
       return this.$store.state.organization || {}

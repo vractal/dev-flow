@@ -2,6 +2,7 @@ export const state = () => ({
   organization: null,
   members: [],
   projects: [],
+  cards: [],
   repositories: [],
   clientPrepared: false,
   activeRoom: null,
@@ -18,6 +19,11 @@ export const getters = {
   members(state) {
     return state.organization?.members
   },
+  cardsByProject: (state) => (projectId) => {
+    return state.cards.filter(
+      (card) => card.project === projectId || card.project?._id === projectId
+    )
+  },
 }
 
 export const mutations = {
@@ -29,6 +35,9 @@ export const mutations = {
   },
   setProjects(state, projects) {
     state.projects = projects
+  },
+  setCards(state, cards) {
+    state.cards = cards
   },
   setRepositories(state, repositories) {
     state.repositories = repositories
@@ -72,6 +81,20 @@ export const actions = {
       )
       commit('setProjects', projects)
     }
+  },
+  async loadCards(
+    { commit, state },
+    { projectId = null, organizationId = null } = {}
+  ) {
+    const params = {}
+    if (projectId) params.project = projectId
+    if (organizationId || state.organization?.id) {
+      params.organization = organizationId || state.organization.id
+    }
+
+    const cards = await this.$axios.$get('/api/cards', { params })
+    commit('setCards', cards)
+    return cards
   },
   async loadOrganizations({ commit, auth }) {
     // const organization = await this.$axios.$get('/api/organizations/')
