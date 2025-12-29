@@ -1,5 +1,6 @@
 const express = require('express')
 const router = express.Router()
+const mongoose = require('mongoose')
 const TimeEntry = require('../models/TimeEntry')
 
 // Create a time entry
@@ -8,7 +9,12 @@ router.post('/', async (req, res) => {
     if (req.body.endTime === '' || req.body.endTime === 'null') {
       req.body.endTime = null
     }
-    const entry = new TimeEntry(req.body)
+    // Add userId from authenticated user (assuming req.user is set by auth middleware)
+    const entryData = {
+      ...req.body,
+      userId: req.user?._id || req.body.userId,
+    }
+    const entry = new TimeEntry(entryData)
     const saved = await entry.save()
     res.status(201).json(saved)
   } catch (err) {
@@ -20,13 +26,33 @@ router.get('/', async (req, res) => {
   console.log('➡️  Incoming request to GET /api/time-entries', req.query)
   try {
     const { start, end } = req.query
-    let filter = {}
+    const filter = {}
     if (start && end) {
       filter.startTime = { $gte: new Date(start), $lte: new Date(end) }
     }
+    if (req.query.cardId) {
+      if (!mongoose.Types.ObjectId.isValid(req.query.cardId)) {
+        return res.status(400).json({ error: 'Invalid cardId' })
+      }
+      filter.cardId = req.query.cardId
+    }
+    if (req.query.projectId) {
+      if (!mongoose.Types.ObjectId.isValid(req.query.projectId)) {
+        return res.status(400).json({ error: 'Invalid projectId' })
+      }
+      filter.projectId = req.query.projectId
+    }
+    if (req.query.userId) {
+      if (!mongoose.Types.ObjectId.isValid(req.query.userId)) {
+        return res.status(400).json({ error: 'Invalid userId' })
+      }
+      filter.userId = req.query.userId
+    }
+
     const entries = await TimeEntry.find(filter)
       .populate('cardId')
       .populate('projectId')
+      .populate('userId', 'name email username avatarUrl')
     res.json(entries)
   } catch (err) {
     res.status(500).json({ error: err.message })
@@ -39,6 +65,7 @@ router.get('/:id', async (req, res) => {
     const entry = await TimeEntry.findById(req.params.id)
       .populate('cardId')
       .populate('projectId')
+      .populate('userId', 'name email username avatarUrl')
     if (!entry) return res.status(404).json({ error: 'TimeEntry not found' })
     res.json(entry)
   } catch (err) {

@@ -80,5 +80,14 @@ const CardSchema = mongoose.Schema(
     toJSON: { virtuals: true },
   }
 )
+CardSchema.virtual('timeEntries', {
+  ref: 'TimeEntry',
+  localField: '_id',
+  foreignField: 'cardId',
+})
+
+CardSchema.set('toObject', { virtuals: true })
+CardSchema.set('toJSON', { virtuals: true })
+
 const Card = mongoose.models.Card || mongoose.model('Card', CardSchema)
 module.exports = Card

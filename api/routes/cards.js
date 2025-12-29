@@ -14,6 +14,7 @@ router.get('/', authenticated, (req, res) => {
   }
   Card.find(query)
     .populate('project')
+    .populate('timeEntries')
     .sort('order')
     .exec((err, cards) => {
       if (err) {
@@ -35,7 +36,9 @@ router.get('/my', authenticated, async (req, res) => {
       query.organization = req.query.organization
     }
 
-    const cards = await Card.find(query).populate('project')
+    const cards = await Card.find(query)
+      .populate('project')
+      .populate('timeEntries')
 
     const activeCards = cards.filter(
       (card) =>

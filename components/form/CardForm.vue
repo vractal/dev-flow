@@ -124,17 +124,28 @@
                 placeholder="Tempo estimado (horas)"
                 append="Horas"
               />
-            </div>
-            <div class="col-md-4">
               <small>Tempo gasto (horas)</small>
               <input
                 v-model="form.time_spent"
                 size="sm"
                 type="number"
-                placeholder="Tempo gasto (horas)"
+                placeholder="(Sistema antigo, legado)"
               />
             </div>
-            <div class="cold-md-4">&nbsp;</div>
+
+            <div class="col-md-4 d-flex flex-column justify-content-center">
+              <div
+                v-if="edit && edit.timeEntries && edit.timeEntries.length"
+                class="d-flex align-items-center justify-content-center mb-2"
+              >
+                <TimeEntriesPanel
+                  v-if="edit"
+                  :card-id="edit._id"
+                  :show-card="showTimeEntries"
+                  :entries="edit.timeEntries"
+                />
+              </div>
+            </div>
           </div>
         </div>
         <Upload
@@ -217,17 +228,18 @@
     </b-form>
   </ValidationObserver>
 </template>
-
 <script>
 import { ValidationObserver, ValidationProvider } from 'vee-validate'
 import { Mentionable } from 'vue-mention'
 import { apiDataToForm } from './utils'
 import columns from '@/content/columns.json'
+import TimeEntriesPanel from '@/components/TimeEntriesPanel.vue'
 export default {
   components: {
     ValidationObserver,
     ValidationProvider,
     Mentionable,
+    TimeEntriesPanel,
   },
   props: {
     project: {
@@ -260,6 +272,7 @@ export default {
         timeline: false,
       },
       newTag: '',
+      showTimeEntries: false,
     }
   },
   computed: {
@@ -285,12 +298,25 @@ export default {
       const projectTags = this.project ? this.project.tags : []
       return Array.from(new Set([...projectTags, ...this.form.tags]))
     },
+    totalTrackedTime() {
+      if (!this.edit || !this.edit.timeEntries || !this.edit.timeEntries.length)
+        return '0h'
+      const totalMs = this.edit.timeEntries.reduce((acc, e) => {
+        if (!e.startTime || !e.endTime) return acc
+        return acc + (new Date(e.endTime) - new Date(e.startTime))
+      }, 0)
+      const totalMinutes = Math.floor(totalMs / 60000)
+      const h = Math.floor(totalMinutes / 60)
+      const m = totalMinutes % 60
+      return h ? `${h}h ${m}m` : `${m}m`
+    },
   },
   created() {
     if (this.edit) {
       apiDataToForm(this.form, this.edit)
     }
   },
+
   methods: {
     currentDate() {
       const currentDate = new Date()
@@ -361,6 +387,9 @@ export default {
       } else {
         this.addTag(tag)
       }
+    },
+    openTimeEntries() {
+      this.showTimeEntries = true
     },
   },
 }

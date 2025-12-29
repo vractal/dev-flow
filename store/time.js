@@ -5,6 +5,7 @@ export const state = () => ({
   cards: [],
   loadingProjects: false,
   loadingCards: false,
+  elapsedSeconds: 0,
 })
 
 export const mutations = {
@@ -46,12 +47,23 @@ export const mutations = {
       state.activeEntry = null
     }
   },
+  SET_ELAPSED_SECONDS(state, seconds) {
+    state.elapsedSeconds = seconds
+  },
 }
 
 export const actions = {
-  async fetchEntries({ commit }, { start, end } = {}) {
+  async fetchEntries({ commit }, { start, end, userId } = {}) {
+    const params = {}
+    if (start && end) {
+      params.start = start
+      params.end = end
+    }
+    if (userId) {
+      params.userId = userId
+    }
     const res = await this.$axios.$get('/api/time-entries', {
-      params: start && end ? { start, end } : {},
+      params,
     })
     // Preserve full cardId/projectId objects if populated, fallback to ID or null
     commit(
@@ -61,6 +73,7 @@ export const actions = {
         cardId: e.cardId && e.cardId._id ? e.cardId : e.cardId || null,
         projectId:
           e.projectId && e.projectId._id ? e.projectId : e.projectId || null,
+        userId: e.userId && e.userId._id ? e.userId : e.userId || null,
       }))
     )
     const active = res.find((e) => !e.endTime)
@@ -71,13 +84,8 @@ export const actions = {
     commit('SET_LOADING_PROJECTS', true)
     try {
       const res = await this.$axios.$get('/api/projects')
-      console.log('[store/time] fetchProjects raw response:', res)
       const orgId = rootState.organization?.id
-      console.log('[store/time] organization id:', orgId)
-      const filtered = orgId
-        ? res.filter((p) => p.organizationId === orgId)
-        : res
-      console.log('[store/time] committing projects:', filtered)
+      const filtered = orgId ? res.filter((p) => p.organization === orgId) : res
       commit('SET_PROJECTS', filtered)
     } finally {
       commit('SET_LOADING_PROJECTS', false)
@@ -95,15 +103,51 @@ export const actions = {
       commit('SET_LOADING_CARDS', false)
     }
   },
-  async createEntry({ dispatch }, entry) {
+  async createEntry({ dispatch, rootState }, entry) {
     const payload = {
       ...entry,
       cardId: entry.cardId || null,
       projectId: entry.projectId || null,
+      userId: entry.userId || rootState.auth?.user?._id || null,
     }
     await this.$axios.$post('/api/time-entries', payload)
     // Refetch entries via Vuex to ensure populated project/card objects
     await dispatch('fetchEntries')
+  },
+  async startTracking({ dispatch, rootState }, entry) {
+    const payload = {
+      startTime: new Date(),
+      endTime: null,
+      description: entry.description || '',
+      cardId: entry.cardId || null,
+      projectId: entry.projectId || null,
+      tags: entry.tags || [],
+      userId: rootState.auth?.user?._id || null,
+    }
+    await this.$axios.$post('/api/time-entries', payload)
+    await dispatch('fetchEntries')
+  },
+  async stopTracking({ commit, state }) {
+    if (!state.activeEntry) return
+    const updated = { ...state.activeEntry, endTime: new Date() }
+    const res = await this.$axios.$put(
+      `/api/time-entries/${state.activeEntry._id}`,
+      updated
+    )
+    commit(
+      'SET_ENTRIES',
+      state.entries.map((e) =>
+        e._id === res._id
+          ? {
+              ...res,
+              cardId: res.cardId?._id || res.cardId || null,
+              projectId: res.projectId?._id || res.projectId || null,
+              userId: res.userId?._id || res.userId || null,
+            }
+          : e
+      )
+    )
+    commit('CLEAR_ACTIVE_ENTRY')
   },
   async stopEntry({ commit, state }) {
     if (!state.activeEntry) return
@@ -120,6 +164,7 @@ export const actions = {
               ...res,
               cardId: res.cardId?._id || res.cardId || null,
               projectId: res.projectId?._id || res.projectId || null,
+              userId: res.userId?._id || res.userId || null,
             }
           : e
       )
@@ -131,6 +176,7 @@ export const actions = {
       ...entry,
       cardId: entry.cardId || null,
       projectId: entry.projectId || null,
+      userId: entry.userId || null,
     }
     const res = await this.$axios.$put(
       `/api/time-entries/${entry._id}`,
@@ -143,12 +189,40 @@ export const actions = {
         res.projectId && res.projectId._id
           ? res.projectId
           : res.projectId || null,
+      userId: res.userId && res.userId._id ? res.userId : res.userId || null,
     })
     return res
   },
   async deleteEntry({ commit }, id) {
     await this.$axios.$delete(`/api/time-entries/${id}`)
     commit('REMOVE_ENTRY', id)
+  },
+
+  async fetchTimeEntriesByCard(_, cardId) {
+    const res = await this.$axios.$get('/api/time-entries', {
+      params: { cardId },
+    })
+    return res.map((e) => ({
+      ...e,
+      cardId: e.cardId && e.cardId._id ? e.cardId : e.cardId || null,
+      projectId:
+        e.projectId && e.projectId._id ? e.projectId : e.projectId || null,
+      userId: e.userId && e.userId._id ? e.userId : e.userId || null,
+    }))
+  },
+  async fetchTimeEntriesByUser({ commit }, userId) {
+    const res = await this.$axios.$get('/api/time-entries', {
+      params: { userId },
+    })
+    const entries = res.map((e) => ({
+      ...e,
+      cardId: e.cardId && e.cardId._id ? e.cardId : e.cardId || null,
+      projectId:
+        e.projectId && e.projectId._id ? e.projectId : e.projectId || null,
+      userId: e.userId && e.userId._id ? e.userId : e.userId || null,
+    }))
+    commit('SET_ENTRIES', entries)
+    return entries
   },
 }
 
@@ -164,6 +238,12 @@ export const getters = {
     const end = state.activeEntry.endTime
       ? new Date(state.activeEntry.endTime).getTime()
       : Date.now()
-    return Math.floor((end - start) / 1000)
+    return Math.max(0, Math.floor((end - start) / 1000))
+  },
+  getTimeEntriesByCardId: (state) => (cardId) => {
+    if (!cardId) return []
+    return state.entries.filter(
+      (e) => e.cardId === cardId || e.cardId?._id === cardId
+    )
   },
 }

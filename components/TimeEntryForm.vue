@@ -39,8 +39,8 @@
       <label class="form-label">Projeto</label>
       <div class="autocomplete-container">
         <input
-          type="text"
           v-model="projectSearch"
+          type="text"
           class="form-input autocomplete-input"
           placeholder="Buscar projeto..."
           @focus="showProjectDropdown = true"
@@ -91,8 +91,8 @@
       <label class="form-label">Cartão</label>
       <div class="autocomplete-container">
         <input
-          type="text"
           v-model="cardSearch"
+          type="text"
           class="form-input autocomplete-input"
           placeholder="Buscar cartão..."
           :disabled="!form.projectId"
@@ -192,6 +192,7 @@ export default {
         tags: [],
         cardId: '',
         projectId: '',
+        userId: '',
       },
       tagsInput: '',
       cardSearch: '',
@@ -219,6 +220,7 @@ export default {
             _id: newVal._id,
             cardId: newVal.cardId?._id || newVal.cardId || '',
             projectId: newVal.projectId?._id || newVal.projectId || '',
+            userId: newVal.userId?._id || newVal.userId || '',
           })
           this.tagsInput = (newVal.tags || []).join(', ')
           // populate search fields for editing
@@ -386,6 +388,7 @@ export default {
         tags: [],
         cardId: '',
         projectId: '',
+        userId: '',
       }
       this.tagsInput = ''
     },
@@ -417,6 +420,7 @@ export default {
         ...this.form,
         cardId: this.form.cardId || null,
         projectId: this.form.projectId || null,
+        userId: this.form.userId || this.$store.state.auth?.user?._id || null,
         startTime: this.form.startTime
           ? this.toISOStringFromLocal(this.form.startTime)
           : null,
@@ -442,17 +446,15 @@ export default {
         tags: [],
         cardId: '',
         projectId: '',
+        userId: '',
       }
       this.tagsInput = ''
     },
   },
-  mounted() {
-    console.log(
-      '[TimeEntryForm] Mounted with organization:',
-      this.$store.state.organization
-    )
-    // Load all cards initially for the organization
-    this.loadCards()
+  async mounted() {
+    // Load projects and cards
+    await this.$store.dispatch('loadProjects')
+    await this.loadCards()
   },
 }
 </script>

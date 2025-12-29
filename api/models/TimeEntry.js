@@ -1,19 +1,21 @@
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+const mongoose = require('mongoose')
+const { Schema } = mongoose
 
 const TimeEntrySchema = new Schema(
   {
     startTime: {
       type: Date,
       required: true,
+      index: true,
     },
     endTime: {
       type: Date,
       validate: {
-        validator: function (value) {
-          if (!value) return true; // faz sentido isso? ou melhor um isActive)
-          if (!(value instanceof Date) || !(this.startTime instanceof Date)) return false;
-          return value.getTime() > this.startTime.getTime();
+        validator(value) {
+          if (!value) return true // Allow null for active timers
+          if (!(value instanceof Date) || !(this.startTime instanceof Date))
+            return false
+          return value.getTime() > this.startTime.getTime()
         },
         message: 'endTime must be greater than startTime',
       },
@@ -21,26 +23,55 @@ const TimeEntrySchema = new Schema(
     description: {
       type: String,
       default: '',
+      trim: true,
     },
     tags: [
       {
         type: String,
+        trim: true,
       },
     ],
     cardId: {
       type: Schema.Types.ObjectId,
       ref: 'Card',
       required: false,
+      index: true,
     },
     projectId: {
       type: Schema.Types.ObjectId,
       ref: 'Project',
       required: false,
+      index: true,
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Profile',
+      required: true,
+      index: true,
     },
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
-);
+)
 
-module.exports = mongoose.model('TimeEntry', TimeEntrySchema);
+// Virtual for duration in seconds
+TimeEntrySchema.virtual('duration').get(function () {
+  if (!this.startTime) return 0
+  const end = this.endTime || new Date()
+  return Math.floor((end.getTime() - this.startTime.getTime()) / 1000)
+})
+
+// Virtual for checking if timer is active
+TimeEntrySchema.virtual('isActive').get(function () {
+  return !this.endTime
+})
+
+// Index for efficient queries
+TimeEntrySchema.index({ userId: 1, startTime: -1 })
+TimeEntrySchema.index({ projectId: 1, startTime: -1 })
+TimeEntrySchema.index({ cardId: 1, startTime: -1 })
+
+module.exports = mongoose.model('TimeEntry', TimeEntrySchema)

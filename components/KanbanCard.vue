@@ -48,11 +48,20 @@
           </small>
         </div>
       </div>
-      <p v-if="card.time_spent || card.time_estimate">
-        <small
-          ><b-icon-clock /> {{ card.time_spent || card.time_estimate }} h</small
-        >
-      </p>
+      <div
+        v-if="card.timeEntries && card.timeEntries.length"
+        class="d-flex align-items-center mb-2"
+      >
+        <b-icon-clock class="mr-1" />
+        <small>{{ totalTrackedTime }}</small>
+      </div>
+      <div
+        v-else-if="card.time_spent || card.time_estimate"
+        class="d-flex align-items-center mb-2"
+      >
+        <b-icon-clock class="mr-1" />
+        <small>{{ card.time_spent || card.time_estimate }} h</small>
+      </div>
     </div>
     <hr />
     <div class="d-flex justify-content-between align-items-center">
@@ -189,11 +198,17 @@ export default {
       })
       return statusList
     },
-  },
-  async created() {
-    // this.comments = await this.$axios.$get('/api/comments', {
-    //   params: { target: this.target },
-    // })
+    totalTrackedTime() {
+      if (!this.card.timeEntries || !this.card.timeEntries.length) return '0h'
+      const totalMs = this.card.timeEntries.reduce((acc, e) => {
+        if (!e.startTime || !e.endTime) return acc
+        return acc + (new Date(e.endTime) - new Date(e.startTime))
+      }, 0)
+      const totalMinutes = Math.floor(totalMs / 60000)
+      const h = Math.floor(totalMinutes / 60)
+      const m = totalMinutes % 60
+      return h ? `${h}h ${m}m` : `${m}m`
+    },
   },
   methods: {
     cardChanged(card) {

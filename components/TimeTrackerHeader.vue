@@ -3,8 +3,8 @@
     <span
       v-if="isTracking"
       class="entry-name clickable"
-      @click="openEditModal"
       :title="(activeEntry && activeEntry.description) || 'Clique para editar'"
+      @click="openEditModal"
     >
       {{ truncatedEntryName || 'Sem descrição' }}
     </span>
@@ -21,8 +21,8 @@
     }}</span>
     <b-icon icon="clock" scale="1.2"></b-icon>
     <button
-      @click="toggleTracking"
       :class="['track-btn', { tracking: isTracking }]"
+      @click="toggleTracking"
     >
       {{ isTracking ? '■' : '▶' }}
     </button>
@@ -64,7 +64,7 @@ export default {
     formattedElapsedTime() {
       if (!this.isTracking || !this.activeEntry) return ''
       const start = new Date(this.activeEntry.startTime).getTime()
-      const diff = this.now - start
+      const diff = Math.max(0, this.now - start)
       const totalSeconds = Math.floor(diff / 1000)
       const hours = Math.floor(totalSeconds / 3600)
         .toString()
@@ -147,67 +147,79 @@ export default {
   justify-content: flex-end;
   font-size: 0.875rem;
   color: #c9d1d9;
-  gap: 0.75rem;
+  gap: 0.875rem;
   margin-left: auto;
 }
 
 .track-btn {
-  padding: 0.375rem 0.75rem;
-  background-color: #02d35f;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #02d35f 0%, #01b84f 100%);
   color: #0d2c40;
   border: none;
-  border-radius: 0.25rem;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.15s ease-in-out;
-  box-shadow: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(2, 211, 95, 0.3);
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .track-btn:hover {
-  background-color: #01b84f;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(2, 211, 95, 0.2);
+  background: linear-gradient(135deg, #01b84f 0%, #019a42 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(2, 211, 95, 0.4);
 }
 
 .track-btn.tracking {
-  background-color: #dc3545;
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
   color: #fff;
+  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
 }
 
 .track-btn.tracking:hover {
-  background-color: #c82333;
-  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+  background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
 }
 
 .track-btn:active {
   transform: translateY(0);
-  box-shadow: none;
 }
 
 .time-display {
-  font-weight: 600;
+  font-weight: 700;
   color: #02d35f;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.5px;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
   white-space: nowrap;
+  text-shadow: 0 0 10px rgba(2, 211, 95, 0.3);
+  font-variant-numeric: tabular-nums;
 }
 
 .entry-input {
-  background: transparent;
-  border: none;
-  color: #8b949e;
-  font-size: 0.8rem;
-  font-style: italic;
+  background: rgba(13, 17, 23, 0.6);
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #f0f6fc;
+  font-size: 0.875rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 220px;
   outline: none;
-  padding: 0;
+  padding: 0.375rem 0.75rem;
   margin: 0;
+  transition: all 0.3s ease;
+}
+
+.entry-input:focus {
+  border-color: #02d35f;
+  box-shadow: 0 0 0 2px rgba(2, 211, 95, 0.1);
+  background: rgba(13, 17, 23, 0.9);
 }
 
 .entry-input::placeholder {
@@ -222,19 +234,19 @@ export default {
 
 .entry-name {
   color: #8b949e;
-  font-size: 0.8rem;
-  font-style: italic;
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 220px;
   padding: 0;
   margin: 0;
 }
 
 .entry-name.clickable {
   cursor: pointer;
-  transition: color 0.15s ease-in-out;
+  transition: all 0.3s ease;
 }
 
 .entry-name.clickable:hover {
