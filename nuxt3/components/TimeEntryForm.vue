@@ -1,0 +1,683 @@
+<template>
+  <div class="entry-form">
+    <!-- Header with duration display -->
+    <div class="form-header">
+      <div class="duration-display">
+        <span class="duration-value">{{ formattedDuration }}</span>
+        <span class="duration-label">duracao</span>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="field">
+      <input
+        v-model="form.description"
+        type="text"
+        class="description-input"
+        placeholder="O que voce fez?"
+        autofocus
+      />
+    </div>
+
+    <!-- Date and Time row -->
+    <div class="time-row">
+      <div class="time-field">
+        <label>Data</label>
+        <input v-model="dateValue" type="date" />
+      </div>
+      <div class="time-field">
+        <label>Inicio</label>
+        <input v-model="startTimeValue" type="time" />
+      </div>
+      <div class="time-field">
+        <label>Fim</label>
+        <input v-model="endTimeValue" type="time" />
+      </div>
+    </div>
+
+    <!-- Project selector -->
+    <div class="field">
+      <label class="field-label">
+        <span class="label-prefix">@</span> Projeto
+      </label>
+      <div class="select-container">
+        <input
+          v-model="projectSearch"
+          type="text"
+          class="select-input"
+          placeholder="Selecionar projeto..."
+          @focus="showProjectDropdown = true"
+          @blur="handleProjectBlur"
+        />
+        <button
+          v-if="form.projectId"
+          class="clear-btn"
+          type="button"
+          @mousedown.prevent="clearProject"
+        >
+          <i class="pi pi-times" />
+        </button>
+        <div v-if="showProjectDropdown && filteredProjects.length" class="dropdown">
+          <button
+            v-for="project in filteredProjects"
+            :key="project._id"
+            class="dropdown-item"
+            @mousedown.prevent="selectProject(project)"
+          >
+            <span class="project-dot" :style="{ background: project.color || '#02d35f' }" />
+            {{ project.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card selector -->
+    <div class="field">
+      <label class="field-label">
+        <span class="label-prefix card">!</span> Card
+      </label>
+      <div class="select-container">
+        <input
+          v-model="cardSearch"
+          type="text"
+          class="select-input"
+          :placeholder="form.projectId ? 'Vincular card...' : 'Selecione um projeto primeiro'"
+          :disabled="!form.projectId"
+          @focus="showCardDropdown = true"
+          @blur="handleCardBlur"
+        />
+        <button
+          v-if="form.cardId"
+          class="clear-btn"
+          type="button"
+          @mousedown.prevent="clearCard"
+        >
+          <i class="pi pi-times" />
+        </button>
+        <div v-if="showCardDropdown && filteredCards.length" class="dropdown">
+          <button
+            v-for="card in filteredCards"
+            :key="card._id"
+            class="dropdown-item"
+            @mousedown.prevent="selectCard(card)"
+          >
+            {{ card.title }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="field">
+      <label class="field-label">
+        <span class="label-prefix tag">#</span> Tags
+      </label>
+      <div class="tags-container">
+        <span v-for="(tag, i) in tagsArray" :key="i" class="tag-chip">
+          {{ tag }}
+          <button type="button" @click="removeTag(i)">
+            <i class="pi pi-times" />
+          </button>
+        </span>
+        <input
+          v-model="tagInput"
+          type="text"
+          class="tag-input"
+          placeholder="Adicionar tag..."
+          @keydown.enter.prevent="addTag"
+          @keydown.tab.prevent="addTag"
+          @keydown.backspace="handleTagBackspace"
+        />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button v-if="isEdit" type="button" class="btn-delete" @click="deleteEntry">
+        <i class="pi pi-trash" />
+        Excluir
+      </button>
+      <button type="button" class="btn-save" :disabled="!isValid" @click="saveEntry">
+        <i class="pi pi-check" />
+        Salvar
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { useTimeStore } from '~/stores/time'
+import { useMainStore } from '~/stores/main'
+
+const props = defineProps({
+  entry: { type: Object, default: null },
+})
+
+const emit = defineEmits(['saved', 'close'])
+
+const { user } = useAuth()
+const timeStore = useTimeStore()
+const mainStore = useMainStore()
+
+const form = ref({
+  description: '',
+  startTime: '',
+  endTime: '',
+  projectId: '',
+  cardId: '',
+  userId: '',
+  _id: null,
+})
+
+const dateValue = ref('')
+const startTimeValue = ref('')
+const endTimeValue = ref('')
+const projectSearch = ref('')
+const cardSearch = ref('')
+const tagInput = ref('')
+const tagsArray = ref([])
+const showProjectDropdown = ref(false)
+const showCardDropdown = ref(false)
+
+const isEdit = computed(() => !!props.entry)
+
+const projectsList = computed(() => mainStore.projects || [])
+const cardsList = computed(() => {
+  if (!form.value.projectId) return []
+  return mainStore.cardsByProject(form.value.projectId)
+})
+
+const filteredProjects = computed(() => {
+  const q = projectSearch.value.toLowerCase()
+  return projectsList.value.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8)
+})
+
+const filteredCards = computed(() => {
+  const q = cardSearch.value.toLowerCase()
+  return cardsList.value.filter((c) => c.title.toLowerCase().includes(q)).slice(0, 8)
+})
+
+const isValid = computed(() => dateValue.value && startTimeValue.value)
+
+const formattedDuration = computed(() => {
+  if (!startTimeValue.value || !endTimeValue.value) return '0h 0m'
+  const [sh, sm] = startTimeValue.value.split(':').map(Number)
+  const [eh, em] = endTimeValue.value.split(':').map(Number)
+  let mins = (eh * 60 + em) - (sh * 60 + sm)
+  if (mins < 0) mins += 24 * 60
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  return `${h}h ${m}m`
+})
+
+watch(() => props.entry, (val) => {
+  if (val) {
+    form.value = {
+      description: val.description || '',
+      projectId: val.projectId?._id || val.projectId || '',
+      cardId: val.cardId?._id || val.cardId || '',
+      userId: val.userId?._id || val.userId || '',
+      _id: val._id || null,
+    }
+    tagsArray.value = val.tags ? [...val.tags] : []
+
+    if (val.startTime) {
+      const start = new Date(val.startTime)
+      dateValue.value = start.toISOString().split('T')[0]
+      startTimeValue.value = start.toTimeString().slice(0, 5)
+    }
+    if (val.endTime) {
+      const end = new Date(val.endTime)
+      endTimeValue.value = end.toTimeString().slice(0, 5)
+    }
+
+    const proj = projectsList.value.find((p) => p._id === form.value.projectId)
+    if (proj) projectSearch.value = proj.name
+
+    const card = cardsList.value.find((c) => c._id === form.value.cardId)
+    if (card) cardSearch.value = card.title
+  }
+}, { immediate: true })
+
+function handleProjectBlur() {
+  setTimeout(() => { showProjectDropdown.value = false }, 150)
+}
+
+function handleCardBlur() {
+  setTimeout(() => { showCardDropdown.value = false }, 150)
+}
+
+function selectProject(project) {
+  form.value.projectId = project._id
+  projectSearch.value = project.name
+  showProjectDropdown.value = false
+  form.value.cardId = ''
+  cardSearch.value = ''
+}
+
+function clearProject() {
+  form.value.projectId = ''
+  projectSearch.value = ''
+  form.value.cardId = ''
+  cardSearch.value = ''
+}
+
+function selectCard(card) {
+  form.value.cardId = card._id
+  cardSearch.value = card.title
+  showCardDropdown.value = false
+}
+
+function clearCard() {
+  form.value.cardId = ''
+  cardSearch.value = ''
+}
+
+function addTag() {
+  const tag = tagInput.value.trim()
+  if (tag && !tagsArray.value.includes(tag)) {
+    tagsArray.value.push(tag)
+  }
+  tagInput.value = ''
+}
+
+function removeTag(index) {
+  tagsArray.value.splice(index, 1)
+}
+
+function handleTagBackspace() {
+  if (!tagInput.value && tagsArray.value.length) {
+    tagsArray.value.pop()
+  }
+}
+
+async function saveEntry() {
+  if (!isValid.value) return
+
+  const startDateTime = new Date(`${dateValue.value}T${startTimeValue.value}`)
+  const endDateTime = endTimeValue.value
+    ? new Date(`${dateValue.value}T${endTimeValue.value}`)
+    : null
+
+  const payload = {
+    ...form.value,
+    tags: [...tagsArray.value],
+    startTime: startDateTime.toISOString(),
+    endTime: endDateTime ? endDateTime.toISOString() : null,
+    projectId: form.value.projectId || null,
+    cardId: form.value.cardId || null,
+    userId: form.value.userId || user.value?._id || null,
+  }
+
+  if (form.value._id) {
+    await timeStore.updateEntry(payload)
+  } else {
+    await timeStore.createEntry(payload)
+  }
+
+  await timeStore.fetchEntries()
+  emit('saved')
+}
+
+async function deleteEntry() {
+  if (!form.value._id) return
+  if (!confirm('Excluir esta entrada?')) return
+  await timeStore.deleteEntry(form.value._id)
+  await timeStore.fetchEntries()
+  emit('close')
+}
+
+onMounted(async () => {
+  await mainStore.loadProjects()
+  await mainStore.loadCards()
+})
+</script>
+
+<style scoped>
+.entry-form {
+  padding: 24px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #21262d;
+}
+
+.duration-display {
+  text-align: center;
+}
+
+.duration-value {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 600;
+  font-family: 'Monaco', monospace;
+  color: #02d35f;
+  letter-spacing: -1px;
+}
+
+.duration-label {
+  display: block;
+  font-size: 0.7rem;
+  color: #6e7681;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.description-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  color: #c9d1d9;
+  font-size: 1rem;
+  transition: border-color 0.15s;
+}
+
+.description-input:focus {
+  outline: none;
+  border-color: #02d35f;
+}
+
+.description-input::placeholder {
+  color: #6e7681;
+}
+
+.time-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.time-field label {
+  font-size: 0.7rem;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.time-field input {
+  padding: 10px 12px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #c9d1d9;
+  font-size: 0.9rem;
+}
+
+.time-field input:focus {
+  outline: none;
+  border-color: #02d35f;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.label-prefix {
+  font-weight: 700;
+  color: #02d35f;
+}
+
+.label-prefix.card {
+  color: #58a6ff;
+}
+
+.label-prefix.tag {
+  color: #8b949e;
+}
+
+.select-container {
+  position: relative;
+}
+
+.select-input {
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #c9d1d9;
+  font-size: 0.9rem;
+}
+
+.select-input:focus {
+  outline: none;
+  border-color: #02d35f;
+}
+
+.select-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.select-input::placeholder {
+  color: #6e7681;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #6e7681;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.clear-btn:hover {
+  color: #f85149;
+  background: rgba(248, 81, 73, 0.1);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #30363d;
+  color: #c9d1d9;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background: rgba(2, 211, 95, 0.1);
+  color: #02d35f;
+}
+
+.project-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  min-height: 42px;
+  align-items: center;
+}
+
+.tags-container:focus-within {
+  border-color: #02d35f;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(2, 211, 95, 0.15);
+  color: #02d35f;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.tag-chip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.7;
+}
+
+.tag-chip button:hover {
+  opacity: 1;
+}
+
+.tag-input {
+  flex: 1;
+  min-width: 80px;
+  background: none;
+  border: none;
+  color: #c9d1d9;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.tag-input::placeholder {
+  color: #6e7681;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #21262d;
+}
+
+.btn-save,
+.btn-delete {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-save {
+  background: #02d35f;
+  color: #0d1117;
+}
+
+.btn-save:hover:not(:disabled) {
+  background: #01b850;
+}
+
+.btn-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-delete {
+  background: none;
+  border: 1px solid #30363d;
+  color: #8b949e;
+}
+
+.btn-delete:hover {
+  border-color: #f85149;
+  color: #f85149;
+  background: rgba(248, 81, 73, 0.1);
+}
+
+/* Scrollbar */
+.dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdown::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 3px;
+}
+
+@media (max-width: 480px) {
+  .entry-form {
+    padding: 16px;
+  }
+
+  .time-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .duration-value {
+    font-size: 2rem;
+  }
+}
+</style>

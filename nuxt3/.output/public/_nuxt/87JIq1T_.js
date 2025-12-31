@@ -1,0 +1,1 @@
+import{_ as t,c as a,o,aw as s}from"./BMJN4G4y.js";const c={},n={class:"main bg-dark"};function r(e,d){return o(),a("div",n,[s(e.$slots,"default",{},void 0,!0)])}const f=t(c,[["render",r],["__scopeId","data-v-25a88cf2"]]);export{f as default};

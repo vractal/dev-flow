@@ -1,0 +1,179 @@
+<template>
+  <div class="login-page">
+    <div class="login-container">
+      <div class="login-header">
+        <h1 class="text-2xl font-bold">DevFlow</h1>
+        <p class="text-muted">Sign in to your account</p>
+      </div>
+
+      <form class="login-form" @submit.prevent="handleSubmit">
+        <div class="field mb-3">
+          <label for="email" class="d-block mb-1 text-sm">Email</label>
+          <InputText
+            id="email"
+            v-model="form.email"
+            type="email"
+            placeholder="you@example.com"
+            class="w-full"
+            :class="{ 'p-invalid': errors.email }"
+          />
+          <small v-if="errors.email" class="text-danger">{{ errors.email }}</small>
+        </div>
+
+        <div class="field mb-3">
+          <label for="password" class="d-block mb-1 text-sm">Password</label>
+          <Password
+            id="password"
+            v-model="form.password"
+            placeholder="Enter password"
+            :feedback="false"
+            toggle-mask
+            class="w-full"
+            input-class="w-full"
+            :class="{ 'p-invalid': errors.password }"
+          />
+          <small v-if="errors.password" class="text-danger">{{ errors.password }}</small>
+        </div>
+
+        <div v-if="errorMessage" class="error-message mb-3">
+          <i class="pi pi-exclamation-circle" />
+          {{ errorMessage }}
+        </div>
+
+        <Button
+          type="submit"
+          label="Sign In"
+          severity="success"
+          class="w-full"
+          :loading="loading"
+        />
+      </form>
+
+      <div class="login-footer">
+        <p class="text-muted text-sm">
+          Don't have an account?
+          <NuxtLink to="/register" class="text-primary">Sign up</NuxtLink>
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+  layout: 'auth',
+})
+
+const { login, isLoggedIn } = useAuth()
+const router = useRouter()
+
+// Redirect if already logged in
+if (isLoggedIn.value) {
+  router.push('/')
+}
+
+const form = ref({
+  email: '',
+  password: '',
+})
+
+const errors = ref({
+  email: '',
+  password: '',
+})
+
+const errorMessage = ref('')
+const loading = ref(false)
+
+function validate() {
+  errors.value = { email: '', password: '' }
+  let valid = true
+
+  if (!form.value.email) {
+    errors.value.email = 'Email is required'
+    valid = false
+  }
+
+  if (!form.value.password) {
+    errors.value.password = 'Password is required'
+    valid = false
+  }
+
+  return valid
+}
+
+async function handleSubmit() {
+  if (!validate()) return
+
+  loading.value = true
+  errorMessage.value = ''
+
+  const result = await login(form.value.email, form.value.password)
+
+  loading.value = false
+
+  if (result.success) {
+    router.push('/')
+  } else {
+    errorMessage.value = result.error || 'Login failed'
+  }
+}
+</script>
+
+<style scoped lang="scss">
+@use '~/assets/css/variables' as *;
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $black;
+  padding: 1rem;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  background: $dark;
+  border: 1px solid $gray1;
+  border-radius: $radius-lg;
+  padding: 2rem;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+
+  h1 {
+    color: $primary;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.login-form {
+  .field {
+    label {
+      color: $gray2;
+      font-weight: 500;
+    }
+  }
+}
+
+.error-message {
+  background: rgba($danger, 0.1);
+  border: 1px solid $danger;
+  border-radius: $radius-md;
+  padding: 0.75rem 1rem;
+  color: $danger;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.login-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+</style>

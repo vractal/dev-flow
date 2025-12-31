@@ -1,0 +1,473 @@
+<template>
+  <header class="app-header">
+    <div class="header-content">
+      <!-- Left: Logo + Nav -->
+      <div class="header-left">
+        <NuxtLink to="/admin" class="brand-link">
+          <Logo class="logo" />
+        </NuxtLink>
+
+        <!-- Navigation Tabs -->
+        <nav class="header-nav">
+          <NuxtLink to="/admin" class="nav-item">
+            <i class="pi pi-chart-bar" />
+            <span class="nav-label">Dashboard</span>
+          </NuxtLink>
+
+          <NuxtLink v-if="projects" to="/projects" class="nav-item" :class="{ 'projects-active': isProjectsActive }">
+            <i class="pi pi-th-large" />
+            <span class="nav-label">Projetos</span>
+            <Badge v-if="projects.length" :value="projects.length" severity="secondary" class="nav-badge" />
+          </NuxtLink>
+
+          <NuxtLink to="/wiki" class="nav-item" :class="{ 'wiki-active': isWikiActive }">
+            <i class="pi pi-book" />
+            <span class="nav-label">Wiki</span>
+          </NuxtLink>
+
+          <NuxtLink v-if="members" to="/pessoas" class="nav-item">
+            <i class="pi pi-users" />
+            <span class="nav-label">Pessoas</span>
+            <Badge v-if="members.length" :value="members.length" severity="secondary" class="nav-badge" />
+          </NuxtLink>
+
+          <NuxtLink v-if="isChatEnabled" to="/chat/index" class="nav-item">
+            <i class="pi pi-comments" />
+            <span class="nav-label">Chat</span>
+          </NuxtLink>
+        </nav>
+      </div>
+
+      <!-- Right: Tempo Tab with Timer + Org Avatar (with dropdown) -->
+      <div class="header-right">
+        <div class="tempo-wrapper" @mouseenter="showTracker = true" @mouseleave="showTracker = false">
+          <Transition name="tracker-slide">
+            <div v-if="showTracker || isTracking" class="tracker-container">
+              <TimeTrackerHeader />
+            </div>
+          </Transition>
+          <NuxtLink to="/time" :class="['nav-item', 'tempo-tab', { tracking: isTracking }]">
+            <i class="pi pi-clock" />
+            <span class="nav-label">Tempo</span>
+            <span v-if="isTracking" class="tracking-indicator" />
+          </NuxtLink>
+        </div>
+
+        <!-- Org Avatar with Dropdown -->
+        <div v-if="organization" class="org-dropdown" @click="toggleMenu">
+          <AppAvatar
+            :src="organization.avatarUrl"
+            :name="organization.name"
+            size="42px"
+          />
+        </div>
+
+        <!-- Custom Dropdown Menu -->
+        <Teleport to="body">
+          <Transition name="dropdown">
+            <div v-if="showMenu" class="menu-overlay" @click="showMenu = false">
+              <div class="menu-dropdown" @click.stop>
+                <!-- Org Header -->
+                <div class="menu-org-header">
+                  <AppAvatar
+                    :src="organization?.avatarUrl"
+                    :name="organization?.name"
+                    size="32px"
+                  />
+                  <span class="menu-org-name">{{ organization?.name }}</span>
+                </div>
+
+                <!-- Menu Items -->
+                <button class="menu-item" @click="navigateAndClose('/organizations')">
+                  <i class="pi pi-building" />
+                  <span>Organizacoes</span>
+                </button>
+
+                <div class="menu-divider" />
+
+                <!-- User Profile Link -->
+                <NuxtLink to="/profile" class="menu-user-item" @click="showMenu = false">
+                  <AppAvatar :name="user?.name" :src="user?.avatarUrl" size="32px" />
+                  <div class="menu-user-info">
+                    <span class="menu-user-name">{{ user?.name || user?.email }}</span>
+                    <span class="menu-user-label">Meu Perfil</span>
+                  </div>
+                </NuxtLink>
+
+                <div class="menu-divider" />
+
+                <button class="menu-item menu-item-danger" @click="handleLogout">
+                  <i class="pi pi-sign-out" />
+                  <span>Sair</span>
+                </button>
+              </div>
+            </div>
+          </Transition>
+        </Teleport>
+      </div>
+    </div>
+  </header>
+</template>
+
+<script setup lang="ts">
+import { useMainStore } from '~/stores/main'
+import { useTimeStore } from '~/stores/time'
+
+const { user, logout: authLogout } = useAuth()
+const { isChatEnabled } = useFeatures()
+const mainStore = useMainStore()
+const timeStore = useTimeStore()
+const route = useRoute()
+
+const showMenu = ref(false)
+const showTracker = ref(false)
+
+const organization = computed(() => mainStore.organization)
+const projects = computed(() => mainStore.projects)
+const members = computed(() => mainStore.organization?.members || [])
+const isTracking = computed(() => timeStore.isTracking)
+const isWikiActive = computed(() => route.path.startsWith('/wiki'))
+const isProjectsActive = computed(() => route.path.startsWith('/projects'))
+
+function toggleMenu() {
+  showMenu.value = !showMenu.value
+}
+
+function navigateAndClose(path: string) {
+  showMenu.value = false
+  navigateTo(path)
+}
+
+async function handleLogout() {
+  showMenu.value = false
+  await authLogout()
+  nextTick(() => {
+    localStorage.clear()
+    window.location.reload()
+  })
+}
+</script>
+
+<style scoped>
+.app-header {
+  background: #0d1117;
+  border-bottom: 1px solid #30363d;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 64px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo {
+  height: 32px;
+  width: auto;
+}
+
+/* Navigation */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid #30363d;
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  color: #8b949e;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.nav-item i {
+  font-size: 1.1rem;
+}
+
+.nav-item:hover {
+  background: #21262d;
+  color: #c9d1d9;
+}
+
+.nav-item.router-link-active,
+.nav-item.router-link-exact-active,
+.nav-item.wiki-active,
+.nav-item.projects-active {
+  background: rgba(2, 211, 95, 0.1);
+  color: #02d35f;
+}
+
+.nav-badge {
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Tempo Wrapper with Tracker */
+.tempo-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.tracker-container {
+  display: flex;
+  align-items: center;
+  padding-right: 0.75rem;
+  margin-right: 0.5rem;
+  border-right: 1px solid #30363d;
+}
+
+.tempo-tab {
+  position: relative;
+}
+
+.tempo-tab.tracking {
+  color: #02d35f;
+}
+
+.tempo-tab.tracking i {
+  color: #02d35f;
+}
+
+.tracking-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background: #f85149;
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}
+
+/* Tracker slide transition */
+.tracker-slide-enter-active,
+.tracker-slide-leave-active {
+  transition: all 0.2s ease;
+}
+
+.tracker-slide-enter-from,
+.tracker-slide-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.org-dropdown {
+  cursor: pointer;
+  border-radius: 50%;
+  transition: opacity 0.15s;
+}
+
+.org-dropdown:hover {
+  opacity: 0.8;
+}
+
+/* Dropdown Menu */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
+.menu-dropdown {
+  position: fixed;
+  top: 72px;
+  right: 1.5rem;
+  width: 280px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.menu-org-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #0d1117;
+  border-bottom: 1px solid #30363d;
+}
+
+.menu-org-name {
+  color: #f0f6fc;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.menu-user-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.menu-user-item:hover {
+  background: #21262d;
+}
+
+.menu-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.menu-user-name {
+  color: #c9d1d9;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.menu-user-label {
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+
+.menu-divider {
+  height: 1px;
+  background: #21262d;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  color: #c9d1d9;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: #21262d;
+}
+
+.menu-item i {
+  font-size: 1rem;
+  color: #8b949e;
+  width: 20px;
+}
+
+.menu-item-danger:hover {
+  background: rgba(248, 81, 73, 0.1);
+  color: #f85149;
+}
+
+.menu-item-danger:hover i {
+  color: #f85149;
+}
+
+/* Dropdown transitions */
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: opacity 0.15s ease;
+}
+
+.dropdown-enter-active .menu-dropdown,
+.dropdown-leave-active .menu-dropdown {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+}
+
+.dropdown-enter-from .menu-dropdown,
+.dropdown-leave-to .menu-dropdown {
+  transform: translateY(-8px);
+  opacity: 0;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .nav-label {
+    display: none;
+  }
+
+  .nav-item {
+    padding: 0.625rem;
+  }
+
+  .nav-item i {
+    font-size: 1.2rem;
+  }
+
+  .tempo-tab .nav-label {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-nav {
+    display: none;
+  }
+
+  .menu-dropdown {
+    right: 1rem;
+    width: 260px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tempo-wrapper {
+    display: none;
+  }
+
+  .menu-dropdown {
+    right: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+  }
+}
+</style>

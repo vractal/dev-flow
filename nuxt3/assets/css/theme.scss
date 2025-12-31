@@ -1,0 +1,434 @@
+@use 'sass:color';
+@use 'variables' as *;
+
+// PrimeVue Dark Theme CSS Variables
+:root {
+  // Primary
+  --p-primary-color: #{$primary};
+  --p-primary-contrast-color: #{$dark};
+  --p-primary-hover-color: #{$primary-light};
+  --p-primary-active-color: #{$primary-dark};
+
+  // Surface colors (backgrounds)
+  --p-surface-0: #{$black};
+  --p-surface-50: #{$dark};
+  --p-surface-100: #{$gray1};
+  --p-surface-200: #{$gray1};
+  --p-surface-300: #{$gray2};
+  --p-surface-400: #{$gray2};
+  --p-surface-500: #{$gray3};
+  --p-surface-600: #{$gray3};
+  --p-surface-700: #{$gray3};
+  --p-surface-800: #{$gray4};
+  --p-surface-900: #{$gray4};
+  --p-surface-950: #{$gray4};
+
+  // Content colors
+  --p-content-background: #{$dark};
+  --p-content-border-color: #{$gray1};
+  --p-content-color: #{$gray3};
+  --p-content-hover-background: #{$gray1};
+  --p-content-hover-color: #{$gray4};
+
+  // Text colors
+  --p-text-color: #{$gray3};
+  --p-text-muted-color: #{$gray2};
+
+  // Form field colors
+  --p-form-field-background: #{$dark};
+  --p-form-field-border-color: #{$gray1};
+  --p-form-field-color: #{$gray3};
+  --p-form-field-focus-border-color: #{$primary};
+  --p-form-field-hover-border-color: #{$gray2};
+  --p-form-field-placeholder-color: #{$gray2};
+
+  // Overlay colors (dialogs, dropdowns)
+  --p-overlay-background: #{$dark};
+  --p-overlay-border-color: #{$gray1};
+
+  // Mask (modal backdrop)
+  --p-mask-background: rgba(0, 0, 0, 0.85);
+
+  // Focus ring
+  --p-focus-ring-color: #{$primary};
+  --p-focus-ring-width: 2px;
+  --p-focus-ring-style: solid;
+  --p-focus-ring-offset: 2px;
+
+  // Highlight (selected items)
+  --p-highlight-background: rgba(2, 211, 95, 0.16);
+  --p-highlight-color: #{$primary};
+  --p-highlight-focus-background: rgba(2, 211, 95, 0.24);
+  --p-highlight-focus-color: #{$primary-light};
+
+  // Border radius
+  --p-border-radius: #{$radius-md};
+  --p-rounded-base: #{$radius-md};
+}
+
+// Body base styles
+body {
+  background-color: $black;
+  color: $gray3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+// PrimeVue Component Overrides
+
+// Button
+.p-button {
+  font-weight: 500;
+  transition: all $transition-fast;
+
+  &.p-button-success {
+    background: $primary;
+    border-color: $primary;
+    color: $dark;
+
+    &:hover {
+      background: $primary-light;
+      border-color: $primary-light;
+    }
+  }
+
+  &.p-button-secondary {
+    background: $gray1;
+    border-color: $gray1;
+    color: $gray3;
+
+    &:hover {
+      background: color.adjust($gray1, $lightness: 5%);
+    }
+  }
+
+  &.p-button-text {
+    color: $gray3;
+
+    &:hover {
+      background: rgba($gray3, 0.1);
+    }
+  }
+
+  &.p-button-outlined {
+    border-color: $gray1;
+    color: $gray3;
+
+    &:hover {
+      background: rgba($gray3, 0.1);
+    }
+
+    &.p-button-success {
+      border-color: $primary;
+      color: $primary;
+
+      &:hover {
+        background: rgba($primary, 0.1);
+      }
+    }
+  }
+}
+
+// Dialog (Modal)
+.p-dialog {
+  background: $dark;
+  border: 1px solid $gray1;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+
+  .p-dialog-header {
+    background: $dark;
+    border-bottom: 1px solid $gray1;
+    color: $gray3;
+    padding: 1.25rem 1.5rem;
+
+    .p-dialog-title {
+      font-weight: 600;
+      font-size: 1.125rem;
+    }
+
+    .p-dialog-header-icon {
+      color: $gray2;
+
+      &:hover {
+        background: $gray1;
+        color: $gray3;
+      }
+    }
+  }
+
+  .p-dialog-content {
+    background: $dark;
+    color: $gray3;
+    padding: 1.5rem;
+  }
+
+  .p-dialog-footer {
+    background: $dark;
+    border-top: 1px solid $gray1;
+    padding: 1rem 1.5rem;
+  }
+}
+
+// Input components
+.p-inputtext,
+.p-textarea,
+.p-dropdown,
+.p-multiselect,
+.p-autocomplete-input {
+  background: $black;
+  border: 1px solid $gray1;
+  border-radius: $radius-md;
+  color: $gray3;
+  transition: border-color $transition-fast;
+
+  &:hover {
+    border-color: $gray2;
+  }
+
+  &:focus,
+  &.p-focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba($primary, 0.2);
+  }
+
+  &::placeholder {
+    color: $gray2;
+  }
+}
+
+// Dropdown panel
+.p-dropdown-panel,
+.p-multiselect-panel,
+.p-autocomplete-panel {
+  background: $dark;
+  border: 1px solid $gray1;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+
+  .p-dropdown-item,
+  .p-multiselect-item,
+  .p-autocomplete-item {
+    color: $gray3;
+
+    &:hover {
+      background: $gray1;
+    }
+
+    &.p-highlight {
+      background: rgba($primary, 0.16);
+      color: $primary;
+    }
+  }
+}
+
+// DataTable
+.p-datatable {
+  .p-datatable-header {
+    background: $dark;
+    border-color: $gray1;
+    color: $gray3;
+  }
+
+  .p-datatable-thead > tr > th {
+    background: $dark;
+    border-color: $gray1;
+    color: $gray2;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+  }
+
+  .p-datatable-tbody > tr {
+    background: $black;
+    border-color: $gray1;
+    color: $gray3;
+
+    &:hover {
+      background: $dark;
+    }
+
+    > td {
+      border-color: $gray1;
+    }
+  }
+}
+
+// Card
+.p-card {
+  background: $dark;
+  border: 1px solid $gray1;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+
+  .p-card-header {
+    background: transparent;
+    border-bottom: 1px solid $gray1;
+  }
+
+  .p-card-body {
+    color: $gray3;
+  }
+
+  .p-card-title {
+    color: $gray4;
+    font-weight: 600;
+  }
+
+  .p-card-subtitle {
+    color: $gray2;
+  }
+}
+
+// Badge
+.p-badge {
+  font-weight: 600;
+  font-size: 0.75rem;
+
+  &.p-badge-success {
+    background: $primary;
+    color: $dark;
+  }
+
+  &.p-badge-danger {
+    background: $danger;
+    color: white;
+  }
+
+  &.p-badge-warning {
+    background: $warning;
+    color: $dark;
+  }
+
+  &.p-badge-info {
+    background: $info;
+    color: $dark;
+  }
+
+  &.p-badge-secondary {
+    background: $gray1;
+    color: $gray3;
+  }
+}
+
+// Avatar
+.p-avatar {
+  background: $gray1;
+  color: $gray3;
+}
+
+// Tabs
+.p-tabview {
+  .p-tabview-nav {
+    background: transparent;
+    border-color: $gray1;
+
+    li {
+      .p-tabview-nav-link {
+        background: transparent;
+        border-color: transparent;
+        color: $gray2;
+
+        &:hover {
+          border-color: $gray2;
+          color: $gray3;
+        }
+      }
+
+      &.p-highlight {
+        .p-tabview-nav-link {
+          background: transparent;
+          border-color: $primary;
+          color: $primary;
+        }
+      }
+    }
+  }
+
+  .p-tabview-panels {
+    background: transparent;
+    color: $gray3;
+  }
+}
+
+// Menu
+.p-menu {
+  background: $dark;
+  border: 1px solid $gray1;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+
+  .p-menuitem-link {
+    color: $gray3;
+
+    &:hover {
+      background: $gray1;
+    }
+
+    .p-menuitem-icon {
+      color: $gray2;
+    }
+  }
+}
+
+// Toast
+.p-toast {
+  .p-toast-message {
+    background: $dark;
+    border: 1px solid $gray1;
+    border-radius: $radius-md;
+    box-shadow: $shadow-lg;
+
+    &.p-toast-message-success {
+      border-left: 4px solid $success;
+
+      .p-toast-message-icon {
+        color: $success;
+      }
+    }
+
+    &.p-toast-message-error {
+      border-left: 4px solid $danger;
+
+      .p-toast-message-icon {
+        color: $danger;
+      }
+    }
+
+    &.p-toast-message-warn {
+      border-left: 4px solid $warning;
+
+      .p-toast-message-icon {
+        color: $warning;
+      }
+    }
+
+    &.p-toast-message-info {
+      border-left: 4px solid $info;
+
+      .p-toast-message-icon {
+        color: $info;
+      }
+    }
+
+    .p-toast-message-content {
+      color: $gray3;
+    }
+
+    .p-toast-summary {
+      font-weight: 600;
+    }
+
+    .p-toast-detail {
+      color: $gray2;
+    }
+  }
+}
+
+// Spinner
+.p-progress-spinner-circle {
+  stroke: $primary;
+}

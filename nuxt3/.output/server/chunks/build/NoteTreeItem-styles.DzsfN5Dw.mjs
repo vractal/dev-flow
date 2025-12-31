@@ -1,0 +1,8 @@
+const NoteTreeItem_vue_vue_type_style_index_0_scoped_418cdc8a_lang = ".tree-item[data-v-418cdc8a]{-webkit-user-select:none;-moz-user-select:none;user-select:none}.tree-row[data-v-418cdc8a]{align-items:center;border-radius:8px;cursor:pointer;display:flex;gap:8px;padding:8px 12px;text-decoration:none;transition:background .15s}.tree-row[data-v-418cdc8a]:hover{background:#ffffff0d}.tree-row.router-link-active[data-v-418cdc8a],.tree-row.selected[data-v-418cdc8a]{background:#02d35f1a}.tree-row.is-home[data-v-418cdc8a]{border-left:2px solid #02d35f;margin-left:-2px}.expand-spacer[data-v-418cdc8a]{width:24px}.item-icon[data-v-418cdc8a]{color:#8b949e;font-size:16px;text-align:center;width:22px}.item-name[data-v-418cdc8a]{color:#c9d1d9;flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-badge[data-v-418cdc8a]{color:#02d35f;font-size:12px;margin-right:4px}.note-type-badge[data-v-418cdc8a]{align-items:center;color:#8b949e;display:flex;justify-content:center;padding:2px}.note-type-badge i[data-v-418cdc8a]{font-size:11px}.item-actions[data-v-418cdc8a]{display:none;gap:4px}.action-btn[data-v-418cdc8a],.tree-row:hover .item-actions[data-v-418cdc8a]{display:flex}.action-btn[data-v-418cdc8a]{align-items:center;background:none;border:none;border-radius:6px;color:#8b949e;cursor:pointer;height:26px;justify-content:center;padding:0;transition:background .15s,color .15s;width:26px}.action-btn[data-v-418cdc8a]:hover{background:#ffffff1a;color:#c9d1d9}.action-btn i[data-v-418cdc8a]{font-size:14px}";
+
+const NoteTreeItemStyles_DzsfN5Dw = [
+  NoteTreeItem_vue_vue_type_style_index_0_scoped_418cdc8a_lang
+];
+
+export { NoteTreeItemStyles_DzsfN5Dw as default };
+//# sourceMappingURL=NoteTreeItem-styles.DzsfN5Dw.mjs.map

@@ -1,0 +1,40 @@
+// DevFlow Dark Theme Variables
+// Based on original custom.sass
+
+// Brand Colors
+$primary: #02d35f;
+$primary-dark: #01b84f;
+$primary-light: #03e86a;
+
+// Background Colors
+$black: #0d1117;
+$dark: #161b22;
+$secondary: #0d2c40;
+
+// Gray Scale
+$gray1: #30363d;
+$gray2: #8b949e;
+$gray3: #c9d1d9;
+$gray4: #f0f6fc;
+
+// Status Colors
+$success: #02d35f;
+$danger: #f85149;
+$warning: #d29922;
+$info: #58a6ff;
+
+// Shadows
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+$shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+$shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+
+// Border Radius
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-full: 9999px;
+
+// Transitions
+$transition-fast: 0.15s ease;
+$transition-normal: 0.3s ease;
+$transition-slow: 0.5s ease;

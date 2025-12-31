@@ -1,0 +1,110 @@
+<template>
+  <div class="admin">
+    <template v-if="hasAuth">
+      <Header />
+      <div class="main">
+        <slot />
+        <!-- dummy div to help scroll page to bottom when needed-->
+        <Onboarding />
+        <div id="dummy-page-bottom" />
+      </div>
+    </template>
+    <template v-else-if="isChecking">
+      <!-- Show loading while checking auth -->
+      <div class="auth-loading">
+        <ProgressSpinner />
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup>
+import { useMainStore } from '~/stores/main'
+
+const { user, isLoggedIn, token, initAuth } = useAuth()
+const mainStore = useMainStore()
+const router = useRouter()
+
+const isChecking = ref(true)
+
+// Show app if we have token OR if we have full auth
+const hasAuth = computed(() => !!token.value)
+
+// Initialize auth and check on mount
+onMounted(async () => {
+  // If we have a token but no user, fetch the user data
+  if (token.value && !user.value) {
+    try {
+      await initAuth()
+    } catch (e) {
+      console.error('Auth init failed:', e)
+    }
+  }
+
+  // If no token at all, redirect to login
+  if (!token.value) {
+    router.push('/login')
+  }
+
+  isChecking.value = false
+})
+
+// Watch for logout (token removed)
+watch(token, (newToken) => {
+  if (!newToken && !isChecking.value) {
+    router.push('/login')
+  }
+})
+
+// Initialize organization when user is loaded
+watch(
+  user,
+  async (currentUser) => {
+    if (currentUser && !mainStore.organization) {
+      try {
+        await mainStore.activateDefaultOrganization()
+      } catch (e) {
+        console.error('Failed to load organization:', e)
+      }
+    }
+  },
+  { immediate: true }
+)
+
+// Load projects when organization is set
+watch(
+  () => mainStore.organization,
+  async (org) => {
+    if (org) {
+      try {
+        await mainStore.loadProjects()
+      } catch (e) {
+        console.error('Failed to load projects:', e)
+      }
+    }
+  },
+  { immediate: true }
+)
+</script>
+
+<style scoped>
+.admin {
+  min-height: 100vh;
+  background-color: #0d1117;
+}
+
+.main {
+  background-color: #0d1117;
+  color: #c9d1d9;
+  min-height: calc(100vh - 64px);
+  padding: 1rem;
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #0d1117;
+}
+</style>

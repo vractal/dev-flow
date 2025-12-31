@@ -1,0 +1,151 @@
+<template>
+  <div class="calendar-container">
+    <FullCalendar :options="calendarOptions" />
+  </div>
+</template>
+
+<script setup>
+import FullCalendar from '@fullcalendar/vue3'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import interactionPlugin from '@fullcalendar/interaction'
+
+const props = defineProps({
+  cards: {
+    type: Array,
+    required: true,
+  },
+})
+
+const router = useRouter()
+
+const events = computed(() => {
+  return props.cards.map((card) => {
+    const projectId = card.project?._id || card.project
+    return {
+      id: card._id,
+      title: card.title,
+      start: card.start_date || card.due_date,
+      end: card.end_date || card.due_date,
+      backgroundColor: getStatusColor(card.status),
+      borderColor: getStatusColor(card.status),
+      extendedProps: {
+        projectId,
+        cardId: card._id,
+      },
+    }
+  })
+})
+
+const calendarOptions = computed(() => ({
+  plugins: [dayGridPlugin, interactionPlugin],
+  initialView: 'dayGridMonth',
+  weekends: true,
+  events: events.value,
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'dayGridMonth,dayGridWeek',
+  },
+  eventClick: (info) => {
+    info.jsEvent.preventDefault()
+    const { projectId, cardId } = info.event.extendedProps
+    if (projectId && cardId) {
+      router.push(`/projects/${projectId}?card=${cardId}`)
+    }
+  },
+  height: 'auto',
+  eventDisplay: 'block',
+}))
+
+function getStatusColor(status) {
+  switch (status) {
+    case 'published':
+      return '#238636'
+    case 'developing':
+    case 'testing':
+      return '#1f6feb'
+    case 'ready_to_dev':
+    case 'ready_to_test':
+    case 'ready_to_prod':
+      return '#9e6a03'
+    default:
+      return '#30363d'
+  }
+}
+</script>
+
+<style scoped>
+.calendar-container {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+:deep(.fc) {
+  --fc-border-color: #30363d;
+  --fc-button-bg-color: #21262d;
+  --fc-button-border-color: #30363d;
+  --fc-button-hover-bg-color: #30363d;
+  --fc-button-hover-border-color: #484f58;
+  --fc-button-active-bg-color: #02d35f;
+  --fc-button-active-border-color: #02d35f;
+  --fc-today-bg-color: rgba(2, 211, 95, 0.1);
+  --fc-neutral-bg-color: #0d1117;
+  --fc-page-bg-color: #161b22;
+  --fc-event-border-color: transparent;
+}
+
+:deep(.fc-toolbar-title) {
+  color: #c9d1d9;
+  font-size: 1.1rem;
+}
+
+:deep(.fc-button) {
+  color: #c9d1d9 !important;
+  font-size: 0.85rem;
+}
+
+:deep(.fc-button-active) {
+  color: #0d1117 !important;
+}
+
+:deep(.fc-col-header-cell-cushion) {
+  color: #8b949e;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+:deep(.fc-daygrid-day-number) {
+  color: #c9d1d9;
+  font-size: 0.85rem;
+}
+
+:deep(.fc-daygrid-day.fc-day-today) {
+  background-color: rgba(2, 211, 95, 0.08);
+}
+
+:deep(.fc-event) {
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+:deep(.fc-event-title) {
+  font-weight: 500;
+}
+
+:deep(.fc-daygrid-event-dot) {
+  display: none;
+}
+
+:deep(.fc-scrollgrid) {
+  border-color: #30363d;
+}
+
+:deep(.fc-scrollgrid td),
+:deep(.fc-scrollgrid th) {
+  border-color: #21262d;
+}
+</style>

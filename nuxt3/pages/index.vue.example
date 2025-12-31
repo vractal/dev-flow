@@ -1,0 +1,177 @@
+<template>
+  <div class="home-page">
+    <div class="container">
+      <div class="hero mb-5">
+        <h1 class="text-2xl font-bold mb-2">Welcome to DevFlow</h1>
+        <p class="text-muted">Nuxt 3 + PrimeVue Migration Test</p>
+      </div>
+
+      <!-- Test Components Section -->
+      <div class="grid">
+        <!-- Buttons -->
+        <div class="col-12 col-md-6 mb-4">
+          <Card>
+            <template #title>Buttons</template>
+            <template #content>
+              <div class="d-flex flex-wrap gap-2">
+                <Button label="Primary" severity="success" />
+                <Button label="Secondary" severity="secondary" />
+                <Button label="Danger" severity="danger" />
+                <Button label="Outlined" outlined />
+                <Button label="Text" text />
+                <Button icon="pi pi-check" severity="success" />
+              </div>
+            </template>
+          </Card>
+        </div>
+
+        <!-- Form Inputs -->
+        <div class="col-12 col-md-6 mb-4">
+          <Card>
+            <template #title>Form Inputs</template>
+            <template #content>
+              <div class="d-flex flex-column gap-3">
+                <div class="field">
+                  <label class="d-block mb-1 text-sm">Text Input</label>
+                  <InputText v-model="formData.name" placeholder="Enter name" class="w-full" />
+                </div>
+                <div class="field">
+                  <label class="d-block mb-1 text-sm">Dropdown</label>
+                  <Dropdown
+                    v-model="formData.project"
+                    :options="projects"
+                    optionLabel="name"
+                    placeholder="Select a project"
+                    class="w-full"
+                  />
+                </div>
+                <div class="field">
+                  <label class="d-block mb-1 text-sm">Textarea</label>
+                  <Textarea v-model="formData.description" rows="3" class="w-full" placeholder="Enter description" />
+                </div>
+              </div>
+            </template>
+          </Card>
+        </div>
+
+        <!-- Badges -->
+        <div class="col-12 col-md-6 mb-4">
+          <Card>
+            <template #title>Badges & Tags</template>
+            <template #content>
+              <div class="d-flex flex-wrap gap-2">
+                <Badge value="Success" severity="success" />
+                <Badge value="Info" severity="info" />
+                <Badge value="Warning" severity="warn" />
+                <Badge value="Danger" severity="danger" />
+                <Badge value="Secondary" severity="secondary" />
+              </div>
+              <div class="mt-3 d-flex flex-wrap gap-2">
+                <Tag value="Vue 3" severity="success" />
+                <Tag value="Nuxt 3" severity="info" />
+                <Tag value="PrimeVue" />
+              </div>
+            </template>
+          </Card>
+        </div>
+
+        <!-- Dialog Test -->
+        <div class="col-12 col-md-6 mb-4">
+          <Card>
+            <template #title>Dialog / Modal</template>
+            <template #content>
+              <Button label="Open Dialog" severity="success" @click="showDialog = true" />
+              <Dialog v-model:visible="showDialog" header="Test Dialog" :style="{ width: '450px' }">
+                <p class="mb-3">This is a test dialog with the dark theme applied.</p>
+                <div class="field mb-3">
+                  <label class="d-block mb-1 text-sm">Sample Input</label>
+                  <InputText placeholder="Type something..." class="w-full" />
+                </div>
+                <template #footer>
+                  <Button label="Cancel" text @click="showDialog = false" />
+                  <Button label="Save" severity="success" @click="showDialog = false" />
+                </template>
+              </Dialog>
+            </template>
+          </Card>
+        </div>
+
+        <!-- Data Display -->
+        <div class="col-12 mb-4">
+          <Card>
+            <template #title>Data Table</template>
+            <template #content>
+              <DataTable :value="sampleData" stripedRows>
+                <Column field="name" header="Name" />
+                <Column field="status" header="Status">
+                  <template #body="slotProps">
+                    <Badge :value="slotProps.data.status" :severity="getStatusSeverity(slotProps.data.status)" />
+                  </template>
+                </Column>
+                <Column field="hours" header="Hours" />
+                <Column header="Actions">
+                  <template #body>
+                    <div class="d-flex gap-2">
+                      <Button icon="pi pi-pencil" text size="small" />
+                      <Button icon="pi pi-trash" text size="small" severity="danger" />
+                    </div>
+                  </template>
+                </Column>
+              </DataTable>
+            </template>
+          </Card>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const showDialog = ref(false)
+
+const formData = ref({
+  name: '',
+  project: null,
+  description: '',
+})
+
+const projects = ref([
+  { name: 'DevFlow', id: 1 },
+  { name: 'Timer Desktop', id: 2 },
+  { name: 'API Gateway', id: 3 },
+])
+
+const sampleData = ref([
+  { name: 'Task 1', status: 'Active', hours: 4 },
+  { name: 'Task 2', status: 'Completed', hours: 8 },
+  { name: 'Task 3', status: 'Pending', hours: 2 },
+  { name: 'Task 4', status: 'Active', hours: 6 },
+])
+
+function getStatusSeverity(status: string) {
+  switch (status) {
+    case 'Active': return 'success'
+    case 'Completed': return 'info'
+    case 'Pending': return 'warn'
+    default: return 'secondary'
+  }
+}
+</script>
+
+<style scoped lang="scss">
+@use '~/assets/css/variables' as *;
+
+.hero {
+  padding: 2rem 0;
+  border-bottom: 1px solid $gray1;
+}
+
+.field {
+  label {
+    color: $gray2;
+    font-weight: 500;
+  }
+}
+</style>

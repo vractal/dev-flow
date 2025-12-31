@@ -1,0 +1,470 @@
+<template>
+  <div class="time-page">
+    <div class="container">
+      <!-- Header -->
+      <div class="time-header mb-4">
+        <h1 class="text-xl font-bold">Time Tracker</h1>
+        <p class="text-muted text-sm">Track your time on projects and tasks</p>
+      </div>
+
+      <div class="grid">
+        <!-- Timer Section -->
+        <div class="col-12 col-md-8">
+          <Card class="timer-card mb-4">
+            <template #content>
+              <!-- Timer Display -->
+              <div class="timer-display text-center mb-4">
+                <div class="timer-clock text-4xl font-bold">
+                  {{ formattedTime }}
+                </div>
+                <div v-if="isTracking" class="tracking-indicator mt-2">
+                  <Badge value="Tracking" severity="success" />
+                </div>
+              </div>
+
+              <!-- Timer Input -->
+              <div class="timer-input mb-4">
+                <InputText
+                  v-model="description"
+                  placeholder="What are you working on?"
+                  class="w-full"
+                />
+              </div>
+
+              <!-- Project/Card Selection -->
+              <div class="grid mb-4">
+                <div class="col-6">
+                  <Dropdown
+                    v-model="selectedProject"
+                    :options="projects"
+                    optionLabel="name"
+                    optionValue="_id"
+                    placeholder="Select Project"
+                    class="w-full"
+                    showClear
+                  />
+                </div>
+                <div class="col-6">
+                  <Dropdown
+                    v-model="selectedCard"
+                    :options="filteredCards"
+                    optionLabel="title"
+                    optionValue="_id"
+                    placeholder="Select Card"
+                    class="w-full"
+                    showClear
+                    :disabled="!selectedProject"
+                  />
+                </div>
+              </div>
+
+              <!-- Timer Controls -->
+              <div class="timer-controls d-flex justify-content-center gap-3">
+                <Button
+                  v-if="!isTracking"
+                  label="Start"
+                  icon="pi pi-play"
+                  severity="success"
+                  size="large"
+                  @click="startTimer"
+                />
+                <Button
+                  v-else
+                  label="Stop"
+                  icon="pi pi-stop"
+                  severity="danger"
+                  size="large"
+                  @click="stopTimer"
+                />
+              </div>
+            </template>
+          </Card>
+
+          <!-- Recent Entries -->
+          <Card>
+            <template #title>
+              <div class="d-flex align-items-center justify-content-between">
+                <span>Recent Entries</span>
+                <Button label="Add Manual" icon="pi pi-plus" text size="small" @click="showManualEntry = true" />
+              </div>
+            </template>
+            <template #content>
+              <div v-if="loading" class="text-center p-4">
+                <ProgressSpinner style="width: 40px; height: 40px" />
+              </div>
+              <div v-else-if="entries.length === 0" class="text-center text-muted p-4">
+                No time entries yet. Start tracking!
+              </div>
+              <div v-else class="entries-list">
+                <div
+                  v-for="entry in entries"
+                  :key="entry._id"
+                  class="entry-item"
+                >
+                  <div class="entry-color" :style="{ background: getProjectColor(entry.projectId) }" />
+                  <div class="entry-content">
+                    <div class="entry-description">
+                      {{ entry.description || 'No description' }}
+                    </div>
+                    <div class="entry-meta text-sm text-muted">
+                      <span v-if="entry.projectId?.name">{{ entry.projectId.name }}</span>
+                      <span v-if="entry.cardId?.title"> / {{ entry.cardId.title }}</span>
+                    </div>
+                  </div>
+                  <div class="entry-time text-right">
+                    <div class="font-semibold">{{ formatDuration(entry.duration) }}</div>
+                    <div class="text-sm text-muted">{{ formatTime(entry.startTime) }}</div>
+                  </div>
+                  <div class="entry-actions">
+                    <Button icon="pi pi-pencil" text size="small" @click="editEntry(entry)" />
+                    <Button icon="pi pi-trash" text size="small" severity="danger" @click="deleteEntry(entry._id)" />
+                  </div>
+                </div>
+              </div>
+            </template>
+          </Card>
+        </div>
+
+        <!-- Stats Sidebar -->
+        <div class="col-12 col-md-4">
+          <Card class="mb-4">
+            <template #title>Today</template>
+            <template #content>
+              <div class="stat-value text-2xl font-bold text-primary">
+                {{ formatDuration(todayTotal) }}
+              </div>
+            </template>
+          </Card>
+
+          <Card class="mb-4">
+            <template #title>This Week</template>
+            <template #content>
+              <div class="stat-value text-2xl font-bold">
+                {{ formatDuration(weekTotal) }}
+              </div>
+            </template>
+          </Card>
+
+          <Card>
+            <template #title>By Project</template>
+            <template #content>
+              <div v-for="(hours, project) in projectTotals" :key="project" class="project-stat mb-2">
+                <div class="d-flex justify-content-between">
+                  <span>{{ project }}</span>
+                  <span class="font-semibold">{{ formatDuration(hours * 3600) }}</span>
+                </div>
+              </div>
+            </template>
+          </Card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Entry Dialog -->
+    <Dialog v-model:visible="showManualEntry" header="Add Manual Entry" :style="{ width: '500px' }">
+      <div class="field mb-3">
+        <label class="d-block mb-1 text-sm">Description</label>
+        <InputText v-model="manualEntry.description" class="w-full" placeholder="What did you work on?" />
+      </div>
+      <div class="grid mb-3">
+        <div class="col-6">
+          <label class="d-block mb-1 text-sm">Start Time</label>
+          <Calendar v-model="manualEntry.startTime" showTime hourFormat="24" class="w-full" />
+        </div>
+        <div class="col-6">
+          <label class="d-block mb-1 text-sm">End Time</label>
+          <Calendar v-model="manualEntry.endTime" showTime hourFormat="24" class="w-full" />
+        </div>
+      </div>
+      <div class="grid mb-3">
+        <div class="col-6">
+          <label class="d-block mb-1 text-sm">Project</label>
+          <Dropdown
+            v-model="manualEntry.projectId"
+            :options="projects"
+            optionLabel="name"
+            optionValue="_id"
+            placeholder="Select Project"
+            class="w-full"
+            showClear
+          />
+        </div>
+        <div class="col-6">
+          <label class="d-block mb-1 text-sm">Card</label>
+          <Dropdown
+            v-model="manualEntry.cardId"
+            :options="filteredCardsManual"
+            optionLabel="title"
+            optionValue="_id"
+            placeholder="Select Card"
+            class="w-full"
+            showClear
+          />
+        </div>
+      </div>
+      <template #footer>
+        <Button label="Cancel" text @click="showManualEntry = false" />
+        <Button label="Save" severity="success" @click="saveManualEntry" />
+      </template>
+    </Dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useTimeStore } from '~/stores/time'
+import { useMainStore } from '~/stores/main'
+
+const timeStore = useTimeStore()
+const mainStore = useMainStore()
+const { user } = useAuth()
+
+// State
+const description = ref('')
+const selectedProject = ref<string | null>(null)
+const selectedCard = ref<string | null>(null)
+const showManualEntry = ref(false)
+const loading = ref(true)
+const elapsedSeconds = ref(0)
+let timerInterval: ReturnType<typeof setInterval> | null = null
+
+const manualEntry = ref({
+  description: '',
+  startTime: new Date(),
+  endTime: new Date(),
+  projectId: null as string | null,
+  cardId: null as string | null,
+})
+
+// Computed
+const entries = computed(() => timeStore.entries)
+const projects = computed(() => mainStore.projects)
+const cards = computed(() => mainStore.cards)
+const isTracking = computed(() => timeStore.isTracking)
+const activeEntry = computed(() => timeStore.activeEntry)
+
+const filteredCards = computed(() => {
+  if (!selectedProject.value) return []
+  return cards.value.filter((c: any) => {
+    const projectId = c.project?._id || c.project
+    return projectId === selectedProject.value
+  })
+})
+
+const filteredCardsManual = computed(() => {
+  if (!manualEntry.value.projectId) return cards.value
+  return cards.value.filter((c: any) => {
+    const projectId = c.project?._id || c.project
+    return projectId === manualEntry.value.projectId
+  })
+})
+
+const formattedTime = computed(() => {
+  const seconds = isTracking.value ? elapsedSeconds.value : 0
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+})
+
+const todayTotal = computed(() => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return entries.value
+    .filter((e: any) => new Date(e.startTime) >= today)
+    .reduce((sum: number, e: any) => sum + (e.duration || 0), 0)
+})
+
+const weekTotal = computed(() => {
+  const weekAgo = new Date()
+  weekAgo.setDate(weekAgo.getDate() - 7)
+  return entries.value
+    .filter((e: any) => new Date(e.startTime) >= weekAgo)
+    .reduce((sum: number, e: any) => sum + (e.duration || 0), 0)
+})
+
+const projectTotals = computed(() => {
+  const totals: Record<string, number> = {}
+  entries.value.forEach((e: any) => {
+    const projectName = e.projectId?.name || 'No Project'
+    totals[projectName] = (totals[projectName] || 0) + (e.duration || 0) / 3600
+  })
+  return totals
+})
+
+// Methods
+function formatDuration(seconds: number) {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  if (h > 0) return `${h}h ${m}m`
+  return `${m}m`
+}
+
+function formatTime(dateStr: string) {
+  const date = new Date(dateStr)
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+function getProjectColor(project: any) {
+  if (!project) return '#6b7280'
+  if (typeof project === 'string') {
+    const p = projects.value.find((pr: any) => pr._id === project)
+    return p?.color || '#02d35f'
+  }
+  return project.color || '#02d35f'
+}
+
+async function startTimer() {
+  await timeStore.startTracking({
+    description: description.value,
+    projectId: selectedProject.value,
+    cardId: selectedCard.value,
+    userId: user.value?._id,
+  })
+  startElapsedTimer()
+}
+
+async function stopTimer() {
+  await timeStore.stopTracking()
+  stopElapsedTimer()
+  description.value = ''
+}
+
+function startElapsedTimer() {
+  if (timerInterval) clearInterval(timerInterval)
+  timerInterval = setInterval(() => {
+    if (activeEntry.value?.startTime) {
+      const start = new Date(activeEntry.value.startTime).getTime()
+      elapsedSeconds.value = Math.floor((Date.now() - start) / 1000)
+    }
+  }, 1000)
+}
+
+function stopElapsedTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval)
+    timerInterval = null
+  }
+  elapsedSeconds.value = 0
+}
+
+async function saveManualEntry() {
+  await timeStore.createEntry({
+    description: manualEntry.value.description,
+    startTime: manualEntry.value.startTime.toISOString(),
+    endTime: manualEntry.value.endTime.toISOString(),
+    projectId: manualEntry.value.projectId,
+    cardId: manualEntry.value.cardId,
+    userId: user.value?._id,
+  })
+  showManualEntry.value = false
+  manualEntry.value = {
+    description: '',
+    startTime: new Date(),
+    endTime: new Date(),
+    projectId: null,
+    cardId: null,
+  }
+}
+
+function editEntry(entry: any) {
+  // TODO: Implement edit
+  console.log('Edit entry:', entry)
+}
+
+async function deleteEntry(id: string) {
+  await timeStore.deleteEntry(id)
+}
+
+// Lifecycle
+onMounted(async () => {
+  loading.value = true
+  await Promise.all([
+    timeStore.fetchEntries({ userId: user.value?._id }),
+    mainStore.loadProjects(),
+    mainStore.loadCards(),
+  ])
+  loading.value = false
+
+  // Resume timer if there's an active entry
+  if (isTracking.value) {
+    startElapsedTimer()
+  }
+})
+
+onUnmounted(() => {
+  stopElapsedTimer()
+})
+</script>
+
+<style scoped lang="scss">
+@use '~/assets/css/variables' as *;
+
+.time-header {
+  padding: 1rem 0;
+  border-bottom: 1px solid $gray1;
+}
+
+.timer-card {
+  .timer-clock {
+    color: $primary;
+    font-family: 'Monaco', 'Menlo', monospace;
+    letter-spacing: 2px;
+  }
+}
+
+.entries-list {
+  .entry-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid $gray1;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .entry-color {
+    width: 4px;
+    height: 40px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .entry-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .entry-description {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .entry-time {
+    flex-shrink: 0;
+  }
+
+  .entry-actions {
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .entry-item:hover .entry-actions {
+    opacity: 1;
+  }
+}
+
+.project-stat {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid $gray1;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+</style>

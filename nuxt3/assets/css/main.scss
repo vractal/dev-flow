@@ -1,0 +1,495 @@
+@use 'variables' as *;
+
+// Reset and base styles
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: $black;
+  color: $gray3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+}
+
+pre {
+  color: $gray3;
+}
+
+a, a:hover, a:active, a:focus, a:visited {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+hr {
+  border-color: $gray1;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+// Button styles matching original Bootstrap
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+  margin-right: 5px;
+}
+
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:focus,
+.btn-primary:visited {
+  background-color: $primary !important;
+  border-color: $primary !important;
+  box-shadow: none !important;
+  color: $secondary !important;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.9);
+}
+
+.btn-secondary {
+  background-color: $gray1 !important;
+  border-color: $gray1 !important;
+  color: $gray3 !important;
+}
+
+.btn-dark,
+.btn-dark:hover,
+.btn-dark:active,
+.btn-dark:focus,
+.btn-dark:visited {
+  background-color: $dark !important;
+  border-color: $dark !important;
+  box-shadow: none !important;
+  color: $gray3 !important;
+}
+
+.btn-outline {
+  background-color: transparent !important;
+  border: 1px solid $gray1 !important;
+  color: $gray3 !important;
+}
+
+// Form control styles
+.form-control,
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: $gray3;
+  background-color: $dark;
+  background-clip: padding-box;
+  border: 1px solid $gray1;
+  border-radius: 0.25rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  color: $gray3;
+  background-color: $dark;
+  border-color: $primary;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+}
+
+.form-control::placeholder,
+input::placeholder {
+  color: $gray2;
+  opacity: 1;
+}
+
+// Login page styles
+.login {
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  .logo {
+    max-height: 150px;
+  }
+}
+
+// Logo styles
+.logo {
+  max-height: 75px;
+}
+
+// Main layout
+.main {
+  background-color: $black;
+  color: $gray3;
+  min-height: 100vh;
+}
+
+.min-h-screen {
+  min-height: 100vh;
+}
+
+// Kanban styles
+.kanban {
+  width: 100%;
+
+  .column {
+    min-width: 340px;
+    width: 25%;
+
+    & > div {
+      min-height: calc(100% - 16px);
+    }
+  }
+
+  .kanban-card {
+    border-color: $gray1 !important;
+    font-size: 14px;
+
+    .btn {
+      margin-right: 0;
+    }
+  }
+}
+
+// Modal styles
+.modal-backdrop {
+  opacity: 0.9;
+}
+
+.modal-body {
+  background-color: $black;
+  color: $gray3;
+}
+
+.modal-content {
+  border-radius: 7px;
+
+  .modal-header {
+    background-color: $dark;
+    color: $gray3;
+
+    .close {
+      color: $gray3;
+    }
+  }
+}
+
+// Row for Bootstrap-like grid
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -0.5rem;
+  margin-left: -0.5rem;
+}
+
+.row > * {
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+// Column classes
+.col-lg-2 {
+  flex: 0 0 auto;
+  width: 16.66667%;
+}
+
+.col-lg-5 {
+  flex: 0 0 auto;
+  width: 41.66667%;
+}
+
+@media (max-width: 991.98px) {
+  .col-lg-2,
+  .col-lg-5 {
+    width: 100%;
+  }
+}
+
+// Layout utilities (replacing Bootstrap grid)
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.container-fluid {
+  width: 100%;
+  padding: 0 1rem;
+}
+
+// Flexbox grid system (PrimeFlex-inspired)
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -0.5rem;
+}
+
+.col {
+  flex: 1 0 0%;
+  padding: 0.5rem;
+}
+
+@for $i from 1 through 12 {
+  .col-#{$i} {
+    flex: 0 0 auto;
+    width: calc(#{$i} / 12 * 100%);
+    padding: 0.5rem;
+  }
+}
+
+// Responsive columns
+@media (min-width: 576px) {
+  @for $i from 1 through 12 {
+    .col-sm-#{$i} {
+      flex: 0 0 auto;
+      width: calc(#{$i} / 12 * 100%);
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  @for $i from 1 through 12 {
+    .col-md-#{$i} {
+      flex: 0 0 auto;
+      width: calc(#{$i} / 12 * 100%);
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  @for $i from 1 through 12 {
+    .col-lg-#{$i} {
+      flex: 0 0 auto;
+      width: calc(#{$i} / 12 * 100%);
+    }
+  }
+}
+
+@media (min-width: 1200px) {
+  @for $i from 1 through 12 {
+    .col-xl-#{$i} {
+      flex: 0 0 auto;
+      width: calc(#{$i} / 12 * 100%);
+    }
+  }
+}
+
+// Flex utilities
+.d-flex { display: flex; }
+.d-inline-flex { display: inline-flex; }
+.d-none { display: none; }
+.d-block { display: block; }
+
+.flex-row { flex-direction: row; }
+.flex-column { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-nowrap { flex-wrap: nowrap; }
+.flex-grow-1 { flex-grow: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+
+.justify-content-start { justify-content: flex-start; }
+.justify-content-end { justify-content: flex-end; }
+.justify-content-center { justify-content: center; }
+.justify-content-between { justify-content: space-between; }
+.justify-content-around { justify-content: space-around; }
+
+.align-items-start { align-items: flex-start; }
+.align-items-end { align-items: flex-end; }
+.align-items-center { align-items: center; }
+.align-items-stretch { align-items: stretch; }
+
+.align-self-start { align-self: flex-start; }
+.align-self-end { align-self: flex-end; }
+.align-self-center { align-self: center; }
+
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 1rem; }
+.gap-4 { gap: 1.5rem; }
+.gap-5 { gap: 2rem; }
+
+// Spacing utilities
+@each $prop, $abbrev in (margin: m, padding: p) {
+  @each $size, $length in (0: 0, 1: 0.25rem, 2: 0.5rem, 3: 1rem, 4: 1.5rem, 5: 3rem) {
+    .#{$abbrev}-#{$size} { #{$prop}: $length !important; }
+    .#{$abbrev}t-#{$size}, .#{$abbrev}y-#{$size} { #{$prop}-top: $length !important; }
+    .#{$abbrev}r-#{$size}, .#{$abbrev}x-#{$size} { #{$prop}-right: $length !important; }
+    .#{$abbrev}b-#{$size}, .#{$abbrev}y-#{$size} { #{$prop}-bottom: $length !important; }
+    .#{$abbrev}l-#{$size}, .#{$abbrev}x-#{$size} { #{$prop}-left: $length !important; }
+  }
+}
+
+.mx-auto { margin-left: auto; margin-right: auto; }
+.my-auto { margin-top: auto; margin-bottom: auto; }
+.ml-auto { margin-left: auto; }
+.mr-auto { margin-right: auto; }
+
+// Width utilities
+.w-25 { width: 25%; }
+.w-50 { width: 50%; }
+.w-75 { width: 75%; }
+.w-100 { width: 100%; }
+.w-full { width: 100%; }
+
+// Text utilities
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+
+.text-primary { color: $primary; }
+.text-secondary { color: $gray2; }
+.text-muted { color: $gray2; }
+.text-danger { color: $danger; }
+.text-success { color: $success; }
+.text-warning { color: $warning; }
+.text-white { color: white; }
+
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+.font-normal { font-weight: 400; }
+
+.text-sm { font-size: 0.875rem; }
+.text-xs { font-size: 0.75rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Background utilities
+.bg-primary { background-color: $primary; }
+.bg-dark { background-color: $dark; }
+.bg-black { background-color: $black; }
+.bg-transparent { background-color: transparent; }
+
+// Border utilities
+.border { border: 1px solid $gray1; }
+.border-0 { border: 0; }
+.border-top { border-top: 1px solid $gray1; }
+.border-bottom { border-bottom: 1px solid $gray1; }
+
+.rounded { border-radius: $radius-md; }
+.rounded-sm { border-radius: $radius-sm; }
+.rounded-lg { border-radius: $radius-lg; }
+.rounded-full { border-radius: $radius-full; }
+
+// Shadow utilities
+.shadow-sm { box-shadow: $shadow-sm; }
+.shadow { box-shadow: $shadow-md; }
+.shadow-lg { box-shadow: $shadow-lg; }
+
+// Overflow utilities
+.overflow-hidden { overflow: hidden; }
+.overflow-auto { overflow: auto; }
+.overflow-y-auto { overflow-y: auto; }
+.overflow-x-hidden { overflow-x: hidden; }
+
+// Position utilities
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.sticky { position: sticky; }
+
+// Cursor utilities
+.cursor-pointer { cursor: pointer; }
+.cursor-default { cursor: default; }
+.cursor-not-allowed { cursor: not-allowed; }
+
+// Transition utilities
+.transition { transition: all $transition-normal; }
+.transition-fast { transition: all $transition-fast; }
+
+// Visibility
+.visible { visibility: visible; }
+.invisible { visibility: hidden; }
+
+// Responsive display
+@media (max-width: 575.98px) {
+  .d-sm-none { display: none; }
+}
+
+@media (min-width: 576px) {
+  .d-sm-block { display: block; }
+  .d-sm-flex { display: flex; }
+}
+
+@media (max-width: 767.98px) {
+  .d-md-none { display: none; }
+}
+
+@media (min-width: 768px) {
+  .d-md-block { display: block; }
+  .d-md-flex { display: flex; }
+}
+
+// Custom scrollbar for dark theme
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $black;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $gray1;
+  border-radius: 4px;
+
+  &:hover {
+    background: $gray2;
+  }
+}
+
+// Link styles
+a {
+  color: $primary;
+  text-decoration: none;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $primary-light;
+  }
+}
+
+// Selection
+::selection {
+  background: rgba($primary, 0.3);
+  color: $gray4;
+}
