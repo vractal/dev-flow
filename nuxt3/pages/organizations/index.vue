@@ -3,7 +3,7 @@
     <div class="org-layout">
       <!-- Main Content -->
       <div class="org-main">
-        <OrganizationsOrganizationInfo
+        <OrganizationInfo
           v-if="activeOrganization"
           :organization="activeOrganization"
           @updated="onOrgUpdated"

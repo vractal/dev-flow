@@ -1,6 +1,6 @@
 <template>
-  <div class="wiki-page">
-    <WikiSidebar class="wiki-sidebar" />
+  <div :class="['wiki-page', { docked: isWikiSidebarDocked }]">
+    <WikiSidebar />
     <div class="wiki-content">
       <div v-if="loading" class="loading-state">
         <i class="pi pi-spin pi-spinner" />
@@ -152,6 +152,7 @@ const route = useRoute()
 const router = useRouter()
 const wikiStore = useWikiStore()
 const mainStore = useMainStore()
+const { isWikiSidebarDocked } = useUserPreferences()
 
 const loading = ref(true)
 const showPreview = ref(false)
@@ -333,7 +334,14 @@ watch(activeOrgId, () => {
   overflow: hidden;
 }
 
-.wiki-sidebar {
+.wiki-page.docked {
+  grid-template-columns: 320px 1fr;
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.wiki-page :deep(.wiki-sidebar) {
   height: 100%;
   overflow: hidden;
 }
@@ -341,6 +349,10 @@ watch(activeOrgId, () => {
 .wiki-content {
   flex: 1;
   overflow-y: auto;
+}
+
+.wiki-page.docked .wiki-content {
+  padding: 0;
 }
 
 .loading-state {
@@ -385,6 +397,10 @@ watch(activeOrgId, () => {
   height: 100%;
   max-width: 900px;
   padding: 24px 1.5rem 24px 3rem;
+}
+
+.wiki-page.docked .note-editor {
+  padding: 24px 2rem 24px 3rem;
 }
 
 .note-header {

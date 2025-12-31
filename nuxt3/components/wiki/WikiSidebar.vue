@@ -1,5 +1,5 @@
 <template>
-  <div class="wiki-sidebar">
+  <div :class="['wiki-sidebar', { docked: isWikiSidebarDocked }]">
     <div class="sidebar-header">
       <h3 class="sidebar-title">Wiki</h3>
       <div class="header-actions">
@@ -233,6 +233,7 @@ const emit = defineEmits<{
 const wikiStore = useWikiStore()
 const mainStore = useMainStore()
 const router = useRouter()
+const { isWikiSidebarDocked } = useUserPreferences()
 
 const searchQuery = ref('')
 const showSearch = ref(false)
@@ -482,6 +483,13 @@ async function onRootDrop(event: DragEvent) {
   border: 1px solid #30363d;
   border-radius: 12px;
   overflow: hidden;
+}
+
+.wiki-sidebar.docked {
+  border-radius: 0;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
 }
 
 .sidebar-header {

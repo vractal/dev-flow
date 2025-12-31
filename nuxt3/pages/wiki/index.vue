@@ -1,6 +1,6 @@
 <template>
-  <div class="wiki-page">
-    <WikiSidebar class="wiki-sidebar" />
+  <div :class="['wiki-page', { docked: isWikiSidebarDocked }]">
+    <WikiSidebar />
     <div class="wiki-content">
       <div class="empty-state">
         <i class="pi pi-book empty-icon" />
@@ -32,6 +32,7 @@ import { useMainStore } from '~/stores/main'
 const router = useRouter()
 const wikiStore = useWikiStore()
 const mainStore = useMainStore()
+const { isWikiSidebarDocked } = useUserPreferences()
 
 const activeOrgId = computed(() => mainStore.organization?._id)
 
@@ -75,7 +76,14 @@ async function createNote(type: 'markdown' | 'page') {
   align-items: start;
 }
 
-.wiki-sidebar {
+.wiki-page.docked {
+  grid-template-columns: 320px 1fr;
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.wiki-page :deep(.wiki-sidebar) {
   height: 100%;
   overflow: hidden;
 }

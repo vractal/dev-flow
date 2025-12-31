@@ -84,6 +84,10 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    server: {
+      allowedHosts: ['lablab.pagekite.me'],
+      hmr: false, // Disable HMR for external tunnels like pagekite
+    },
     css: {
       preprocessorOptions: {
         scss: {

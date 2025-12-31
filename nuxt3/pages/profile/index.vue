@@ -126,6 +126,20 @@
                   @click="resetWikiWelcome"
                 />
               </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <span class="setting-label">Estilo do Wiki</span>
+                  <span class="setting-desc">Layout da barra lateral do Wiki</span>
+                </div>
+                <SelectButton
+                  :model-value="wikiSidebarStyle"
+                  :options="wikiStyleOptions"
+                  option-label="label"
+                  option-value="value"
+                  :allow-empty="false"
+                  @update:model-value="setWikiSidebarStyle"
+                />
+              </div>
             </div>
 
             <!-- Actions -->
@@ -172,11 +186,17 @@
 <script setup lang="ts">
 const { user, getAuthHeader, initAuth } = useAuth()
 const { isChatEnabled, getFeatureSource } = useFeatures()
+const { wikiSidebarStyle, setWikiSidebarStyle } = useUserPreferences()
 
 const isEditing = ref(false)
 const loading = ref(false)
 const uploadedImage = ref<any>(null)
 const wikiWelcomeDismissed = ref(false)
+
+const wikiStyleOptions = [
+  { label: 'Flutuante', value: 'floating' },
+  { label: 'Fixo', value: 'docked' },
+]
 
 const form = ref({
   name: '',
