@@ -47,14 +47,14 @@ const chartData = computed(() => {
 }
 
 .chart-title {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 @media (max-width: 768px) {

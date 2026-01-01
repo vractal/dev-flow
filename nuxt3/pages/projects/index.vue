@@ -126,7 +126,7 @@ watch(activeOrganizationId, () => {
 <style scoped>
 .projects-page {
   height: calc(100vh - 64px);
-  background: #0d1117;
+  background: var(--app-bg-primary);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -154,18 +154,18 @@ watch(activeOrganizationId, () => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   text-decoration: none;
   transition: all 0.15s;
 }
 
 .project-tab:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .project-color {
@@ -181,17 +181,17 @@ watch(activeOrganizationId, () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .add-project-btn:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .add-card-btn {
@@ -199,10 +199,10 @@ watch(activeOrganizationId, () => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 6px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -231,8 +231,8 @@ watch(activeOrganizationId, () => {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 560px;
@@ -270,7 +270,7 @@ watch(activeOrganizationId, () => {
 
 .modal-close-btn:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .modal-wrapper {
@@ -293,8 +293,8 @@ watch(activeOrganizationId, () => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   margin-bottom: 0.75rem;
@@ -308,7 +308,7 @@ watch(activeOrganizationId, () => {
 }
 
 .project-name-badge {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -330,7 +330,7 @@ watch(activeOrganizationId, () => {
 
 .clear-project-btn:hover {
   background: rgba(248, 81, 73, 0.2);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .modal-header .modal-close {
@@ -342,7 +342,7 @@ watch(activeOrganizationId, () => {
   justify-content: center;
   background: transparent;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: all 0.15s;
@@ -350,7 +350,7 @@ watch(activeOrganizationId, () => {
 
 .modal-header .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Absolute positioned close for card modal */
@@ -365,7 +365,7 @@ watch(activeOrganizationId, () => {
   justify-content: center;
   background: rgba(139, 148, 158, 0.1);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -374,7 +374,7 @@ watch(activeOrganizationId, () => {
 
 .card-modal .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Modal transitions */

@@ -75,19 +75,19 @@ async function save() {
 .form-control {
   width: 100%;
   padding: 0.625rem 0.875rem;
-  background-color: #21262d;
-  border: 1px solid #30363d;
+  background-color: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   resize: vertical;
 }
 
 .form-control:focus {
   outline: none;
-  background-color: #21262d;
-  border-color: #02d35f;
-  color: #c9d1d9;
+  background-color: var(--app-bg-tertiary);
+  border-color: var(--app-primary);
+  color: var(--app-text-secondary);
 }
 
 .form-control::placeholder {
@@ -99,10 +99,10 @@ async function save() {
   width: 100%;
   margin-top: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 6px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;

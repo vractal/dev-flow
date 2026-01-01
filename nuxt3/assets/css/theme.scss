@@ -1,15 +1,64 @@
 @use 'sass:color';
 @use 'variables' as *;
 
-// PrimeVue Dark Theme CSS Variables
+// ================================
+// CSS Variables for Theme Switching
+// Dark Mode is Default
+// ================================
+
 :root {
-  // Primary
+  // Background colors
+  --app-bg-primary: #{$black};
+  --app-bg-secondary: #{$dark};
+  --app-bg-tertiary: #{$gray1};
+
+  // Text colors
+  --app-text-primary: #{$gray4};
+  --app-text-secondary: #{$gray3};
+  --app-text-muted: #{$gray2};
+  --app-text-inverse: #{$dark};
+
+  // Border colors
+  --app-border-color: #{$gray1};
+  --app-border-hover: #{$gray2};
+
+  // Primary accent (default green, can be overridden by accent classes)
+  --app-primary: #{$accent-green};
+  --app-primary-hover: #{$accent-green-light};
+  --app-primary-active: #{$accent-green-dark};
+  --app-primary-bg: #{$accent-green-bg};
+
+  // Status colors
+  --app-success: #{$success};
+  --app-danger: #{$danger};
+  --app-warning: #{$warning};
+  --app-info: #{$info};
+
+  // Status background colors (for hover states)
+  --app-success-bg: rgba(2, 211, 95, 0.15);
+  --app-danger-bg: rgba(248, 81, 73, 0.15);
+  --app-warning-bg: rgba(210, 153, 34, 0.15);
+  --app-info-bg: rgba(88, 166, 255, 0.15);
+
+  // Shadows
+  --app-shadow-sm: #{$shadow-sm};
+  --app-shadow-md: #{$shadow-md};
+  --app-shadow-lg: #{$shadow-lg};
+
+  // Overlay
+  --app-mask-bg: rgba(0, 0, 0, 0.85);
+
+  // Scrollbar
+  --app-scrollbar-track: #{$black};
+  --app-scrollbar-thumb: #{$gray1};
+  --app-scrollbar-thumb-hover: #{$gray2};
+
+  // PrimeVue overrides
   --p-primary-color: #{$primary};
   --p-primary-contrast-color: #{$dark};
   --p-primary-hover-color: #{$primary-light};
   --p-primary-active-color: #{$primary-dark};
 
-  // Surface colors (backgrounds)
   --p-surface-0: #{$black};
   --p-surface-50: #{$dark};
   --p-surface-100: #{$gray1};
@@ -23,18 +72,15 @@
   --p-surface-900: #{$gray4};
   --p-surface-950: #{$gray4};
 
-  // Content colors
   --p-content-background: #{$dark};
   --p-content-border-color: #{$gray1};
   --p-content-color: #{$gray3};
   --p-content-hover-background: #{$gray1};
   --p-content-hover-color: #{$gray4};
 
-  // Text colors
   --p-text-color: #{$gray3};
   --p-text-muted-color: #{$gray2};
 
-  // Form field colors
   --p-form-field-background: #{$dark};
   --p-form-field-border-color: #{$gray1};
   --p-form-field-color: #{$gray3};
@@ -42,41 +88,130 @@
   --p-form-field-hover-border-color: #{$gray2};
   --p-form-field-placeholder-color: #{$gray2};
 
-  // Overlay colors (dialogs, dropdowns)
   --p-overlay-background: #{$dark};
   --p-overlay-border-color: #{$gray1};
 
-  // Mask (modal backdrop)
   --p-mask-background: rgba(0, 0, 0, 0.85);
 
-  // Focus ring
   --p-focus-ring-color: #{$primary};
-  --p-focus-ring-width: 2px;
-  --p-focus-ring-style: solid;
-  --p-focus-ring-offset: 2px;
-
-  // Highlight (selected items)
   --p-highlight-background: rgba(2, 211, 95, 0.16);
   --p-highlight-color: #{$primary};
   --p-highlight-focus-background: rgba(2, 211, 95, 0.24);
   --p-highlight-focus-color: #{$primary-light};
-
-  // Border radius
-  --p-border-radius: #{$radius-md};
-  --p-rounded-base: #{$radius-md};
 }
 
-// Body base styles
+// Light Mode (applied via .app-light class)
+.app-light {
+  // Background colors
+  --app-bg-primary: #{$light-white};
+  --app-bg-secondary: #{$light-bg};
+  --app-bg-tertiary: #{$light-bg-secondary};
+
+  // Text colors
+  --app-text-primary: #{$light-gray4};
+  --app-text-secondary: #{$light-gray3};
+  --app-text-muted: #{$light-gray2};
+  --app-text-inverse: #{$light-white};
+
+  // Border colors
+  --app-border-color: #{$light-gray1};
+  --app-border-hover: #{$light-gray2};
+
+  // Primary accent
+  --app-primary: #{$light-primary};
+  --app-primary-hover: #{$light-primary-light};
+  --app-primary-active: #{$light-primary-dark};
+  --app-primary-bg: rgba(22, 160, 133, 0.1);
+
+  // Status colors
+  --app-success: #{$light-success};
+  --app-danger: #{$light-danger};
+  --app-warning: #{$light-warning};
+  --app-info: #{$light-info};
+
+  // Status background colors (for hover states)
+  --app-success-bg: rgba(22, 160, 133, 0.12);
+  --app-danger-bg: rgba(192, 57, 43, 0.12);
+  --app-warning-bg: rgba(214, 137, 16, 0.12);
+  --app-info-bg: rgba(41, 128, 185, 0.12);
+
+  // Shadows
+  --app-shadow-sm: #{$shadow-sm-light};
+  --app-shadow-md: #{$shadow-md-light};
+  --app-shadow-lg: #{$shadow-lg-light};
+
+  // Overlay
+  --app-mask-bg: rgba(0, 0, 0, 0.4);
+
+  // Scrollbar
+  --app-scrollbar-track: #{$light-bg};
+  --app-scrollbar-thumb: #{$light-gray1};
+  --app-scrollbar-thumb-hover: #{$light-gray2};
+
+  // PrimeVue overrides for light mode
+  --p-primary-color: #{$light-primary};
+  --p-primary-contrast-color: #{$light-white};
+  --p-primary-hover-color: #{$light-primary-light};
+  --p-primary-active-color: #{$light-primary-dark};
+
+  --p-surface-0: #{$light-white};
+  --p-surface-50: #{$light-bg};
+  --p-surface-100: #{$light-bg-secondary};
+  --p-surface-200: #{$light-gray1};
+  --p-surface-300: #{$light-gray1};
+  --p-surface-400: #{$light-gray2};
+  --p-surface-500: #{$light-gray2};
+  --p-surface-600: #{$light-gray3};
+  --p-surface-700: #{$light-gray3};
+  --p-surface-800: #{$light-gray4};
+  --p-surface-900: #{$light-gray4};
+  --p-surface-950: #{$light-gray4};
+
+  --p-content-background: #{$light-white};
+  --p-content-border-color: #{$light-gray1};
+  --p-content-color: #{$light-gray4};
+  --p-content-hover-background: #{$light-bg-secondary};
+  --p-content-hover-color: #{$light-gray4};
+
+  --p-text-color: #{$light-gray4};
+  --p-text-muted-color: #{$light-gray2};
+
+  --p-form-field-background: #{$light-white};
+  --p-form-field-border-color: #{$light-gray1};
+  --p-form-field-color: #{$light-gray4};
+  --p-form-field-focus-border-color: #{$light-primary};
+  --p-form-field-hover-border-color: #{$light-gray2};
+  --p-form-field-placeholder-color: #{$light-gray2};
+
+  --p-overlay-background: #{$light-white};
+  --p-overlay-border-color: #{$light-gray1};
+
+  --p-mask-background: rgba(0, 0, 0, 0.4);
+
+  --p-focus-ring-color: #{$light-primary};
+  --p-highlight-background: rgba(22, 160, 133, 0.12);
+  --p-highlight-color: #{$light-primary};
+  --p-highlight-focus-background: rgba(22, 160, 133, 0.18);
+  --p-highlight-focus-color: #{$light-primary-dark};
+}
+
+// ================================
+// Body Base Styles
+// ================================
 body {
-  background-color: $black;
-  color: $gray3;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--app-bg-primary);
+  color: var(--app-text-secondary);
+  font-family: $font-family;
+  font-size: $font-size-md;
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+// ================================
 // PrimeVue Component Overrides
+// ================================
 
 // Button
 .p-button {
@@ -84,48 +219,48 @@ body {
   transition: all $transition-fast;
 
   &.p-button-success {
-    background: $primary;
-    border-color: $primary;
-    color: $dark;
+    background: var(--app-primary);
+    border-color: var(--app-primary);
+    color: var(--app-text-inverse);
 
     &:hover {
-      background: $primary-light;
-      border-color: $primary-light;
+      background: var(--app-primary-hover);
+      border-color: var(--app-primary-hover);
     }
   }
 
   &.p-button-secondary {
-    background: $gray1;
-    border-color: $gray1;
-    color: $gray3;
+    background: var(--app-bg-tertiary);
+    border-color: var(--app-border-color);
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: color.adjust($gray1, $lightness: 5%);
+      background: var(--app-border-color);
     }
   }
 
   &.p-button-text {
-    color: $gray3;
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: rgba($gray3, 0.1);
+      background: var(--app-primary-bg);
     }
   }
 
   &.p-button-outlined {
-    border-color: $gray1;
-    color: $gray3;
+    border-color: var(--app-border-color);
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: rgba($gray3, 0.1);
+      background: var(--app-primary-bg);
     }
 
     &.p-button-success {
-      border-color: $primary;
-      color: $primary;
+      border-color: var(--app-primary);
+      color: var(--app-primary);
 
       &:hover {
-        background: rgba($primary, 0.1);
+        background: var(--app-primary-bg);
       }
     }
   }
@@ -133,15 +268,15 @@ body {
 
 // Dialog (Modal)
 .p-dialog {
-  background: $dark;
-  border: 1px solid $gray1;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: $radius-lg;
-  box-shadow: $shadow-lg;
+  box-shadow: var(--app-shadow-lg);
 
   .p-dialog-header {
-    background: $dark;
-    border-bottom: 1px solid $gray1;
-    color: $gray3;
+    background: var(--app-bg-secondary);
+    border-bottom: 1px solid var(--app-border-color);
+    color: var(--app-text-secondary);
     padding: 1.25rem 1.5rem;
 
     .p-dialog-title {
@@ -150,24 +285,24 @@ body {
     }
 
     .p-dialog-header-icon {
-      color: $gray2;
+      color: var(--app-text-muted);
 
       &:hover {
-        background: $gray1;
-        color: $gray3;
+        background: var(--app-bg-tertiary);
+        color: var(--app-text-secondary);
       }
     }
   }
 
   .p-dialog-content {
-    background: $dark;
-    color: $gray3;
+    background: var(--app-bg-secondary);
+    color: var(--app-text-secondary);
     padding: 1.5rem;
   }
 
   .p-dialog-footer {
-    background: $dark;
-    border-top: 1px solid $gray1;
+    background: var(--app-bg-secondary);
+    border-top: 1px solid var(--app-border-color);
     padding: 1rem 1.5rem;
   }
 }
@@ -178,24 +313,24 @@ body {
 .p-dropdown,
 .p-multiselect,
 .p-autocomplete-input {
-  background: $black;
-  border: 1px solid $gray1;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: $radius-md;
-  color: $gray3;
+  color: var(--app-text-secondary);
   transition: border-color $transition-fast;
 
   &:hover {
-    border-color: $gray2;
+    border-color: var(--app-border-hover);
   }
 
   &:focus,
   &.p-focus {
-    border-color: $primary;
-    box-shadow: 0 0 0 2px rgba($primary, 0.2);
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 2px var(--app-primary-bg);
   }
 
   &::placeholder {
-    color: $gray2;
+    color: var(--app-text-muted);
   }
 }
 
@@ -203,23 +338,23 @@ body {
 .p-dropdown-panel,
 .p-multiselect-panel,
 .p-autocomplete-panel {
-  background: $dark;
-  border: 1px solid $gray1;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: $radius-md;
-  box-shadow: $shadow-lg;
+  box-shadow: var(--app-shadow-lg);
 
   .p-dropdown-item,
   .p-multiselect-item,
   .p-autocomplete-item {
-    color: $gray3;
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: $gray1;
+      background: var(--app-bg-tertiary);
     }
 
     &.p-highlight {
-      background: rgba($primary, 0.16);
-      color: $primary;
+      background: var(--app-primary-bg);
+      color: var(--app-primary);
     }
   }
 }
@@ -227,15 +362,15 @@ body {
 // DataTable
 .p-datatable {
   .p-datatable-header {
-    background: $dark;
-    border-color: $gray1;
-    color: $gray3;
+    background: var(--app-bg-secondary);
+    border-color: var(--app-border-color);
+    color: var(--app-text-secondary);
   }
 
   .p-datatable-thead > tr > th {
-    background: $dark;
-    border-color: $gray1;
-    color: $gray2;
+    background: var(--app-bg-secondary);
+    border-color: var(--app-border-color);
+    color: var(--app-text-muted);
     font-weight: 600;
     text-transform: uppercase;
     font-size: 0.75rem;
@@ -243,43 +378,43 @@ body {
   }
 
   .p-datatable-tbody > tr {
-    background: $black;
-    border-color: $gray1;
-    color: $gray3;
+    background: var(--app-bg-primary);
+    border-color: var(--app-border-color);
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: $dark;
+      background: var(--app-bg-secondary);
     }
 
     > td {
-      border-color: $gray1;
+      border-color: var(--app-border-color);
     }
   }
 }
 
 // Card
 .p-card {
-  background: $dark;
-  border: 1px solid $gray1;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: $radius-lg;
-  box-shadow: $shadow-sm;
+  box-shadow: var(--app-shadow-sm);
 
   .p-card-header {
     background: transparent;
-    border-bottom: 1px solid $gray1;
+    border-bottom: 1px solid var(--app-border-color);
   }
 
   .p-card-body {
-    color: $gray3;
+    color: var(--app-text-secondary);
   }
 
   .p-card-title {
-    color: $gray4;
+    color: var(--app-text-primary);
     font-weight: 600;
   }
 
   .p-card-subtitle {
-    color: $gray2;
+    color: var(--app-text-muted);
   }
 }
 
@@ -289,60 +424,60 @@ body {
   font-size: 0.75rem;
 
   &.p-badge-success {
-    background: $primary;
-    color: $dark;
+    background: var(--app-success);
+    color: var(--app-text-inverse);
   }
 
   &.p-badge-danger {
-    background: $danger;
+    background: var(--app-danger);
     color: white;
   }
 
   &.p-badge-warning {
-    background: $warning;
-    color: $dark;
+    background: var(--app-warning);
+    color: var(--app-text-inverse);
   }
 
   &.p-badge-info {
-    background: $info;
-    color: $dark;
+    background: var(--app-info);
+    color: var(--app-text-inverse);
   }
 
   &.p-badge-secondary {
-    background: $gray1;
-    color: $gray3;
+    background: var(--app-bg-tertiary);
+    color: var(--app-text-secondary);
   }
 }
 
 // Avatar
 .p-avatar {
-  background: $gray1;
-  color: $gray3;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 // Tabs
 .p-tabview {
   .p-tabview-nav {
     background: transparent;
-    border-color: $gray1;
+    border-color: var(--app-border-color);
 
     li {
       .p-tabview-nav-link {
         background: transparent;
         border-color: transparent;
-        color: $gray2;
+        color: var(--app-text-muted);
 
         &:hover {
-          border-color: $gray2;
-          color: $gray3;
+          border-color: var(--app-border-hover);
+          color: var(--app-text-secondary);
         }
       }
 
       &.p-highlight {
         .p-tabview-nav-link {
           background: transparent;
-          border-color: $primary;
-          color: $primary;
+          border-color: var(--app-primary);
+          color: var(--app-primary);
         }
       }
     }
@@ -350,26 +485,26 @@ body {
 
   .p-tabview-panels {
     background: transparent;
-    color: $gray3;
+    color: var(--app-text-secondary);
   }
 }
 
 // Menu
 .p-menu {
-  background: $dark;
-  border: 1px solid $gray1;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: $radius-md;
-  box-shadow: $shadow-lg;
+  box-shadow: var(--app-shadow-lg);
 
   .p-menuitem-link {
-    color: $gray3;
+    color: var(--app-text-secondary);
 
     &:hover {
-      background: $gray1;
+      background: var(--app-bg-tertiary);
     }
 
     .p-menuitem-icon {
-      color: $gray2;
+      color: var(--app-text-muted);
     }
   }
 }
@@ -377,45 +512,45 @@ body {
 // Toast
 .p-toast {
   .p-toast-message {
-    background: $dark;
-    border: 1px solid $gray1;
+    background: var(--app-bg-secondary);
+    border: 1px solid var(--app-border-color);
     border-radius: $radius-md;
-    box-shadow: $shadow-lg;
+    box-shadow: var(--app-shadow-lg);
 
     &.p-toast-message-success {
-      border-left: 4px solid $success;
+      border-left: 4px solid var(--app-success);
 
       .p-toast-message-icon {
-        color: $success;
+        color: var(--app-success);
       }
     }
 
     &.p-toast-message-error {
-      border-left: 4px solid $danger;
+      border-left: 4px solid var(--app-danger);
 
       .p-toast-message-icon {
-        color: $danger;
+        color: var(--app-danger);
       }
     }
 
     &.p-toast-message-warn {
-      border-left: 4px solid $warning;
+      border-left: 4px solid var(--app-warning);
 
       .p-toast-message-icon {
-        color: $warning;
+        color: var(--app-warning);
       }
     }
 
     &.p-toast-message-info {
-      border-left: 4px solid $info;
+      border-left: 4px solid var(--app-info);
 
       .p-toast-message-icon {
-        color: $info;
+        color: var(--app-info);
       }
     }
 
     .p-toast-message-content {
-      color: $gray3;
+      color: var(--app-text-secondary);
     }
 
     .p-toast-summary {
@@ -423,12 +558,173 @@ body {
     }
 
     .p-toast-detail {
-      color: $gray2;
+      color: var(--app-text-muted);
     }
   }
 }
 
 // Spinner
 .p-progress-spinner-circle {
-  stroke: $primary;
+  stroke: var(--app-primary);
+}
+
+// SelectButton
+.p-selectbutton {
+  .p-button {
+    background: var(--app-bg-primary);
+    border-color: var(--app-border-color);
+    color: var(--app-text-secondary);
+
+    &:hover {
+      background: var(--app-bg-tertiary);
+    }
+
+    &.p-highlight {
+      background: var(--app-primary);
+      border-color: var(--app-primary);
+      color: var(--app-text-inverse);
+
+      &:hover {
+        background: var(--app-primary-hover);
+        border-color: var(--app-primary-hover);
+      }
+    }
+  }
+}
+
+// ToggleSwitch
+.p-toggleswitch {
+  &.p-toggleswitch-checked {
+    .p-toggleswitch-slider {
+      background: var(--app-primary);
+    }
+  }
+}
+
+// Tree
+.p-tree {
+  background: transparent;
+  border: none;
+  color: var(--app-text-secondary);
+
+  .p-tree-node {
+    .p-tree-node-content {
+      &:hover {
+        background: var(--app-bg-tertiary);
+      }
+
+      &.p-highlight {
+        background: var(--app-primary-bg);
+        color: var(--app-primary);
+      }
+    }
+  }
+}
+
+// Tooltip
+.p-tooltip {
+  .p-tooltip-text {
+    background: var(--app-bg-tertiary);
+    color: var(--app-text-secondary);
+    border: 1px solid var(--app-border-color);
+    box-shadow: var(--app-shadow-md);
+  }
+}
+
+// Chip
+.p-chip {
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
+}
+
+// ConfirmPopup
+.p-confirmpopup {
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  box-shadow: var(--app-shadow-lg);
+}
+
+// ================================
+// Accent Color Overrides
+// Applied via class on <html> element
+// ================================
+
+// Emerald (Teal)
+.accent-emerald {
+  --app-primary: #{$accent-emerald};
+  --app-primary-hover: #{$accent-emerald-light};
+  --app-primary-active: #{$accent-emerald-dark};
+  --app-primary-bg: #{$accent-emerald-bg};
+  --app-success: #{$accent-emerald};
+  --app-success-bg: #{$accent-emerald-bg};
+  --p-primary-color: #{$accent-emerald};
+  --p-primary-hover-color: #{$accent-emerald-light};
+  --p-primary-active-color: #{$accent-emerald-dark};
+  --p-highlight-background: #{$accent-emerald-bg};
+  --p-highlight-color: #{$accent-emerald};
+  --p-focus-ring-color: #{$accent-emerald};
+}
+
+// Blue
+.accent-blue {
+  --app-primary: #{$accent-blue};
+  --app-primary-hover: #{$accent-blue-light};
+  --app-primary-active: #{$accent-blue-dark};
+  --app-primary-bg: #{$accent-blue-bg};
+  --app-success: #{$accent-blue};
+  --app-success-bg: #{$accent-blue-bg};
+  --p-primary-color: #{$accent-blue};
+  --p-primary-hover-color: #{$accent-blue-light};
+  --p-primary-active-color: #{$accent-blue-dark};
+  --p-highlight-background: #{$accent-blue-bg};
+  --p-highlight-color: #{$accent-blue};
+  --p-focus-ring-color: #{$accent-blue};
+}
+
+// Purple
+.accent-purple {
+  --app-primary: #{$accent-purple};
+  --app-primary-hover: #{$accent-purple-light};
+  --app-primary-active: #{$accent-purple-dark};
+  --app-primary-bg: #{$accent-purple-bg};
+  --app-success: #{$accent-purple};
+  --app-success-bg: #{$accent-purple-bg};
+  --p-primary-color: #{$accent-purple};
+  --p-primary-hover-color: #{$accent-purple-light};
+  --p-primary-active-color: #{$accent-purple-dark};
+  --p-highlight-background: #{$accent-purple-bg};
+  --p-highlight-color: #{$accent-purple};
+  --p-focus-ring-color: #{$accent-purple};
+}
+
+// Amber (Warm Brown/Gold)
+.accent-amber {
+  --app-primary: #{$accent-amber};
+  --app-primary-hover: #{$accent-amber-light};
+  --app-primary-active: #{$accent-amber-dark};
+  --app-primary-bg: #{$accent-amber-bg};
+  --app-success: #{$accent-amber};
+  --app-success-bg: #{$accent-amber-bg};
+  --p-primary-color: #{$accent-amber};
+  --p-primary-hover-color: #{$accent-amber-light};
+  --p-primary-active-color: #{$accent-amber-dark};
+  --p-highlight-background: #{$accent-amber-bg};
+  --p-highlight-color: #{$accent-amber};
+  --p-focus-ring-color: #{$accent-amber};
+}
+
+// Rose (Pink/Red)
+.accent-rose {
+  --app-primary: #{$accent-rose};
+  --app-primary-hover: #{$accent-rose-light};
+  --app-primary-active: #{$accent-rose-dark};
+  --app-primary-bg: #{$accent-rose-bg};
+  --app-success: #{$accent-rose};
+  --app-success-bg: #{$accent-rose-bg};
+  --p-primary-color: #{$accent-rose};
+  --p-primary-hover-color: #{$accent-rose-light};
+  --p-primary-active-color: #{$accent-rose-dark};
+  --p-highlight-background: #{$accent-rose-bg};
+  --p-highlight-color: #{$accent-rose};
+  --p-focus-ring-color: #{$accent-rose};
 }

@@ -46,7 +46,7 @@ export default {
 
 .project-item {
   padding: 0.5rem 0;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .project-item:last-child {
@@ -57,13 +57,13 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .project-link:hover {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .project-color {

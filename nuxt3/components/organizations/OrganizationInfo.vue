@@ -285,8 +285,8 @@ function copyToClipboard() {
 
 <style scoped>
 .org-info-card {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   padding: 2rem;
   display: flex;
@@ -304,19 +304,19 @@ function copyToClipboard() {
   height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #30363d;
+  border: 3px solid var(--app-border-color);
 }
 
 .org-avatar-placeholder {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
-  border: 3px solid #30363d;
+  background: linear-gradient(135deg, var(--app-bg-tertiary) 0%, var(--app-border-color) 100%);
+  border: 3px solid var(--app-border-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 2.5rem;
   font-weight: 600;
 }
@@ -326,7 +326,7 @@ function copyToClipboard() {
   gap: 1.5rem;
   margin: 1.5rem 0;
   padding: 1rem;
-  background: #0d1117;
+  background: var(--app-bg-primary);
   border-radius: 8px;
 }
 
@@ -340,33 +340,33 @@ function copyToClipboard() {
 
 .stat-item i {
   font-size: 1.25rem;
-  color: #58a6ff;
+  color: var(--app-info);
 }
 
 .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
 }
 
 .stat-label {
   font-size: 0.75rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-transform: uppercase;
 }
 
 .info-section h2 {
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   margin: 0 0 0.5rem 0;
 }
 
 .info-section .description {
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin: 0 0 1rem 0;
 }
 
 .matrix-status {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   margin-bottom: 1.5rem;
 }
@@ -376,13 +376,13 @@ function copyToClipboard() {
   max-width: 320px;
   margin-top: 1rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--app-border-color);
   text-align: left;
 }
 
 .settings-section h4 {
   margin: 0 0 1rem 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -394,7 +394,7 @@ function copyToClipboard() {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem;
-  background: #0d1117;
+  background: var(--app-bg-primary);
   border-radius: 8px;
 }
 
@@ -405,7 +405,7 @@ function copyToClipboard() {
 }
 
 .setting-label {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -430,7 +430,7 @@ function copyToClipboard() {
 }
 
 .edit-field label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -440,17 +440,17 @@ function copyToClipboard() {
 .input-field {
   width: 100%;
   padding: 0.625rem 0.75rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   transition: border-color 0.15s ease;
 }
 
 .input-field:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .input-field::placeholder {
@@ -467,9 +467,9 @@ function copyToClipboard() {
   flex: 1;
   padding: 0.75rem;
   background: transparent;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -478,7 +478,7 @@ function copyToClipboard() {
 
 .btn-cancel:hover {
   border-color: #484f58;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .btn-save {
@@ -488,10 +488,10 @@ function copyToClipboard() {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 8px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -504,7 +504,7 @@ function copyToClipboard() {
 }
 
 .btn-save:disabled {
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   color: #6e7681;
   cursor: not-allowed;
   transform: none;
@@ -532,10 +532,10 @@ function copyToClipboard() {
   align-items: center;
   gap: 0.375rem;
   padding: 0.625rem 1rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 6px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -584,8 +584,8 @@ function copyToClipboard() {
 }
 
 .btn-primary {
-  background: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .btn-primary:hover {
@@ -594,13 +594,13 @@ function copyToClipboard() {
 }
 
 .btn-secondary {
-  background: #21262d;
-  border: 1px solid #30363d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
+  color: var(--app-text-secondary);
 }
 
 .btn-secondary:hover {
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   border-color: #484f58;
   transform: translateY(-1px);
 }
@@ -621,7 +621,7 @@ function copyToClipboard() {
 }
 
 .btn-ghost-danger:hover {
-  color: #f85149;
+  color: var(--app-danger);
   background: rgba(248, 81, 73, 0.1);
 }
 

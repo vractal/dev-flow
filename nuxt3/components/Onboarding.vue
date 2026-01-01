@@ -107,23 +107,23 @@ async function createOrganization() {
 }
 
 .onboarding-content {
-  border: 1px solid #02d35f;
+  border: 1px solid var(--app-primary);
   border-radius: 6px;
   max-width: 400px;
   width: 90%;
   padding: 2rem;
-  background-color: #161b22;
-  color: #c9d1d9;
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-secondary);
 }
 
 .onboarding-content h1 {
   font-size: 1.5rem;
   margin-bottom: 1rem;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .onboarding-content p {
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 1.5rem;
 }
 

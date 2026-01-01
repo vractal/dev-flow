@@ -82,9 +82,9 @@ watch(
 .avatar-wrapper :deep(.app-avatar) {
   width: 100% !important;
   height: 100% !important;
-  background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
-  border: 2px solid #30363d;
-  color: #c9d1d9;
+  background: linear-gradient(135deg, var(--app-bg-tertiary) 0%, var(--app-border-color) 100%);
+  border: 2px solid var(--app-border-color);
+  color: var(--app-text-secondary);
   font-weight: 600;
 }
 

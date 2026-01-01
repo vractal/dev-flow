@@ -7,11 +7,11 @@
 <style scoped>
 .main {
   min-height: 100vh;
-  background-color: #0d1117;
-  color: #c9d1d9;
+  background-color: var(--app-bg-primary);
+  color: var(--app-text-secondary);
 }
 
 .bg-dark {
-  background-color: #161b22;
+  background-color: var(--app-bg-secondary);
 }
 </style>

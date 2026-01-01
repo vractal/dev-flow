@@ -479,8 +479,8 @@ async function onRootDrop(event: DragEvent) {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -497,14 +497,14 @@ async function onRootDrop(event: DragEvent) {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .sidebar-title {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .header-actions {
@@ -521,15 +521,15 @@ async function onRootDrop(event: DragEvent) {
   padding: 0;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: background 0.15s, color 0.15s;
 }
 
 .header-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #c9d1d9;
+  background: var(--app-primary-bg);
+  color: var(--app-text-secondary);
 }
 
 .sidebar-search {
@@ -538,27 +538,27 @@ async function onRootDrop(event: DragEvent) {
   gap: 8px;
   margin: 0 12px 12px 12px;
   padding: 8px 12px;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
 }
 
 .search-icon {
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .search-input {
   flex: 1;
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
   outline: none;
 }
 
 .search-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
 .search-close {
@@ -570,14 +570,14 @@ async function onRootDrop(event: DragEvent) {
   padding: 0;
   background: none;
   border: none;
-  color: #6e7681;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 4px;
   transition: color 0.15s;
 }
 
 .search-close:hover {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .search-close i {
@@ -604,33 +604,34 @@ async function onRootDrop(event: DragEvent) {
   padding: 10px 12px;
   margin: 0 4px;
   border-radius: 8px;
-  background: rgba(2, 211, 95, 0.05);
-  border: 1px solid rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
+  border: 1px solid var(--app-primary);
+  border-opacity: 0.3;
 }
 
 .inline-folder-create .folder-icon {
   font-size: 20px;
-  color: #f0c14b;
+  color: var(--app-warning);
 }
 
 .inline-folder-input {
   flex: 1;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 14px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   outline: none;
 }
 
 .inline-folder-input:focus {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .inline-folder-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-weight: 400;
 }
 
@@ -642,7 +643,7 @@ async function onRootDrop(event: DragEvent) {
 }
 
 .sidebar-content.drag-over-root {
-  background: rgba(2, 211, 95, 0.05);
+  background: var(--app-primary-bg);
 }
 
 .tree-container {
@@ -655,7 +656,7 @@ async function onRootDrop(event: DragEvent) {
   align-items: center;
   justify-content: center;
   padding: 40px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .empty-state {
@@ -665,7 +666,7 @@ async function onRootDrop(event: DragEvent) {
   justify-content: center;
   padding: 40px 20px;
   text-align: center;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .empty-icon {
@@ -693,7 +694,7 @@ async function onRootDrop(event: DragEvent) {
 
 .form-label {
   font-size: 13px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 8px;
   display: block;
 }
@@ -711,8 +712,8 @@ async function onRootDrop(event: DragEvent) {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s;
@@ -721,23 +722,23 @@ async function onRootDrop(event: DragEvent) {
 }
 
 .type-option:hover {
-  border-color: #484f58;
+  border-color: var(--app-border-hover);
 }
 
 .type-option.active {
-  border-color: #02d35f;
-  background: rgba(2, 211, 95, 0.1);
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
 }
 
 .type-option > i {
   font-size: 20px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   width: 24px;
   text-align: center;
 }
 
 .type-option.active > i {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .type-option-info {
@@ -749,12 +750,12 @@ async function onRootDrop(event: DragEvent) {
 .type-option-title {
   font-size: 14px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .type-option-desc {
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 /* Other options */
@@ -765,14 +766,14 @@ async function onRootDrop(event: DragEvent) {
   padding: 8px 0;
   background: none;
   border: none;
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 12px;
   cursor: pointer;
   transition: color 0.15s;
 }
 
 .other-options-toggle:hover {
-  color: #8b949e;
+  color: var(--app-text-secondary);
 }
 
 .other-options-toggle i {
@@ -781,7 +782,7 @@ async function onRootDrop(event: DragEvent) {
 
 .other-options-content {
   padding: 12px;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 6px;
   margin-top: 4px;
 }
@@ -789,7 +790,7 @@ async function onRootDrop(event: DragEvent) {
 .other-options-empty {
   margin: 0;
   font-size: 12px;
-  color: #6e7681;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
@@ -800,22 +801,22 @@ async function onRootDrop(event: DragEvent) {
   gap: 12px;
   font-size: 18px;
   font-weight: 600;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .welcome-header i {
   font-size: 24px;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .welcome-content {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .welcome-content > p {
   margin: 0 0 24px 0;
   font-size: 14px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   line-height: 1.5;
 }
 
@@ -831,13 +832,13 @@ async function onRootDrop(event: DragEvent) {
   align-items: flex-start;
   gap: 16px;
   padding: 16px;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 8px;
 }
 
 .note-type > i {
   font-size: 20px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-top: 2px;
 }
 
@@ -845,19 +846,19 @@ async function onRootDrop(event: DragEvent) {
   margin: 0 0 4px 0;
   font-size: 14px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .note-type-info p {
   margin: 0;
   font-size: 13px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .welcome-tips {
   padding: 16px;
-  background: rgba(2, 211, 95, 0.05);
-  border: 1px solid rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
+  border: 1px solid var(--app-primary);
   border-radius: 8px;
 }
 
@@ -865,7 +866,7 @@ async function onRootDrop(event: DragEvent) {
   margin: 0 0 12px 0;
   font-size: 13px;
   font-weight: 600;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .welcome-tips ul {
@@ -875,7 +876,7 @@ async function onRootDrop(event: DragEvent) {
 
 .welcome-tips li {
   font-size: 13px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 8px;
 }
 
@@ -886,12 +887,12 @@ async function onRootDrop(event: DragEvent) {
 .welcome-tips kbd {
   display: inline-block;
   padding: 2px 6px;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 4px;
   font-family: monospace;
   font-size: 12px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .welcome-footer {
@@ -906,7 +907,7 @@ async function onRootDrop(event: DragEvent) {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
 }
 </style>

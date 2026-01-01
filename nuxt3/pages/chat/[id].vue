@@ -123,18 +123,18 @@ onMounted(() => {
   padding: 0.75rem;
   border-radius: 6px;
   cursor: pointer;
-  color: #8b949e;
+  color: var(--app-text-muted);
   transition: all 0.2s;
 }
 
 .room-item:hover {
-  background: #21262d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .room-item.active {
   background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .chat-container {
@@ -145,7 +145,7 @@ onMounted(() => {
 }
 
 .chat-header {
-  border-color: #30363d !important;
+  border-color: var(--app-border-color) !important;
 }
 
 .chat-messages {
@@ -154,7 +154,7 @@ onMounted(() => {
 }
 
 .chat-input {
-  border-color: #30363d !important;
+  border-color: var(--app-border-color) !important;
 }
 
 .message-header {
@@ -162,6 +162,6 @@ onMounted(() => {
 }
 
 .message-content {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 </style>

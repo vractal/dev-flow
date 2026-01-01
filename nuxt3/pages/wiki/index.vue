@@ -98,7 +98,7 @@ async function createNote(type: 'markdown' | 'page') {
 
 .empty-state {
   text-align: center;
-  color: #8b949e;
+  color: var(--app-text-muted);
   padding: 40px;
 }
 
@@ -112,7 +112,7 @@ async function createNote(type: 'markdown' | 'page') {
   margin: 0 0 8px 0;
   font-size: 18px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .empty-state p {

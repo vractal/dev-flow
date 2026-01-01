@@ -20,9 +20,6 @@
           </div>
 
           <div class="note-title-row">
-            <button class="icon-btn" @click="showIconPicker = true">
-              <i :class="note.icon || 'pi pi-file'" />
-            </button>
             <input
               v-model="noteTitle"
               type="text"
@@ -157,7 +154,6 @@ const { isWikiSidebarDocked } = useUserPreferences()
 const loading = ref(true)
 const showPreview = ref(false)
 const showDeleteDialog = ref(false)
-const showIconPicker = ref(false)
 const saveStatus = ref<'saving' | 'saved' | null>(null)
 const textareaRef = ref<HTMLTextAreaElement>()
 
@@ -360,7 +356,7 @@ watch(activeOrgId, () => {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 24px;
 }
 
@@ -370,7 +366,7 @@ watch(activeOrgId, () => {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
@@ -383,11 +379,11 @@ watch(activeOrgId, () => {
 .not-found h3 {
   margin: 0 0 16px 0;
   font-size: 18px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .not-found a {
-  color: #02d35f;
+  color: var(--app-primary);
   text-decoration: none;
 }
 
@@ -413,16 +409,16 @@ watch(activeOrgId, () => {
   gap: 8px;
   margin-bottom: 16px;
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .breadcrumb-item {
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-decoration: none;
 }
 
 .breadcrumb-item:hover {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .breadcrumb-sep {
@@ -436,32 +432,13 @@ watch(activeOrgId, () => {
   gap: 12px;
 }
 
-.icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: none;
-  border: none;
-  color: #8b949e;
-  font-size: 24px;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: background 0.15s;
-}
-
-.icon-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
 .title-input {
   flex: 1;
   background: none;
   border: none;
   font-size: 32px;
   font-weight: 600;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   outline: none;
 }
 
@@ -483,7 +460,7 @@ watch(activeOrgId, () => {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .note-type-indicator i {
@@ -502,8 +479,8 @@ watch(activeOrgId, () => {
   align-items: center;
   gap: 4px;
   padding: 8px 12px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
 }
@@ -517,7 +494,7 @@ watch(activeOrgId, () => {
   padding: 0;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 14px;
   cursor: pointer;
   border-radius: 4px;
@@ -526,19 +503,19 @@ watch(activeOrgId, () => {
 
 .toolbar-btn:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .toolbar-btn.active {
   background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .toolbar-sep {
   width: 1px;
   height: 20px;
   margin: 0 8px;
-  background: #30363d;
+  background: var(--app-bg-tertiary);
 }
 
 .toolbar-spacer {
@@ -549,7 +526,7 @@ watch(activeOrgId, () => {
   display: flex;
   flex: 1;
   min-height: 300px;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 0 0 8px 8px;
   overflow: hidden;
 }
@@ -557,9 +534,9 @@ watch(activeOrgId, () => {
 .markdown-textarea {
   flex: 1;
   padding: 16px;
-  background: #0d1117;
+  background: var(--app-bg-primary);
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-family: 'SF Mono', 'Consolas', monospace;
   font-size: 14px;
   line-height: 1.6;
@@ -574,10 +551,10 @@ watch(activeOrgId, () => {
 .markdown-preview {
   flex: 1;
   padding: 16px;
-  background: #161b22;
-  border-left: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border-left: 1px solid var(--app-border-color);
   overflow-y: auto;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -587,12 +564,12 @@ watch(activeOrgId, () => {
 .markdown-preview :deep(h3) {
   margin-top: 24px;
   margin-bottom: 16px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .markdown-preview :deep(h1) {
   font-size: 24px;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
   padding-bottom: 8px;
 }
 
@@ -610,7 +587,7 @@ watch(activeOrgId, () => {
 
 .markdown-preview :deep(code) {
   padding: 2px 6px;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 4px;
   font-family: 'SF Mono', 'Consolas', monospace;
   font-size: 13px;
@@ -618,7 +595,7 @@ watch(activeOrgId, () => {
 
 .markdown-preview :deep(pre) {
   padding: 16px;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 8px;
   overflow-x: auto;
 }
@@ -631,8 +608,8 @@ watch(activeOrgId, () => {
 .markdown-preview :deep(blockquote) {
   margin: 0 0 16px 0;
   padding-left: 16px;
-  border-left: 4px solid #30363d;
-  color: #8b949e;
+  border-left: 4px solid var(--app-border-color);
+  color: var(--app-text-muted);
 }
 
 .markdown-preview :deep(ul),
@@ -642,7 +619,7 @@ watch(activeOrgId, () => {
 }
 
 .markdown-preview :deep(a) {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .block-editor {
@@ -659,11 +636,11 @@ watch(activeOrgId, () => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.2s, transform 0.2s;

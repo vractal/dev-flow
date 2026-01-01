@@ -117,12 +117,12 @@ async function localRegister() {
 
 <style scoped>
 .login h4 {
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-top: 0.5rem;
 }
 
 .login h2 {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   margin-bottom: 1rem;
 }
 
@@ -144,7 +144,7 @@ async function localRegister() {
 }
 
 .error-message {
-  color: #f85149;
+  color: var(--app-danger);
   font-size: 0.875rem;
   margin: 0.5rem 0;
   padding: 0.5rem;

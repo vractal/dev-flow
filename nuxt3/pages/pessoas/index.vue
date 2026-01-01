@@ -94,14 +94,14 @@ onMounted(() => {
 
 .members-header h2 {
   margin: 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.5rem;
   font-weight: 600;
 }
 
 .member-count {
-  background: #21262d;
-  color: #8b949e;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
@@ -114,8 +114,8 @@ onMounted(() => {
 }
 
 .member-card {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   padding: 1.25rem;
   display: flex;
@@ -126,7 +126,7 @@ onMounted(() => {
 }
 
 .member-card:hover {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
@@ -138,7 +138,7 @@ onMounted(() => {
 
 .member-name {
   margin: 0 0 0.25rem 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1rem;
   font-weight: 600;
   white-space: nowrap;
@@ -148,7 +148,7 @@ onMounted(() => {
 
 .member-email {
   margin: 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
   white-space: nowrap;
   overflow: hidden;
@@ -158,7 +158,7 @@ onMounted(() => {
 .member-username {
   display: inline-block;
   margin-top: 0.375rem;
-  color: #58a6ff;
+  color: var(--app-info);
   font-size: 0.8rem;
 }
 
@@ -168,25 +168,25 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
   flex-shrink: 0;
 }
 
 .btn-view:hover {
-  background: #02d35f;
-  border-color: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .member-card:hover .btn-view {
-  background: #02d35f;
-  border-color: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .members-sidebar {
@@ -201,8 +201,8 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 4rem 2rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   text-align: center;
 }
@@ -215,7 +215,7 @@ onMounted(() => {
 
 .empty-state p {
   margin: 0 0 0.5rem 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 1rem;
 }
 

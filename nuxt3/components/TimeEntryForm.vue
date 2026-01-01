@@ -343,7 +343,7 @@ onMounted(async () => {
   justify-content: center;
   margin-bottom: 24px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .duration-display {
@@ -355,7 +355,7 @@ onMounted(async () => {
   font-size: 2.5rem;
   font-weight: 600;
   font-family: 'Monaco', monospace;
-  color: #02d35f;
+  color: var(--app-primary);
   letter-spacing: -1px;
 }
 
@@ -375,17 +375,17 @@ onMounted(async () => {
 .description-input {
   width: 100%;
   padding: 14px 16px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 10px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 1rem;
   transition: border-color 0.15s;
 }
 
 .description-input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .description-input::placeholder {
@@ -407,23 +407,23 @@ onMounted(async () => {
 
 .time-field label {
   font-size: 0.7rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .time-field input {
   padding: 10px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
 }
 
 .time-field input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .field-label {
@@ -431,7 +431,7 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   font-size: 0.75rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 8px;
@@ -439,15 +439,15 @@ onMounted(async () => {
 
 .label-prefix {
   font-weight: 700;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .label-prefix.card {
-  color: #58a6ff;
+  color: var(--app-info);
 }
 
 .label-prefix.tag {
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .select-container {
@@ -457,16 +457,16 @@ onMounted(async () => {
 .select-input {
   width: 100%;
   padding: 10px 36px 10px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
 }
 
 .select-input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .select-input:disabled {
@@ -496,7 +496,7 @@ onMounted(async () => {
 }
 
 .clear-btn:hover {
-  color: #f85149;
+  color: var(--app-danger);
   background: rgba(248, 81, 73, 0.1);
 }
 
@@ -505,8 +505,8 @@ onMounted(async () => {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 100;
@@ -522,8 +522,8 @@ onMounted(async () => {
   padding: 10px 12px;
   background: none;
   border: none;
-  border-bottom: 1px solid #30363d;
-  color: #c9d1d9;
+  border-bottom: 1px solid var(--app-border-color);
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   text-align: left;
   cursor: pointer;
@@ -535,7 +535,7 @@ onMounted(async () => {
 
 .dropdown-item:hover {
   background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -550,15 +550,15 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   min-height: 42px;
   align-items: center;
 }
 
 .tags-container:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .tag-chip {
@@ -567,7 +567,7 @@ onMounted(async () => {
   gap: 4px;
   padding: 4px 8px;
   background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  color: var(--app-primary);
   border-radius: 4px;
   font-size: 0.8rem;
 }
@@ -593,7 +593,7 @@ onMounted(async () => {
   min-width: 80px;
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   outline: none;
 }
@@ -607,7 +607,7 @@ onMounted(async () => {
   gap: 12px;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--app-border-color);
 }
 
 .btn-save,
@@ -627,8 +627,8 @@ onMounted(async () => {
 }
 
 .btn-save {
-  background: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .btn-save:hover:not(:disabled) {
@@ -642,13 +642,13 @@ onMounted(async () => {
 
 .btn-delete {
   background: none;
-  border: 1px solid #30363d;
-  color: #8b949e;
+  border: 1px solid var(--app-border-color);
+  color: var(--app-text-muted);
 }
 
 .btn-delete:hover {
-  border-color: #f85149;
-  color: #f85149;
+  border-color: var(--app-danger);
+  color: var(--app-danger);
   background: rgba(248, 81, 73, 0.1);
 }
 
@@ -662,7 +662,7 @@ onMounted(async () => {
 }
 
 .dropdown::-webkit-scrollbar-thumb {
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   border-radius: 3px;
 }
 

@@ -280,7 +280,7 @@ function deleteFile(index) {
 
 .upload-label {
   display: block;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   margin-bottom: 0.25rem;
 }
@@ -309,8 +309,8 @@ function deleteFile(index) {
   aspect-ratio: 1;
   border-radius: 6px;
   overflow: hidden;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
 }
 
 .image-link {
@@ -342,7 +342,7 @@ function deleteFile(index) {
   background: rgba(0, 0, 0, 0.7);
   border: none;
   border-radius: 50%;
-  color: #f85149;
+  color: var(--app-danger);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.15s;
@@ -375,8 +375,8 @@ function deleteFile(index) {
   align-items: center;
   gap: 0.625rem;
   padding: 0.5rem 0.625rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   transition: border-color 0.15s;
 }
@@ -391,9 +391,9 @@ function deleteFile(index) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   flex-shrink: 0;
 }
 
@@ -408,7 +408,7 @@ function deleteFile(index) {
 
 .file-name {
   display: block;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   text-decoration: none;
   white-space: nowrap;
@@ -417,16 +417,16 @@ function deleteFile(index) {
 }
 
 .file-name:hover {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .file-title-input {
   width: 100%;
   padding: 0.25rem 0.5rem;
-  background: #0d1117;
-  border: 1px solid #02d35f;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-primary);
   border-radius: 4px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
 }
 
@@ -458,12 +458,12 @@ function deleteFile(index) {
 
 .file-action-btn:hover {
   background: rgba(139, 148, 158, 0.1);
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .file-action-btn.delete:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .file-action-btn i {
@@ -479,17 +479,17 @@ function deleteFile(index) {
 .avatar-image {
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #30363d;
+  border: 2px solid var(--app-border-color);
 }
 
 .avatar-placeholder {
   border-radius: 50%;
-  background: #21262d;
-  border: 2px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 2px solid var(--app-border-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 2rem;
 }
 
@@ -499,12 +499,12 @@ function deleteFile(index) {
   right: 0;
   width: 28px;
   height: 28px;
-  background: #02d35f;
+  background: var(--app-primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.8rem;
 }
 
@@ -515,10 +515,10 @@ function deleteFile(index) {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  background: #21262d;
-  border: 1px dashed #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px dashed var(--app-border-color);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -526,8 +526,8 @@ function deleteFile(index) {
 }
 
 .upload-btn:hover:not(:disabled) {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
   background: rgba(2, 211, 95, 0.05);
 }
 
@@ -552,13 +552,13 @@ function deleteFile(index) {
 
 .images-grid-container::-webkit-scrollbar-track,
 .files-list-container::-webkit-scrollbar-track {
-  background: #0d1117;
+  background: var(--app-bg-primary);
   border-radius: 3px;
 }
 
 .images-grid-container::-webkit-scrollbar-thumb,
 .files-list-container::-webkit-scrollbar-thumb {
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   border-radius: 3px;
 }
 

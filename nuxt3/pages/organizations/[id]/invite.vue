@@ -128,13 +128,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d1117;
+  background: var(--app-bg-primary);
   padding: 2rem;
 }
 
 .invite-container {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   padding: 3rem;
   max-width: 500px;
@@ -143,7 +143,7 @@ onMounted(() => {
 }
 
 .invite-container h1 {
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.75rem;
 }
 
@@ -167,12 +167,12 @@ onMounted(() => {
 
 .btn-outline-light {
   background: transparent;
-  border-color: #30363d;
-  color: #c9d1d9;
+  border-color: var(--app-border-color);
+  color: var(--app-text-secondary);
 }
 
 .btn-outline-light:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-color: #484f58;
 }
 

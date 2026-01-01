@@ -125,7 +125,7 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   text-decoration: none;
   margin-bottom: 1.5rem;
@@ -133,12 +133,12 @@ onMounted(() => {
 }
 
 .back-link:hover {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .member-profile-card {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -148,8 +148,8 @@ onMounted(() => {
   align-items: center;
   gap: 1.5rem;
   padding: 2rem;
-  background: linear-gradient(135deg, #21262d 0%, #161b22 100%);
-  border-bottom: 1px solid #30363d;
+  background: linear-gradient(135deg, var(--app-bg-tertiary) 0%, var(--app-bg-secondary) 100%);
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .profile-info {
@@ -158,14 +158,14 @@ onMounted(() => {
 
 .profile-name {
   margin: 0 0 0.25rem 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.75rem;
   font-weight: 600;
 }
 
 .profile-username {
   margin: 0 0 0.75rem 0;
-  color: #58a6ff;
+  color: var(--app-info);
   font-size: 1rem;
 }
 
@@ -174,7 +174,7 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 
@@ -186,7 +186,7 @@ onMounted(() => {
   display: flex;
   gap: 2rem;
   padding: 1.5rem 2rem;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .stat-item {
@@ -197,7 +197,7 @@ onMounted(() => {
 
 .stat-item i {
   font-size: 1rem;
-  color: #58a6ff;
+  color: var(--app-info);
   margin-bottom: 0.25rem;
 }
 
@@ -210,7 +210,7 @@ onMounted(() => {
 
 .stat-value {
   font-size: 0.9rem;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-weight: 500;
 }
 
@@ -225,10 +225,10 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -236,9 +236,9 @@ onMounted(() => {
 }
 
 .btn-action:hover {
-  background: #02d35f;
-  border-color: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .member-sidebar {
@@ -253,8 +253,8 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 4rem 2rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   text-align: center;
 }
@@ -267,13 +267,13 @@ onMounted(() => {
 
 .not-found h3 {
   margin: 0 0 0.5rem 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.25rem;
 }
 
 .not-found p {
   margin: 0 0 1.5rem 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 
@@ -282,10 +282,10 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -293,8 +293,8 @@ onMounted(() => {
 }
 
 .btn-back:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 @media (max-width: 900px) {

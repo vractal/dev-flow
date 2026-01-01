@@ -18,7 +18,28 @@
       >
         <i class="pi pi-chevron-right" />
       </button>
-      <i :class="['item-icon', folder.icon || 'pi pi-folder-open']" :style="iconStyle" />
+      <span class="folder-icon-wrapper" :style="iconStyle">
+        <svg
+          v-if="isExpanded"
+          class="folder-svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <!-- Open folder -->
+          <path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z" opacity="0.3"/>
+          <path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"/>
+        </svg>
+        <svg
+          v-else
+          class="folder-svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <!-- Closed folder -->
+          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" opacity="0.3"/>
+          <path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"/>
+        </svg>
+      </span>
       <span v-if="!editing" class="item-name">{{ folder.name }}</span>
       <input
         v-else
@@ -46,7 +67,12 @@
     <div v-if="isExpanded || creatingSubfolder" class="tree-children">
       <!-- Inline subfolder creation -->
       <div v-if="creatingSubfolder" class="inline-folder-create">
-        <i class="pi pi-folder-open folder-icon" />
+        <span class="folder-icon-wrapper">
+          <svg class="folder-svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z" opacity="0.3"/>
+            <path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"/>
+          </svg>
+        </span>
         <input
           ref="subfolderInput"
           v-model="subfolderName"
@@ -129,6 +155,11 @@ const iconStyle = computed(() => {
     return { color: props.folder.color }
   }
   return {}
+})
+
+const folderIcon = computed(() => {
+  if (props.folder.icon) return props.folder.icon
+  return isExpanded.value ? 'pi pi-folder-open' : 'pi pi-folder'
 })
 
 function toggleExpand() {
@@ -261,11 +292,11 @@ async function onDrop(event: DragEvent) {
 }
 
 .tree-row:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--app-bg-tertiary);
 }
 
 .tree-row.selected {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
 }
 
 .tree-row.dragging {
@@ -273,8 +304,8 @@ async function onDrop(event: DragEvent) {
 }
 
 .tree-row.drag-over {
-  background: rgba(2, 211, 95, 0.15);
-  outline: 2px dashed #02d35f;
+  background: var(--app-primary-bg);
+  outline: 2px dashed var(--app-primary);
   outline-offset: -2px;
 }
 
@@ -287,14 +318,14 @@ async function onDrop(event: DragEvent) {
   padding: 0;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: transform 0.15s, background 0.15s;
 }
 
 .expand-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--app-bg-tertiary);
 }
 
 .expand-btn.expanded {
@@ -309,37 +340,50 @@ async function onDrop(event: DragEvent) {
   font-size: 12px;
 }
 
-.item-icon {
-  font-size: 20px;
-  color: #f0c14b;
+.folder-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
-  text-align: center;
+  height: 24px;
+  color: var(--app-warning);
+  flex-shrink: 0;
+}
+
+.folder-svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.15s ease;
+}
+
+.tree-row:hover .folder-svg {
+  transform: scale(1.05);
 }
 
 .item-name {
   flex: 1;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: #e6edf3;
+  color: var(--app-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  letter-spacing: 0.2px;
+  letter-spacing: -0.01em;
 }
 
 .name-input {
   flex: 1;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 14px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   outline: none;
 }
 
 .name-input:focus {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .item-actions {
@@ -360,15 +404,15 @@ async function onDrop(event: DragEvent) {
   padding: 0;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: background 0.15s, color 0.15s;
 }
 
 .action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .action-btn i {
@@ -387,33 +431,33 @@ async function onDrop(event: DragEvent) {
   padding: 8px 12px;
   margin: 2px 4px;
   border-radius: 8px;
-  background: rgba(2, 211, 95, 0.05);
-  border: 1px solid rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
+  border: 1px solid var(--app-primary);
 }
 
 .inline-folder-create .folder-icon {
   font-size: 18px;
-  color: #f0c14b;
+  color: var(--app-warning);
 }
 
 .inline-folder-input {
   flex: 1;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 14px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   outline: none;
 }
 
 .inline-folder-input:focus {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .inline-folder-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-weight: 400;
 }
 </style>

@@ -17,6 +17,8 @@
           item-key="_id"
           class="cards-container"
           :animation="150"
+          :delay="150"
+          :delay-on-touch-only="false"
           ghost-class="ghost-card"
           drag-class="dragging-card"
           @end="onDragEnd"
@@ -55,8 +57,21 @@ const props = defineProps({
 const emit = defineEmits(['change'])
 const { getAuthHeader } = useAuth()
 
-// Create reactive columns with cards
-const columnsWithCards = computed(() => {
+// Initialize columns structure
+function initColumns() {
+  const cols = JSON.parse(JSON.stringify(columns))
+  for (const cid of Object.keys(cols)) {
+    cols[cid].id = cid
+    cols[cid].cards = []
+  }
+  return cols
+}
+
+// Create reactive columns with cards - use ref instead of computed for vuedraggable
+const columnsWithCards = ref(initColumns())
+
+// Update columns when cards change
+function updateColumns() {
   const cols = JSON.parse(JSON.stringify(columns))
   for (const cid of Object.keys(cols)) {
     cols[cid].id = cid
@@ -64,8 +79,13 @@ const columnsWithCards = computed(() => {
       cols[cid].status.find(status => status.id === card.status)
     )
   }
-  return cols
-})
+  columnsWithCards.value = cols
+}
+
+// Watch for card changes and update columns
+watch(() => props.cards, () => {
+  updateColumns()
+}, { immediate: true, deep: true })
 
 // Find status for a column
 function getColumnDefaultStatus(columnId) {
@@ -84,10 +104,21 @@ function findColumnByCard(cardId) {
 }
 
 async function onDragEnd(evt) {
-  const cardId = evt.item?.id || evt.item?.dataset?.id
+  // Get card ID from the DOM element or from the dragged data
+  const cardEl = evt.item
+  const cardId = cardEl?.id || cardEl?.getAttribute('id') || cardEl?.dataset?.id
+
+  if (!cardId) {
+    console.warn('Could not find card ID from drag event')
+    return
+  }
+
   const card = props.cards.find(c => c._id === cardId)
 
-  if (!card) return
+  if (!card) {
+    console.warn('Card not found in props.cards:', cardId)
+    return
+  }
 
   // Find which column the card was dropped into
   const toColumnEl = evt.to?.closest('.kanban-column')
@@ -140,8 +171,8 @@ function cardChanged(card) {
 .kanban-column {
   flex: 1;
   min-width: 250px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1rem;
   display: flex;
@@ -154,19 +185,20 @@ function cardChanged(card) {
   justify-content: space-between;
   margin-bottom: 1rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
   flex-shrink: 0;
 }
 
 .column-name {
-  color: #c9d1d9;
-  font-size: 0.9rem;
+  color: var(--app-text-primary);
+  font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .column-count {
-  background: #30363d;
-  color: #8b949e;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   padding: 0.25rem 0.625rem;
   border-radius: 10px;
@@ -192,8 +224,8 @@ function cardChanged(card) {
 /* Drag and drop styles */
 .ghost-card {
   opacity: 0.5;
-  background: #21262d;
-  border: 2px dashed #02d35f;
+  background: var(--app-bg-tertiary);
+  border: 2px dashed var(--app-primary);
   border-radius: 8px;
 }
 

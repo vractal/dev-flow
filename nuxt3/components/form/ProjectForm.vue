@@ -230,8 +230,8 @@ export default {
   align-items: center;
   gap: 0.25rem;
   padding: 0.375rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s;
@@ -257,7 +257,7 @@ export default {
   padding: 0;
   background: transparent;
   border: none;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -273,8 +273,8 @@ export default {
 /* Color Dropdown */
 .color-dropdown {
   padding: 0.75rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
 }
 
@@ -305,14 +305,14 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   position: relative;
   overflow: hidden;
 }
 
 .custom-color i {
   font-size: 0.85rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .color-picker-input {
@@ -331,7 +331,7 @@ export default {
 }
 
 .field-label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -341,10 +341,10 @@ export default {
 .text-area {
   width: 100%;
   padding: 0.625rem 0.75rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   line-height: 1.5;
   resize: none;
@@ -353,7 +353,7 @@ export default {
 
 .text-area:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .text-area::placeholder {
@@ -372,14 +372,14 @@ export default {
   align-items: center;
   gap: 0.625rem;
   padding: 0.5rem 0.75rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   transition: border-color 0.15s;
 }
 
 .link-row:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .link-row i {
@@ -393,7 +393,7 @@ export default {
   flex: 1;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -441,10 +441,10 @@ export default {
 .number-field input {
   width: 64px;
   padding: 0.5rem 0.625rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   text-align: center;
   -moz-appearance: textfield;
@@ -458,7 +458,7 @@ export default {
 
 .number-field input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 /* Tags */
@@ -467,15 +467,15 @@ export default {
   flex-wrap: wrap;
   gap: 0.375rem;
   padding: 0.5rem 0.625rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   min-height: 38px;
   align-items: center;
 }
 
 .tags-container:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .tag {
@@ -483,9 +483,9 @@ export default {
   align-items: center;
   gap: 0.375rem;
   padding: 0.25rem 0.5rem;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 4px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.75rem;
 }
 
@@ -497,7 +497,7 @@ export default {
 }
 
 .tag i:hover {
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .tag-input {
@@ -505,7 +505,7 @@ export default {
   min-width: 60px;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.8rem;
 }
 
@@ -524,7 +524,7 @@ export default {
   justify-content: flex-end;
   gap: 0.625rem;
   padding-top: 1rem;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--app-border-color);
 }
 
 .btn-delete {
@@ -534,7 +534,7 @@ export default {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   color: #6e7681;
   cursor: pointer;
@@ -542,17 +542,17 @@ export default {
 }
 
 .btn-delete:hover {
-  border-color: #f85149;
+  border-color: var(--app-danger);
   background: rgba(248, 81, 73, 0.1);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .btn-save {
   padding: 0.625rem 1.5rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 8px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;

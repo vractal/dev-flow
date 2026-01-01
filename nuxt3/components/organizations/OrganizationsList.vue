@@ -68,8 +68,8 @@ export default {
 
 <style scoped>
 .org-list {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   padding: 1rem;
 }
@@ -77,10 +77,10 @@ export default {
 .list-title {
   margin: 0 0 1rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
   font-size: 0.8rem;
   font-weight: 600;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -102,7 +102,7 @@ export default {
 }
 
 .org-item:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .org-item.active {
@@ -111,7 +111,7 @@ export default {
 
 .org-name {
   flex: 1;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-weight: 500;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -120,14 +120,14 @@ export default {
 }
 
 .org-item.active .org-name {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .org-members-badge {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .org-members-badge i {

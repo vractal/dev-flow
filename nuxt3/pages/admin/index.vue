@@ -187,7 +187,7 @@ watch(
 <style scoped>
 .dashboard-page {
   height: calc(100vh - 64px);
-  background: #0d1117;
+  background: var(--app-bg-primary);
   overflow: hidden;
 }
 
@@ -208,8 +208,8 @@ watch(
 }
 
 .sidebar-card {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -219,7 +219,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .card-header h3 {
@@ -227,13 +227,13 @@ watch(
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .card-header h3 i {
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 0.9rem;
 }
 
@@ -244,16 +244,16 @@ watch(
   align-items: center;
   justify-content: center;
   background: none;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .add-project-btn:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .projects-list {
@@ -269,19 +269,19 @@ watch(
   padding: 0.625rem 0.75rem;
   background: transparent;
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   text-decoration: none;
   transition: all 0.15s;
 }
 
 .project-item:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .project-item.router-link-active {
   background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -323,18 +323,18 @@ watch(
   padding: 0.625rem 0.75rem;
   background: transparent;
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   text-decoration: none;
   transition: all 0.15s;
 }
 
 .wiki-page-link:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .wiki-page-link > i:first-child {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 1rem;
   flex-shrink: 0;
 }
@@ -348,7 +348,7 @@ watch(
 
 .page-badge {
   font-size: 0.75rem;
-  color: #02d35f;
+  color: var(--app-primary);
   flex-shrink: 0;
 }
 
@@ -364,8 +364,8 @@ watch(
 }
 
 .cards-column {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -375,12 +375,12 @@ watch(
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .column-header h3 {
   margin: 0;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -392,16 +392,16 @@ watch(
   min-width: 24px;
   height: 24px;
   padding: 0 0.5rem;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
 
 .column-count.active {
   background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .column-content {

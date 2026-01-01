@@ -69,55 +69,55 @@ function getStatusColor(status) {
     case 'ready_to_prod':
       return '#9e6a03'
     default:
-      return '#30363d'
+      return 'var(--app-border-color)'
   }
 }
 </script>
 
 <style scoped>
 .calendar-container {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1.25rem;
 }
 
 :deep(.fc) {
-  --fc-border-color: #30363d;
-  --fc-button-bg-color: #21262d;
-  --fc-button-border-color: #30363d;
-  --fc-button-hover-bg-color: #30363d;
+  --fc-border-color: var(--app-border-color);
+  --fc-button-bg-color: var(--app-bg-tertiary);
+  --fc-button-border-color: var(--app-border-color);
+  --fc-button-hover-bg-color: var(--app-border-color);
   --fc-button-hover-border-color: #484f58;
-  --fc-button-active-bg-color: #02d35f;
-  --fc-button-active-border-color: #02d35f;
+  --fc-button-active-bg-color: var(--app-primary);
+  --fc-button-active-border-color: var(--app-primary);
   --fc-today-bg-color: rgba(2, 211, 95, 0.1);
-  --fc-neutral-bg-color: #0d1117;
-  --fc-page-bg-color: #161b22;
+  --fc-neutral-bg-color: var(--app-text-inverse);
+  --fc-page-bg-color: var(--app-bg-secondary);
   --fc-event-border-color: transparent;
 }
 
 :deep(.fc-toolbar-title) {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 1.1rem;
 }
 
 :deep(.fc-button) {
-  color: #c9d1d9 !important;
+  color: var(--app-text-secondary) !important;
   font-size: 0.85rem;
 }
 
 :deep(.fc-button-active) {
-  color: #0d1117 !important;
+  color: var(--app-text-inverse) !important;
 }
 
 :deep(.fc-col-header-cell-cushion) {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-weight: 500;
   font-size: 0.85rem;
 }
 
 :deep(.fc-daygrid-day-number) {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
 }
 
@@ -141,11 +141,11 @@ function getStatusColor(status) {
 }
 
 :deep(.fc-scrollgrid) {
-  border-color: #30363d;
+  border-color: var(--app-border-color);
 }
 
 :deep(.fc-scrollgrid td),
 :deep(.fc-scrollgrid th) {
-  border-color: #21262d;
+  border-color: var(--app-border-color);
 }
 </style>

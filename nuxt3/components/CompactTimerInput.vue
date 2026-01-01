@@ -1063,17 +1063,17 @@ onUnmounted(() => {
 
 <style scoped>
 .compact-timer-card {
-  background: #1a1d23;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--app-shadow-sm);
   overflow: hidden;
 }
 
 .mode-tabs {
   display: flex;
-  background: #0d1117;
-  border-bottom: 1px solid #21262d;
+  background: var(--app-bg-primary);
+  border-bottom: 1px solid var(--app-border-color);
   border-radius: 12px 12px 0 0;
 }
 
@@ -1086,7 +1086,7 @@ onUnmounted(() => {
   padding: 12px;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -1094,14 +1094,14 @@ onUnmounted(() => {
 }
 
 .mode-tab:hover {
-  background: #161b22;
-  color: #c9d1d9;
+  background: var(--app-bg-secondary);
+  color: var(--app-text-secondary);
 }
 
 .mode-tab.active {
-  background: #1a1d23;
-  color: #02d35f;
-  border-bottom: 2px solid #02d35f;
+  background: var(--app-bg-secondary);
+  color: var(--app-primary);
+  border-bottom: 2px solid var(--app-primary);
 }
 
 .timer-content {
@@ -1123,27 +1123,27 @@ onUnmounted(() => {
 .main-input {
   width: 100%;
   padding: 12px 16px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 15px;
   transition: all 0.15s;
 }
 
 .main-input:focus {
   outline: none;
-  border-color: #02d35f;
-  background: #161b22;
+  border-color: var(--app-primary);
+  background: var(--app-bg-secondary);
 }
 
 .main-input.tracking {
-  border-color: rgba(2, 211, 95, 0.4);
-  background: rgba(2, 211, 95, 0.05);
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
 }
 
 .main-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
 .suggestions-dropdown {
@@ -1151,10 +1151,10 @@ onUnmounted(() => {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--app-shadow-lg);
   z-index: 100;
   max-height: 240px;
   overflow-y: auto;
@@ -1168,7 +1168,7 @@ onUnmounted(() => {
   padding: 10px 14px;
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
@@ -1177,12 +1177,12 @@ onUnmounted(() => {
 
 .suggestion-item:hover,
 .suggestion-item.highlighted {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .suggestion-item.create-new {
-  border-top: 1px solid #30363d;
-  color: #02d35f;
+  border-top: 1px solid var(--app-border-color);
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -1193,23 +1193,23 @@ onUnmounted(() => {
 }
 
 .tag-icon {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-weight: 600;
 }
 
 .card-icon {
-  color: #58a6ff;
+  color: var(--app-info);
   font-weight: 600;
 }
 
 .suggestion-project-name {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 12px;
   margin-left: auto;
 }
 
 .create-icon {
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 18px;
   font-weight: 600;
 }
@@ -1218,7 +1218,7 @@ onUnmounted(() => {
   font-family: 'Monaco', 'Menlo', monospace;
   font-size: 24px;
   font-weight: 600;
-  color: #6e7681;
+  color: var(--app-text-muted);
   min-width: 140px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1226,30 +1226,29 @@ onUnmounted(() => {
 }
 
 .timer-display.active {
-  color: #02d35f;
-  text-shadow: 0 0 20px rgba(2, 211, 95, 0.3);
+  color: var(--app-primary);
 }
 
 .timer-display.editable {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 8px 12px;
   min-width: 160px;
 }
 
 .timer-display.editable:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .duration-digit {
   width: 32px;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-family: 'Monaco', 'Menlo', monospace;
   font-size: 24px;
   font-weight: 600;
@@ -1267,11 +1266,11 @@ onUnmounted(() => {
 
 .duration-digit:focus {
   outline: none;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .duration-separator {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 24px;
   font-weight: 600;
   padding: 0 2px;
@@ -1294,39 +1293,39 @@ onUnmounted(() => {
   font-size: 20px;
   cursor: pointer;
   transition: all 0.15s;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .btn-start {
-  background: #02d35f;
-  color: white;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .btn-start:disabled {
-  background: #30363d;
-  color: #6e7681;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   cursor: not-allowed;
   box-shadow: none;
 }
 
 .btn-start:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
   transform: scale(1.05);
 }
 
 .btn-stop {
-  background: #f85149;
+  background: var(--app-danger);
   color: white;
 }
 
 .btn-stop:hover {
-  background: #da3633;
+  filter: brightness(1.1);
   transform: scale(1.05);
 }
 
 .btn-add {
   padding: 12px 24px;
-  background: #02d35f;
+  background: var(--app-primary);
   color: white;
   border: none;
   border-radius: 8px;
@@ -1338,13 +1337,13 @@ onUnmounted(() => {
 }
 
 .btn-add:disabled {
-  background: #30363d;
-  color: #6e7681;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   cursor: not-allowed;
 }
 
 .btn-add:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 .manual-controls {
@@ -1358,8 +1357,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   padding: 8px 12px;
 }
@@ -1367,7 +1366,7 @@ onUnmounted(() => {
 .control-input {
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
 }
 
@@ -1380,7 +1379,7 @@ onUnmounted(() => {
 }
 
 .separator {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
 .metadata-row {
@@ -1400,7 +1399,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1408,18 +1407,18 @@ onUnmounted(() => {
 
 .label-icon {
   font-weight: 700;
-  color: #02d35f;
+  color: var(--app-primary);
   width: 12px;
   text-align: center;
   display: inline-block;
 }
 
 .label-icon.card {
-  color: #58a6ff;
+  color: var(--app-info);
 }
 
 .label-icon.tag {
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .autocomplete-container {
@@ -1437,7 +1436,7 @@ onUnmounted(() => {
   right: 8px;
   background: none;
   border: none;
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 16px;
   cursor: pointer;
   padding: 0;
@@ -1451,27 +1450,27 @@ onUnmounted(() => {
 }
 
 .clear-btn:hover {
-  background: rgba(248, 81, 73, 0.2);
-  color: #f85149;
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
 }
 
 .metadata-input {
   width: 100%;
   padding: 8px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
 .metadata-input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .metadata-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
 .input-with-clear .metadata-input {
@@ -1483,10 +1482,10 @@ onUnmounted(() => {
   top: 100%;
   left: 0;
   right: 0;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--app-shadow-lg);
   z-index: 1000;
   max-height: 200px;
   overflow-y: auto;
@@ -1499,9 +1498,9 @@ onUnmounted(() => {
   gap: 8px;
   padding: 10px 12px;
   cursor: pointer;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .autocomplete-item:last-child {
@@ -1509,8 +1508,8 @@ onUnmounted(() => {
 }
 
 .autocomplete-item:hover {
-  background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
 }
 
 .tags-field {
@@ -1522,15 +1521,15 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 6px;
   padding: 6px 10px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   min-height: 36px;
   align-items: center;
 }
 
 .tags-input-container:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .tag-chip {
@@ -1538,8 +1537,8 @@ onUnmounted(() => {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
   border-radius: 4px;
   font-size: 12px;
 }
@@ -1547,7 +1546,7 @@ onUnmounted(() => {
 .tag-remove {
   background: none;
   border: none;
-  color: #02d35f;
+  color: var(--app-primary);
   cursor: pointer;
   padding: 0;
   font-size: 14px;
@@ -1564,12 +1563,12 @@ onUnmounted(() => {
   min-width: 80px;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
   outline: none;
 }
 
 .tags-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 </style>

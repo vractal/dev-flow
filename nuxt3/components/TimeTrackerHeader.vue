@@ -527,7 +527,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: flex-end;
   font-size: 0.875rem;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   gap: 0.75rem;
   margin-left: auto;
 }
@@ -538,10 +538,10 @@ onUnmounted(() => {
 
 .entry-input {
   width: 320px;
-  background: rgba(13, 17, 23, 0.6);
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   outline: none;
   padding: 0.625rem 0.875rem;
@@ -549,17 +549,17 @@ onUnmounted(() => {
 }
 
 .entry-input:focus {
-  border-color: #02d35f;
-  background: rgba(13, 17, 23, 0.9);
+  border-color: var(--app-primary);
+  background: var(--app-bg-secondary);
 }
 
 .entry-input.tracking {
-  border-color: rgba(2, 211, 95, 0.4);
-  background: rgba(2, 211, 95, 0.05);
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
 }
 
 .entry-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
 }
 
@@ -568,8 +568,8 @@ onUnmounted(() => {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 9999;
@@ -585,8 +585,8 @@ onUnmounted(() => {
   padding: 8px 12px;
   background: none;
   border: none;
-  border-bottom: 1px solid #30363d;
-  color: #c9d1d9;
+  border-bottom: 1px solid var(--app-border-color);
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   text-align: left;
   cursor: pointer;
@@ -598,8 +598,8 @@ onUnmounted(() => {
 
 .suggestion-item:hover,
 .suggestion-item.highlighted {
-  background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -611,7 +611,7 @@ onUnmounted(() => {
 
 .suggestion-icon {
   font-weight: 600;
-  color: #8b949e;
+  color: var(--app-text-muted);
   width: 12px;
   text-align: center;
 }
@@ -624,29 +624,28 @@ onUnmounted(() => {
 }
 
 .suggestion-item.create-new {
-  border-top: 1px solid #30363d;
-  color: #02d35f;
+  border-top: 1px solid var(--app-border-color);
+  color: var(--app-primary);
 }
 
 .create-icon {
   font-weight: 700;
   font-size: 1rem;
-  color: #02d35f;
+  color: var(--app-primary);
   width: 12px;
   text-align: center;
 }
 
 .time-display {
   font-weight: 600;
-  color: #02d35f;
+  color: var(--app-primary);
   font-family: 'Monaco', 'Menlo', monospace;
   font-size: 0.9rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 10px rgba(2, 211, 95, 0.2);
-  background: rgba(2, 211, 95, 0.08);
-  border: 1px solid rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
+  border: 1px solid var(--app-primary);
   border-radius: 6px;
   padding: 0.375rem 0.625rem;
   cursor: pointer;
@@ -654,8 +653,9 @@ onUnmounted(() => {
 }
 
 .time-display:hover {
-  background: rgba(2, 211, 95, 0.15);
-  border-color: rgba(2, 211, 95, 0.4);
+  background: var(--app-primary-bg);
+  filter: brightness(1.1);
+  border-color: var(--app-primary);
 }
 
 /* Tracking description */
@@ -668,7 +668,7 @@ onUnmounted(() => {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
   text-align: right;
   cursor: pointer;
@@ -676,8 +676,8 @@ onUnmounted(() => {
 }
 
 .tracking-description:hover {
-  background: rgba(139, 148, 158, 0.1);
-  border-color: #30363d;
+  background: var(--app-bg-tertiary);
+  border-color: var(--app-border-color);
 }
 
 .tracking-description:hover .edit-icon {
@@ -692,7 +692,7 @@ onUnmounted(() => {
 
 .edit-icon {
   font-size: 0.75rem;
-  color: #6e7681;
+  color: var(--app-text-muted);
   opacity: 0;
   transition: opacity 0.15s;
   flex-shrink: 0;
@@ -706,29 +706,29 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 2px solid rgba(2, 211, 95, 0.4);
+  border: 2px solid var(--app-text-muted);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .track-btn i {
-  color: rgba(2, 211, 95, 0.4);
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   transition: all 0.15s;
 }
 
 /* Enabled state - bright green */
 .track-btn:not(:disabled):not(.tracking) {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .track-btn:not(:disabled):not(.tracking) i {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .track-btn:hover:not(:disabled) {
-  background: rgba(2, 211, 95, 0.15);
+  background: var(--app-primary-bg);
   transform: scale(1.05);
 }
 
@@ -738,16 +738,16 @@ onUnmounted(() => {
 
 .track-btn.tracking {
   background: transparent;
-  border: 2px solid #f85149;
+  border: 2px solid var(--app-danger);
 }
 
 .track-btn.tracking i {
-  color: #f85149;
+  color: var(--app-danger);
   font-size: 0.85rem;
 }
 
 .track-btn.tracking:hover {
-  background: rgba(248, 81, 73, 0.15);
+  background: var(--app-danger-bg);
 }
 
 /* Modal */
@@ -768,8 +768,8 @@ onUnmounted(() => {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 480px;
@@ -787,9 +787,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(139, 148, 158, 0.1);
+  background: var(--app-bg-tertiary);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -797,8 +797,8 @@ onUnmounted(() => {
 }
 
 .modal-close:hover {
-  background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
 }
 
 /* Modal transitions */

@@ -10,7 +10,6 @@
       @dragend="onDragEnd"
     >
       <span class="expand-spacer" />
-      <i :class="['item-icon', noteIcon]" />
       <span class="item-name">{{ note.title || 'Sem titulo' }}</span>
       <div class="item-badges">
         <i v-if="isHome" class="pi pi-home home-badge" title="Pagina inicial" />
@@ -44,11 +43,6 @@ const isSelected = computed(
 
 const isHome = computed(() => wikiStore.homeNoteId === props.note.id)
 const isDashboard = computed(() => wikiStore.dashboardNoteIds.includes(props.note.id))
-
-const noteIcon = computed(() => {
-  if (props.note.icon) return props.note.icon
-  return props.note.type === 'page' ? 'pi pi-th-large' : 'pi pi-file-edit'
-})
 
 const menuItems = computed(() => [
   {
@@ -134,16 +128,16 @@ function onDragEnd() {
 }
 
 .tree-row:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--app-bg-tertiary);
 }
 
 .tree-row.selected,
 .tree-row.router-link-active {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
 }
 
 .tree-row.is-home {
-  border-left: 2px solid #02d35f;
+  border-left: 2px solid var(--app-primary);
   margin-left: -2px;
 }
 
@@ -155,17 +149,10 @@ function onDragEnd() {
   width: 24px;
 }
 
-.item-icon {
-  font-size: 20px;
-  color: #8b949e;
-  width: 24px;
-  text-align: center;
-}
-
 .item-name {
   flex: 1;
-  font-size: 0.95rem;
-  color: #c9d1d9;
+  font-size: 1.05rem;
+  color: var(--app-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -180,12 +167,12 @@ function onDragEnd() {
 
 .home-badge {
   font-size: 12px;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .dashboard-badge {
   font-size: 12px;
-  color: #58a6ff;
+  color: var(--app-info);
 }
 
 .item-actions {
@@ -208,15 +195,15 @@ function onDragEnd() {
   padding: 0;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: background 0.15s, color 0.15s;
 }
 
 .action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .action-btn i {

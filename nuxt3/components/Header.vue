@@ -96,6 +96,15 @@
 
                 <div class="menu-divider" />
 
+                <!-- Theme Toggle -->
+                <button class="menu-item menu-item-theme" @click="toggleTheme">
+                  <i :class="isDarkTheme ? 'pi pi-sun' : 'pi pi-moon'" />
+                  <span>{{ isDarkTheme ? 'Modo Claro' : 'Modo Escuro' }}</span>
+                  <span class="theme-badge">{{ isDarkTheme ? 'Dark' : 'Light' }}</span>
+                </button>
+
+                <div class="menu-divider" />
+
                 <button class="menu-item menu-item-danger" @click="handleLogout">
                   <i class="pi pi-sign-out" />
                   <span>Sair</span>
@@ -114,6 +123,7 @@ import { useMainStore } from '~/stores/main'
 import { useTimeStore } from '~/stores/time'
 
 const { user, logout: authLogout } = useAuth()
+const { isDarkTheme, toggleTheme } = useUserPreferences()
 const { isChatEnabled } = useFeatures()
 const mainStore = useMainStore()
 const timeStore = useTimeStore()
@@ -150,8 +160,8 @@ async function handleLogout() {
 
 <style scoped>
 .app-header {
-  background: #0d1117;
-  border-bottom: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .header-content {
@@ -186,7 +196,7 @@ async function handleLogout() {
   gap: 0.5rem;
   margin-left: 1rem;
   padding-left: 1rem;
-  border-left: 1px solid #30363d;
+  border-left: 1px solid var(--app-border-color);
 }
 
 .nav-item {
@@ -194,29 +204,29 @@ async function handleLogout() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-decoration: none;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
   transition: all 0.15s;
 }
 
 .nav-item i {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .nav-item:hover {
-  background: #21262d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .nav-item.router-link-active,
 .nav-item.router-link-exact-active,
 .nav-item.wiki-active,
 .nav-item.projects-active {
-  background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
 }
 
 .nav-badge {
@@ -242,7 +252,7 @@ async function handleLogout() {
   align-items: center;
   padding-right: 0.75rem;
   margin-right: 0.5rem;
-  border-right: 1px solid #30363d;
+  border-right: 1px solid var(--app-border-color);
 }
 
 .tempo-tab {
@@ -250,11 +260,11 @@ async function handleLogout() {
 }
 
 .tempo-tab.tracking {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .tempo-tab.tracking i {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .tracking-indicator {
@@ -263,7 +273,7 @@ async function handleLogout() {
   right: 4px;
   width: 8px;
   height: 8px;
-  background: #f85149;
+  background: var(--app-danger);
   border-radius: 50%;
   animation: pulse 1.5s ease-in-out infinite;
 }
@@ -316,10 +326,10 @@ async function handleLogout() {
   top: 72px;
   right: 1.5rem;
   width: 280px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--app-shadow-lg);
   overflow: hidden;
 }
 
@@ -328,13 +338,13 @@ async function handleLogout() {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem;
-  background: #0d1117;
-  border-bottom: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .menu-org-name {
-  color: #f0f6fc;
-  font-size: 0.95rem;
+  color: var(--app-text-primary);
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -348,7 +358,7 @@ async function handleLogout() {
 }
 
 .menu-user-item:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .menu-user-info {
@@ -358,19 +368,19 @@ async function handleLogout() {
 }
 
 .menu-user-name {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   font-weight: 500;
 }
 
 .menu-user-label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
 }
 
 .menu-divider {
   height: 1px;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .menu-item {
@@ -381,7 +391,7 @@ async function handleLogout() {
   padding: 0.75rem 1rem;
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   cursor: pointer;
   transition: background 0.15s;
@@ -389,22 +399,46 @@ async function handleLogout() {
 }
 
 .menu-item:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .menu-item i {
   font-size: 1rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   width: 20px;
 }
 
 .menu-item-danger:hover {
-  background: rgba(248, 81, 73, 0.1);
-  color: #f85149;
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
 }
 
 .menu-item-danger:hover i {
-  color: #f85149;
+  color: var(--app-danger);
+}
+
+.menu-item-theme {
+  justify-content: flex-start;
+}
+
+.menu-item-theme:hover {
+  background: var(--app-primary-bg);
+}
+
+.menu-item-theme:hover i {
+  color: var(--app-primary);
+}
+
+.theme-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
 }
 
 /* Dropdown transitions */

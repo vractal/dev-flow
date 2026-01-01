@@ -101,19 +101,19 @@ export default {
 
 <style scoped>
 .info-container {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1.5rem;
 }
 
 .info-title {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .info-grid {
@@ -128,13 +128,13 @@ export default {
 
 .info-item label {
   display: block;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
   margin-bottom: 0.375rem;
 }
 
 .info-item p {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -150,7 +150,7 @@ export default {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
 }
 
 .color-value {
@@ -163,7 +163,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #58a6ff;
+  color: var(--app-info);
   text-decoration: none;
   font-size: 0.9rem;
   word-break: break-all;
@@ -186,10 +186,10 @@ export default {
 .tag-badge {
   display: inline-block;
   padding: 0.375rem 0.75rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 20px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
 }
 </style>

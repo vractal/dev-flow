@@ -173,8 +173,8 @@ async function onOrgUpdated() {
   padding: 4rem;
   color: #484f58;
   text-align: center;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
 }
 
@@ -185,7 +185,7 @@ async function onOrgUpdated() {
 
 .empty-state p {
   margin: 0;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 /* Create button - original styling */
@@ -198,17 +198,17 @@ async function onOrgUpdated() {
   padding: 0.75rem;
   margin-top: 1rem;
   background: transparent;
-  border: 1px dashed #30363d;
+  border: 1px dashed var(--app-border-color);
   border-radius: 8px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-create:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 /* Modal */
@@ -229,8 +229,8 @@ async function onOrgUpdated() {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 420px;
@@ -242,12 +242,12 @@ async function onOrgUpdated() {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .modal-header h3 {
   margin: 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -260,7 +260,7 @@ async function onOrgUpdated() {
   justify-content: center;
   background: transparent;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: all 0.15s;
@@ -268,7 +268,7 @@ async function onOrgUpdated() {
 
 .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .modal-body {
@@ -285,7 +285,7 @@ async function onOrgUpdated() {
 }
 
 .form-field label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -299,10 +299,10 @@ async function onOrgUpdated() {
 .form-textarea {
   width: 100%;
   padding: 0.625rem 0.75rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-family: inherit;
   transition: border-color 0.15s;
@@ -311,7 +311,7 @@ async function onOrgUpdated() {
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .form-input::placeholder,
@@ -329,15 +329,15 @@ async function onOrgUpdated() {
   justify-content: flex-end;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--app-border-color);
 }
 
 .btn-cancel {
   padding: 0.625rem 1rem;
   background: transparent;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.875rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -345,7 +345,7 @@ async function onOrgUpdated() {
 
 .btn-cancel:hover {
   border-color: #484f58;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .btn-submit {
@@ -353,10 +353,10 @@ async function onOrgUpdated() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1.25rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 6px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -368,7 +368,7 @@ async function onOrgUpdated() {
 }
 
 .btn-submit:disabled {
-  background: #30363d;
+  background: var(--app-bg-tertiary);
   color: #6e7681;
   cursor: not-allowed;
 }

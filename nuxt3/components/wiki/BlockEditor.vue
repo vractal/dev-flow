@@ -457,7 +457,7 @@ onMounted(() => {
   outline: none;
   min-height: 1.5em;
   line-height: 1.5;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .editable-content:empty::before {
@@ -505,7 +505,7 @@ h3.heading {
   margin-top: 3px;
   padding: 0;
   background: transparent;
-  border: 2px solid #30363d;
+  border: 2px solid var(--app-border-color);
   border-radius: 4px;
   color: transparent;
   cursor: pointer;
@@ -513,13 +513,13 @@ h3.heading {
 }
 
 .todo-checkbox:hover {
-  border-color: #8b949e;
+  border-color: var(--app-text-muted);
 }
 
 .todo-checkbox.checked {
-  background: #02d35f;
-  border-color: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .todo-checkbox i {
@@ -542,7 +542,7 @@ h3.heading {
 }
 
 .list-marker {
-  color: #8b949e;
+  color: var(--app-text-muted);
   min-width: 16px;
 }
 
@@ -551,8 +551,8 @@ h3.heading {
 }
 
 .code-block {
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -561,13 +561,13 @@ h3.heading {
   display: flex;
   align-items: center;
   padding: 8px 12px;
-  background: #21262d;
-  border-bottom: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .code-lang {
   font-size: 12px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .code-content {
@@ -582,18 +582,18 @@ h3.heading {
 .quote-block {
   margin: 0;
   padding-left: 16px;
-  border-left: 4px solid #30363d;
+  border-left: 4px solid var(--app-border-color);
 }
 
 .quote-content {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-style: italic;
 }
 
 .divider-block {
   margin: 16px 0;
   border: none;
-  border-top: 1px solid #30363d;
+  border-top: 1px solid var(--app-border-color);
 }
 
 .block-actions {
@@ -624,7 +624,7 @@ h3.heading {
 
 .block-action-btn:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .empty-editor {
@@ -635,14 +635,14 @@ h3.heading {
   padding: 40px;
   color: #6e7681;
   cursor: pointer;
-  border: 2px dashed #30363d;
+  border: 2px dashed var(--app-border-color);
   border-radius: 8px;
   transition: border-color 0.15s, color 0.15s;
 }
 
 .empty-editor:hover {
-  border-color: #8b949e;
-  color: #8b949e;
+  border-color: var(--app-text-muted);
+  color: var(--app-text-muted);
 }
 
 .empty-editor i {
@@ -655,8 +655,8 @@ h3.heading {
   z-index: 1000;
   width: 280px;
   max-height: 300px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   overflow: hidden;
@@ -664,22 +664,22 @@ h3.heading {
 
 .command-search {
   padding: 8px;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .command-search input {
   width: 100%;
   padding: 8px 12px;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
   outline: none;
 }
 
 .command-search input:focus {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .command-list {
@@ -709,7 +709,7 @@ h3.heading {
 
 .command-item i {
   font-size: 16px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   width: 24px;
   text-align: center;
 }
@@ -722,7 +722,7 @@ h3.heading {
 
 .command-name {
   font-size: 13px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .command-desc {

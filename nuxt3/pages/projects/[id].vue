@@ -163,10 +163,11 @@ const project = computed(() => {
 
 async function loadCards() {
   try {
-    cards.value = await $fetch('/api/cards', {
+    const result = await $fetch('/api/cards', {
       headers: getAuthHeader(),
       params: { project: route.params.id },
     })
+    cards.value = result
   } catch (error) {
     console.error('Error loading cards:', error)
   }
@@ -237,7 +238,7 @@ onMounted(() => {
 <style scoped>
 .project-page {
   min-height: 100vh;
-  background: #0d1117;
+  background: var(--app-bg-primary);
 }
 
 .project-header {
@@ -247,7 +248,7 @@ onMounted(() => {
   padding: 1rem 1.5rem;
   gap: 1rem;
   flex-wrap: wrap;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .project-info {
@@ -272,7 +273,7 @@ onMounted(() => {
   justify-content: center;
   width: 32px;
   height: 32px;
-  color: #02d35f;
+  color: var(--app-primary);
   text-decoration: none;
   border-radius: 6px;
   transition: all 0.15s;
@@ -295,9 +296,10 @@ onMounted(() => {
 
 .project-title {
   margin: 0;
-  color: #c9d1d9;
-  font-size: 1.1rem;
-  font-weight: 600;
+  color: var(--app-text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .project-description {
@@ -306,7 +308,7 @@ onMounted(() => {
   font-size: 0.85rem;
   margin-left: 0.75rem;
   padding-left: 0.75rem;
-  border-left: 1px solid #30363d;
+  border-left: 1px solid var(--app-border-color);
 }
 
 .project-actions {
@@ -320,24 +322,24 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .action-btn:hover {
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .action-btn.primary {
-  background: #02d35f;
-  border-color: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
   font-weight: 500;
 }
 
@@ -361,20 +363,21 @@ onMounted(() => {
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #8b949e;
-  font-size: 0.8rem;
+  color: var(--app-text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .view-tab:hover {
-  background: #21262d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .view-tab.active {
   background: rgba(2, 211, 95, 0.1);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .view-tab i {
@@ -424,8 +427,8 @@ onMounted(() => {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 560px;
@@ -463,7 +466,7 @@ onMounted(() => {
 
 .modal-close-btn:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .modal-wrapper {
@@ -486,8 +489,8 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   margin-bottom: 0.75rem;
@@ -501,7 +504,7 @@ onMounted(() => {
 }
 
 .project-name-badge {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -515,7 +518,7 @@ onMounted(() => {
   justify-content: center;
   background: transparent;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 6px;
   transition: all 0.15s;
@@ -523,7 +526,7 @@ onMounted(() => {
 
 .modal-header .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Absolute positioned close for card modal */
@@ -538,7 +541,7 @@ onMounted(() => {
   justify-content: center;
   background: rgba(139, 148, 158, 0.1);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -547,7 +550,7 @@ onMounted(() => {
 
 .card-modal .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Modal transitions */

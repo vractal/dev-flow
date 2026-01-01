@@ -1,40 +1,152 @@
-// DevFlow Dark Theme Variables
-// Based on original custom.sass
+// DevFlow Theme Variables
+// Dark mode is default, light mode via .app-light class
 
-// Brand Colors
+// ================================
+// Original Dark Theme Colors (Default - slightly softened)
+// ================================
 $primary: #02d35f;
 $primary-dark: #01b84f;
 $primary-light: #03e86a;
 
-// Background Colors
-$black: #0d1117;
-$dark: #161b22;
+$black: #12171d;
+$dark: #1a2028;
 $secondary: #0d2c40;
 
-// Gray Scale
-$gray1: #30363d;
+$gray1: #343a42;
 $gray2: #8b949e;
 $gray3: #c9d1d9;
 $gray4: #f0f6fc;
 
-// Status Colors
+// ================================
+// Accent Color Palettes
+// ================================
+
+// Green (Default)
+$accent-green: #02d35f;
+$accent-green-dark: #01b84f;
+$accent-green-light: #03e86a;
+$accent-green-bg: rgba(2, 211, 95, 0.16);
+
+// Emerald (Teal)
+$accent-emerald: #10b981;
+$accent-emerald-dark: #059669;
+$accent-emerald-light: #34d399;
+$accent-emerald-bg: rgba(16, 185, 129, 0.16);
+
+// Blue
+$accent-blue: #3b82f6;
+$accent-blue-dark: #2563eb;
+$accent-blue-light: #60a5fa;
+$accent-blue-bg: rgba(59, 130, 246, 0.16);
+
+// Purple
+$accent-purple: #8b5cf6;
+$accent-purple-dark: #7c3aed;
+$accent-purple-light: #a78bfa;
+$accent-purple-bg: rgba(139, 92, 246, 0.16);
+
+// Amber (Warm Brown/Gold)
+$accent-amber: #d97706;
+$accent-amber-dark: #b45309;
+$accent-amber-light: #f59e0b;
+$accent-amber-bg: rgba(217, 119, 6, 0.16);
+
+// Rose (Pink/Red)
+$accent-rose: #f43f5e;
+$accent-rose-dark: #e11d48;
+$accent-rose-light: #fb7185;
+$accent-rose-bg: rgba(244, 63, 94, 0.16);
+
+// Status Colors (Dark)
 $success: #02d35f;
 $danger: #f85149;
 $warning: #d29922;
 $info: #58a6ff;
 
+// ================================
+// Light Theme Colors (Warm pastel tones for reduced eye strain)
+// ================================
+$light-primary: #16a085;
+$light-primary-dark: #138d75;
+$light-primary-light: #1abc9c;
+
+$light-white: #f7f6f3;
+$light-bg: #f0efec;
+$light-bg-secondary: #e8e6e2;
+
+$light-gray1: #d8d6d2;
+$light-gray2: #8a877f;
+$light-gray3: #5c5952;
+$light-gray4: #33312c;
+
+// Status Colors (Light - Softened)
+$light-success: #16a085;
+$light-danger: #c0392b;
+$light-warning: #d68910;
+$light-info: #2980b9;
+
+// ================================
 // Shadows
+// ================================
 $shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
 $shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
 $shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
 
+$shadow-sm-light: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md-light: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-lg-light: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+// ================================
 // Border Radius
+// ================================
 $radius-sm: 4px;
 $radius-md: 8px;
 $radius-lg: 12px;
 $radius-full: 9999px;
 
+// ================================
 // Transitions
+// ================================
 $transition-fast: 0.15s ease;
 $transition-normal: 0.3s ease;
 $transition-slow: 0.5s ease;
+
+// ================================
+// Typography
+// ================================
+$font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', 'Droid Sans Mono', 'Source Code Pro', monospace;
+
+// Base font sizes (larger for better readability)
+$font-size-base: 1.0625rem; // 17px base
+$font-size-xs: 0.8125rem;   // 13px
+$font-size-sm: 0.9375rem;   // 15px
+$font-size-md: 1.0625rem;   // 17px
+$font-size-lg: 1.1875rem;   // 19px
+$font-size-xl: 1.375rem;    // 22px
+
+// Heading sizes
+$font-size-h1: 2.5rem;      // 40px
+$font-size-h2: 2rem;        // 32px
+$font-size-h3: 1.625rem;    // 26px
+$font-size-h4: 1.375rem;    // 22px
+$font-size-h5: 1.1875rem;   // 19px
+$font-size-h6: 1.0625rem;   // 17px
+
+// Font weights
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line heights
+$line-height-tight: 1.25;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+
+// Letter spacing
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.02em;
+$letter-spacing-wider: 0.05em;

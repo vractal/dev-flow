@@ -29,6 +29,6 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #0d1117;
+  background: var(--app-bg-primary);
 }
 </style>

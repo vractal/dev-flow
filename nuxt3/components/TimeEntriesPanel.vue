@@ -150,7 +150,7 @@ watch(() => props.entries, (val) => {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   padding: 0.5rem;
   border-radius: 6px;
@@ -158,15 +158,15 @@ watch(() => props.entries, (val) => {
 }
 
 .tracked-time-display:hover {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .tracked-time-display i {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .tracked-time {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .edit-hint {
@@ -192,8 +192,8 @@ watch(() => props.entries, (val) => {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 600px;
@@ -207,7 +207,7 @@ watch(() => props.entries, (val) => {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .modal-header h3 {
@@ -215,7 +215,7 @@ watch(() => props.entries, (val) => {
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -228,7 +228,7 @@ watch(() => props.entries, (val) => {
   justify-content: center;
   background: rgba(139, 148, 158, 0.1);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -236,7 +236,7 @@ watch(() => props.entries, (val) => {
 
 .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 .modal-body {
@@ -252,8 +252,8 @@ watch(() => props.entries, (val) => {
 }
 
 .entry-card {
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1rem;
 }
@@ -266,7 +266,7 @@ watch(() => props.entries, (val) => {
 }
 
 .entry-title {
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 0.95rem;
   font-weight: 500;
   overflow: hidden;
@@ -276,14 +276,14 @@ watch(() => props.entries, (val) => {
 }
 
 .entry-duration {
-  color: #02d35f;
+  color: var(--app-primary);
   font-weight: 600;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
   font-size: 0.9rem;
 }
 
 .entry-meta {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   margin-bottom: 0.5rem;
 }
@@ -298,12 +298,12 @@ watch(() => props.entries, (val) => {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .user-chip {

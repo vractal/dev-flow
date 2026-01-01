@@ -432,7 +432,7 @@ defineExpose({
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -440,7 +440,7 @@ defineExpose({
 
 .selector-label .label-icon {
   font-weight: 700;
-  color: #02d35f;
+  color: var(--app-primary);
   width: 12px;
   text-align: center;
 }
@@ -452,17 +452,17 @@ defineExpose({
 .autocomplete-input {
   width: 100%;
   padding: 0.625rem 0.875rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   transition: border-color 0.15s;
 }
 
 .autocomplete-input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .autocomplete-input::placeholder {
@@ -474,8 +474,8 @@ defineExpose({
   top: 100%;
   left: 0;
   right: 0;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 1000;
@@ -490,9 +490,9 @@ defineExpose({
   gap: 10px;
   padding: 10px 14px;
   cursor: pointer;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
   transition: background 0.1s;
 }
 
@@ -502,7 +502,7 @@ defineExpose({
 
 .autocomplete-item:hover {
   background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -533,7 +533,7 @@ defineExpose({
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.4;
@@ -545,7 +545,7 @@ defineExpose({
 .title-input:focus {
   outline: none;
   box-shadow: none;
-  border-bottom-color: #02d35f;
+  border-bottom-color: var(--app-primary);
 }
 .title-input::placeholder {
   color: #484f58;
@@ -558,7 +558,7 @@ defineExpose({
 }
 
 .field > label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -566,10 +566,10 @@ defineExpose({
 .field textarea {
   width: 100%;
   padding: 0.875rem 1rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
   resize: vertical;
@@ -577,7 +577,7 @@ defineExpose({
 
 .field textarea:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .field textarea::placeholder {
@@ -618,17 +618,17 @@ defineExpose({
 .meta-field input[type='date'] {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.85rem;
 }
 
 .meta-field select:focus,
 .meta-field input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 /* Toggle */
@@ -637,10 +637,10 @@ defineExpose({
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -649,13 +649,13 @@ defineExpose({
 
 .toggle:hover {
   border-color: #484f58;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .toggle.active {
   background: rgba(2, 211, 95, 0.12);
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .toggle i {
@@ -674,10 +674,10 @@ defineExpose({
   align-items: center;
   gap: 0.4rem;
   padding: 0.3rem 0.6rem 0.3rem 0.3rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 20px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -685,13 +685,13 @@ defineExpose({
 
 .member:hover {
   border-color: #484f58;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .member.active {
   background: rgba(2, 211, 95, 0.12);
-  border-color: #02d35f;
-  color: #02d35f;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 /* Dates Row */
@@ -717,16 +717,16 @@ defineExpose({
 .date-item input {
   flex: 1;
   padding: 0.4rem 0.5rem;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 4px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.8rem;
 }
 
 .date-item input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 /* Time Cards */
@@ -741,8 +741,8 @@ defineExpose({
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0.75rem;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   transition: border-color 0.15s;
 }
@@ -768,7 +768,7 @@ defineExpose({
 
 .time-card-icon.spent {
   background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .time-card-icon i {
@@ -784,7 +784,7 @@ defineExpose({
 }
 
 .time-card-label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
 }
 
@@ -797,10 +797,10 @@ defineExpose({
 .time-card-value input {
   width: 56px;
   padding: 0.375rem 0.5rem;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 0.9rem;
   font-weight: 500;
   text-align: center;
@@ -808,7 +808,7 @@ defineExpose({
 
 .time-card-value input:focus {
   outline: none;
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .time-card-value input::placeholder {
@@ -841,22 +841,22 @@ defineExpose({
 
 .tag {
   padding: 0.3rem 0.6rem;
-  background: #21262d;
+  background: var(--app-bg-tertiary);
   border-radius: 4px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .tag:hover {
-  background: #30363d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .tag.active {
-  background: #02d35f;
-  color: #0d1117;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 /* Footer */
@@ -866,7 +866,7 @@ defineExpose({
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--app-border-color);
 }
 
 .footer-left {
@@ -901,9 +901,9 @@ defineExpose({
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #f85149;
+  border: 1px solid var(--app-danger);
   border-radius: 8px;
-  color: #f85149;
+  color: var(--app-danger);
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -919,24 +919,24 @@ defineExpose({
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .btn-back:hover {
   border-color: #484f58;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .btn-save {
   padding: 0.65rem 1.75rem;
-  background: #02d35f;
+  background: var(--app-primary);
   border: none;
   border-radius: 8px;
-  color: #0d1117;
+  color: var(--app-text-inverse);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;

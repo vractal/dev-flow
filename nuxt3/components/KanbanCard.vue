@@ -107,15 +107,25 @@
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="showCard" class="modal-overlay" @click.self="close">
-          <div class="modal-content">
-            <button class="modal-close" @click="close">
-              <i class="pi pi-times" />
-            </button>
-            <FormCardForm
-              :project="card.project"
-              :edit="card"
-              @change="cardChanged"
-            />
+          <div class="modal-wrapper">
+            <!-- Floating project badge above modal -->
+            <div v-if="projectObject" class="floating-project-badge">
+              <span
+                class="project-color-badge"
+                :style="{ backgroundColor: projectObject.color || '#02d35f' }"
+              />
+              <span class="project-name-badge">{{ projectObject.name }}</span>
+            </div>
+            <div class="modal-content">
+              <button class="modal-close" @click="close">
+                <i class="pi pi-times" />
+              </button>
+              <CardForm
+                :project="projectObject"
+                :edit="card"
+                @change="cardChanged"
+              />
+            </div>
           </div>
         </div>
       </Transition>
@@ -150,6 +160,8 @@ const showNextStatusForm = ref(false)
 const testInstructions = ref(props.card.test_instructions || '')
 const comments = ref([])
 
+const showCard = computed(() => route.query.card === props.card._id)
+
 const target = computed(() => `card-${props.card._id}`)
 
 const cardTitle = computed(() => {
@@ -163,6 +175,14 @@ const projectName = computed(() => {
   }
   const project = mainStore.projects.find(p => p._id === props.card.project)
   return project?.name || ''
+})
+
+// Get full project object for the edit modal
+const projectObject = computed(() => {
+  if (typeof props.card.project === 'object') {
+    return props.card.project
+  }
+  return mainStore.projects.find(p => p._id === props.card.project) || null
 })
 
 const memberIds = computed(() => {
@@ -192,10 +212,6 @@ const dueDateBadgeClass = computed(() => {
   if (timeToDueDate.value > 0) return 'badge-danger'
   if (timeToDueDate.value * -1 < warningDaysInMili) return 'badge-warning'
   return 'badge-secondary'
-})
-
-const showCard = computed(() => {
-  return route.query.card === props.card._id
 })
 
 const statusList = computed(() => {
@@ -285,8 +301,8 @@ function commentSaved(comment) {
 <style scoped>
 .kanban-card {
   position: relative;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1rem;
   cursor: pointer;
@@ -294,7 +310,7 @@ function commentSaved(comment) {
 }
 
 .kanban-card:hover {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
@@ -313,12 +329,12 @@ function commentSaved(comment) {
 }
 
 .badge-danger {
-  background-color: #f85149;
+  background-color: var(--app-danger);
   color: #fff;
 }
 
 .badge-warning {
-  background-color: #d29922;
+  background-color: var(--app-warning);
   color: #fff;
 }
 
@@ -328,12 +344,12 @@ function commentSaved(comment) {
 }
 
 .badge-secondary {
-  background-color: #30363d;
-  color: #c9d1d9;
+  background-color: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .project-link {
-  color: #58a6ff;
+  color: var(--app-info);
   text-decoration: none;
 }
 
@@ -342,9 +358,10 @@ function commentSaved(comment) {
 }
 
 .card-title {
-  font-size: 0.95rem;
-  color: #c9d1d9;
-  line-height: 1.4;
+  font-size: 1.05rem;
+  color: var(--app-text-secondary);
+  line-height: 1.45;
+  font-weight: 500;
 }
 
 .members-row {
@@ -361,17 +378,17 @@ function commentSaved(comment) {
 }
 
 .tag {
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .time-row {
   display: flex;
   align-items: center;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .divider {
-  border-color: #30363d;
+  border-color: var(--app-border-color);
   margin: 0.75rem 0;
 }
 
@@ -386,15 +403,15 @@ function commentSaved(comment) {
 }
 
 .btn-outline-secondary {
-  border-color: #30363d;
-  color: #8b949e;
+  border-color: var(--app-border-color);
+  color: var(--app-text-muted);
   background: transparent;
   padding: 0.25rem 0.5rem;
 }
 
 .btn-outline-secondary:hover {
-  background-color: #30363d;
-  color: #c9d1d9;
+  background-color: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .btn-success {
@@ -405,25 +422,25 @@ function commentSaved(comment) {
 }
 
 .test-instructions {
-  border-top: 1px solid #30363d;
+  border-top: 1px solid var(--app-border-color);
   margin-top: 0.5rem;
 }
 
 .form-control {
-  background-color: #0d1117;
-  border-color: #30363d;
-  color: #c9d1d9;
+  background-color: var(--app-bg-primary);
+  border-color: var(--app-border-color);
+  color: var(--app-text-secondary);
 }
 
 .form-control:focus {
-  background-color: #0d1117;
-  border-color: #02d35f;
-  color: #c9d1d9;
+  background-color: var(--app-bg-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-secondary);
   box-shadow: none;
 }
 
 .form-label {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
 }
 
@@ -453,8 +470,8 @@ function commentSaved(comment) {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 900px;
@@ -475,7 +492,7 @@ function commentSaved(comment) {
   justify-content: center;
   background: rgba(139, 148, 158, 0.1);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -484,7 +501,7 @@ function commentSaved(comment) {
 
 .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Modal transitions */
@@ -507,5 +524,39 @@ function commentSaved(comment) {
 .modal-leave-to .modal-content {
   transform: scale(0.95) translateY(-10px);
   opacity: 0;
+}
+
+.modal-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 900px;
+  width: 100%;
+}
+
+/* Floating project badge above modal */
+.floating-project-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  margin-bottom: 0.75rem;
+}
+
+.project-color-badge {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.project-name-badge {
+  color: var(--app-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 </style>

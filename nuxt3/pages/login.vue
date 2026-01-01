@@ -97,7 +97,7 @@ async function localLogin() {
 
 <style scoped>
 .login h4 {
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-top: 0.5rem;
 }
 
@@ -119,7 +119,7 @@ async function localLogin() {
 }
 
 .error-message {
-  color: #f85149;
+  color: var(--app-danger);
   font-size: 0.875rem;
   margin: 0.5rem 0;
   padding: 0.5rem;

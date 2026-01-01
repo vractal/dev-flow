@@ -82,7 +82,7 @@ onMounted(() => {
 }
 
 .comment-item {
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .comment-item:last-of-type {
@@ -90,7 +90,7 @@ onMounted(() => {
 }
 
 .comment-message {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.9rem;
 }
 
@@ -99,7 +99,7 @@ onMounted(() => {
 }
 
 hr.border-secondary {
-  border-color: #30363d !important;
+  border-color: var(--app-border-color) !important;
   margin: 0.5rem 0;
 }
 </style>

@@ -464,7 +464,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 600px;
-  background: #0d1117;
+  background: var(--app-bg-primary);
 }
 
 .timeline-nav {
@@ -472,8 +472,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: #161b22;
-  border-bottom: 1px solid #21262d;
+  background: var(--app-bg-secondary);
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .nav-controls {
@@ -492,28 +492,28 @@ onUnmounted(() => {
   padding: 6px;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.15s;
 }
 
 .nav-btn:hover {
-  background: #21262d;
-  color: #c9d1d9;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .date-label {
   min-width: 220px;
   text-align: center;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
 }
 
 .view-toggle {
   display: flex;
-  background: #0d1117;
+  background: var(--app-bg-primary);
   border-radius: 6px;
   padding: 2px;
   gap: 2px;
@@ -523,7 +523,7 @@ onUnmounted(() => {
   padding: 6px 12px;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -532,15 +532,15 @@ onUnmounted(() => {
 }
 
 .toggle-btn.active {
-  background: #21262d;
-  color: #02d35f;
+  background: var(--app-bg-tertiary);
+  color: var(--app-primary);
 }
 
 .today-btn {
   padding: 6px 12px;
   background: none;
   border: none;
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -562,7 +562,7 @@ onUnmounted(() => {
 .hour-labels {
   width: 64px;
   flex-shrink: 0;
-  border-right: 1px solid #21262d;
+  border-right: 1px solid var(--app-border-color);
 }
 
 .hour-label {
@@ -585,7 +585,7 @@ onUnmounted(() => {
 
 .hour-line {
   height: 48px;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
   background: linear-gradient(
     to bottom,
     transparent 0%,
@@ -604,8 +604,8 @@ onUnmounted(() => {
   left: 4px;
   right: 4px;
   border-radius: 6px;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -613,7 +613,7 @@ onUnmounted(() => {
 }
 
 .timeline-entry:hover {
-  border-color: #58a6ff;
+  border-color: var(--app-info);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -655,7 +655,7 @@ onUnmounted(() => {
 
 .entry-time {
   font-size: 11px;
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .week-view {
@@ -667,12 +667,12 @@ onUnmounted(() => {
 .week-hour-labels {
   width: 56px;
   flex-shrink: 0;
-  border-right: 1px solid #21262d;
+  border-right: 1px solid var(--app-border-color);
 }
 
 .week-header-spacer {
   height: 48px;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .week-hour-label {
@@ -695,7 +695,7 @@ onUnmounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #161b22;
+  border-right: 1px solid var(--app-bg-primary);
 }
 
 .week-column:last-child {
@@ -708,7 +708,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--app-border-color);
   gap: 2px;
 }
 
@@ -718,18 +718,18 @@ onUnmounted(() => {
 
 .day-name {
   font-size: 11px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   text-transform: capitalize;
 }
 
 .day-number {
   font-size: 13px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
 }
 
 .week-day-header.today .day-number {
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .week-timeline {
@@ -741,7 +741,7 @@ onUnmounted(() => {
 
 .week-hour-line {
   height: 32px;
-  border-bottom: 1px solid #161b22;
+  border-bottom: 1px solid var(--app-bg-primary);
 }
 
 .week-hour-line:nth-child(odd) {
@@ -753,8 +753,8 @@ onUnmounted(() => {
   left: 2px;
   right: 2px;
   border-radius: 4px;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -762,7 +762,7 @@ onUnmounted(() => {
 }
 
 .week-timeline-entry:hover {
-  border-color: #58a6ff;
+  border-color: var(--app-info);
   transform: scale(1.02);
   z-index: 10;
 }
@@ -777,7 +777,7 @@ onUnmounted(() => {
   padding: 2px 4px;
   font-size: 10px;
   font-weight: 500;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -789,7 +789,7 @@ onUnmounted(() => {
   left: 4px;
   right: 4px;
   background: rgba(2, 211, 95, 0.2);
-  border: 2px dashed #02d35f;
+  border: 2px dashed var(--app-primary);
   border-radius: 4px;
   pointer-events: none;
 }
@@ -805,7 +805,7 @@ onUnmounted(() => {
   left: 0;
   font-size: 11px;
   font-weight: 500;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .drag-time.start {
@@ -826,8 +826,8 @@ onUnmounted(() => {
   text-align: center;
   font-size: 12px;
   color: #6e7681;
-  border-top: 1px solid #21262d;
-  background: #161b22;
+  border-top: 1px solid var(--app-border-color);
+  background: var(--app-bg-secondary);
 }
 
 /* Modal */
@@ -848,8 +848,8 @@ onUnmounted(() => {
 
 .modal-content {
   position: relative;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 16px;
   width: 100%;
   max-width: 480px;
@@ -869,7 +869,7 @@ onUnmounted(() => {
   justify-content: center;
   background: rgba(139, 148, 158, 0.1);
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.15s;
@@ -878,7 +878,7 @@ onUnmounted(() => {
 
 .modal-close:hover {
   background: rgba(248, 81, 73, 0.15);
-  color: #f85149;
+  color: var(--app-danger);
 }
 
 /* Modal transitions */

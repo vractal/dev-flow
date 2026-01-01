@@ -92,8 +92,8 @@ function humanizeValue(minutes) {
   justify-content: space-around;
   height: 200px;
   width: 100%;
-  background: rgba(13, 17, 23, 0.3);
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 0.5rem;
   padding: 1rem;
   position: relative;
@@ -112,26 +112,26 @@ function humanizeValue(minutes) {
 
 .bar {
   width: 100%;
-  background: linear-gradient(135deg, #02d35f 0%, #01b84f 100%);
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-active) 100%);
   min-height: 2px;
   transition: all 0.3s ease;
   border-radius: 2px 2px 0 0;
   position: relative;
   transform-origin: bottom;
-  box-shadow: 0 2px 6px rgba(2, 211, 95, 0.25);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .bar-container:hover .bar {
   filter: brightness(1.15);
   transform: scaleY(1.08);
-  box-shadow: 0 4px 12px rgba(2, 211, 95, 0.4);
+  box-shadow: var(--app-shadow-md);
 }
 
 .label {
   margin-top: 8px;
   text-align: center;
   font-size: 0.75rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-weight: 500;
   word-wrap: break-word;
   text-transform: uppercase;
@@ -144,13 +144,12 @@ function humanizeValue(minutes) {
   text-align: center;
   font-weight: 600;
   white-space: nowrap;
-  color: #c9d1d9;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  color: var(--app-text-secondary);
   pointer-events: none;
-  background: rgba(13, 17, 23, 0.8);
+  background: var(--app-bg-primary);
   padding: 2px 6px;
   border-radius: 4px;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
 }
 
 @media (max-width: 768px) {

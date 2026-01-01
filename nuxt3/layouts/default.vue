@@ -90,12 +90,12 @@ watch(
 <style scoped>
 .admin {
   min-height: 100vh;
-  background-color: #0d1117;
+  background-color: var(--app-bg-primary);
 }
 
 .main {
-  background-color: #0d1117;
-  color: #c9d1d9;
+  background-color: var(--app-bg-primary);
+  color: var(--app-text-secondary);
   min-height: calc(100vh - 64px);
   padding: 1rem;
 }
@@ -105,6 +105,6 @@ watch(
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #0d1117;
+  background: var(--app-bg-primary);
 }
 </style>

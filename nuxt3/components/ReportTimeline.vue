@@ -67,7 +67,7 @@ function replaceLinks(note) {
   content: '';
   position: absolute;
   width: 4px;
-  background-color: #30363d;
+  background-color: var(--app-bg-tertiary);
   top: 0;
   bottom: 0;
   left: 50%;
@@ -87,8 +87,8 @@ function replaceLinks(note) {
   width: 20px;
   height: 20px;
   right: -10px;
-  background-color: #0d1117;
-  border: 3px solid #02d35f;
+  background-color: var(--app-bg-primary);
+  border: 3px solid var(--app-primary);
   top: 15px;
   border-radius: 50%;
   z-index: 1;
@@ -110,9 +110,9 @@ function replaceLinks(note) {
   width: 0;
   z-index: 1;
   right: 30px;
-  border: medium solid #21262d;
+  border: medium solid var(--app-border-color);
   border-width: 10px 0 10px 10px;
-  border-color: transparent transparent transparent #21262d;
+  border-color: transparent transparent transparent var(--app-border-color);
 }
 
 .right::before {
@@ -123,9 +123,9 @@ function replaceLinks(note) {
   width: 0;
   z-index: 1;
   left: 30px;
-  border: medium solid #21262d;
+  border: medium solid var(--app-border-color);
   border-width: 10px 10px 10px 0;
-  border-color: transparent #21262d transparent transparent;
+  border-color: transparent var(--app-border-color) transparent transparent;
 }
 
 .right::after {
@@ -134,35 +134,35 @@ function replaceLinks(note) {
 
 .timeline-content {
   padding: 1.25rem;
-  background-color: #21262d;
-  border: 1px solid #30363d;
+  background-color: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   position: relative;
   border-radius: 8px;
 }
 
 .timeline-content h2 {
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 0.85rem;
   font-weight: 500;
   margin: 0 0 0.5rem 0;
 }
 
 .timeline-content h3 {
-  color: #f0f6fc;
+  color: var(--app-text-primary);
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 0.75rem 0;
 }
 
 .timeline-content p {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0;
 }
 
 .timeline-content :deep(.timeline-link) {
-  color: #58a6ff;
+  color: var(--app-info);
   text-decoration: underline;
 }
 
@@ -185,9 +185,9 @@ function replaceLinks(note) {
 
   .timeline-container::before {
     left: 35px;
-    border: medium solid #21262d;
+    border: medium solid var(--app-border-color);
     border-width: 10px 10px 10px 0;
-    border-color: transparent #21262d transparent transparent;
+    border-color: transparent var(--app-border-color) transparent transparent;
   }
 
   .left::after,
