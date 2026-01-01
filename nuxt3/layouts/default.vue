@@ -89,22 +89,42 @@ watch(
 
 <style scoped>
 .admin {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background-color: var(--app-bg-primary);
 }
 
 .main {
+  flex: 1;
+  min-height: 0;
   background-color: var(--app-bg-primary);
   color: var(--app-text-secondary);
-  min-height: calc(100vh - 64px);
-  padding: 1rem;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Make page content fill the main area */
+.main > :first-child {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Onboarding and dummy div should not affect layout */
+.main > :not(:first-child) {
+  position: absolute;
+}
+
+#dummy-page-bottom {
+  display: none;
 }
 
 .auth-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  height: 100vh;
   background: var(--app-bg-primary);
 }
 </style>

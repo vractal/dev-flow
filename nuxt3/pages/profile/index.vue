@@ -329,9 +329,11 @@ async function updateUser() {
 
 <style scoped>
 .profile-page {
-  padding: 1.5rem;
+  height: 100%;
+  padding: 1rem 1.5rem 0.5rem;
   display: flex;
   justify-content: center;
+  overflow-y: auto;
 }
 
 .profile-layout {

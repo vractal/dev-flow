@@ -157,13 +157,15 @@ function cardChanged(card) {
 <style scoped>
 .kanban-wrapper {
   width: 100%;
+  height: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .kanban {
   display: flex;
   gap: 1rem;
-  min-height: 500px;
+  height: 100%;
   padding: 0;
   width: 100%;
 }
@@ -171,12 +173,14 @@ function cardChanged(card) {
 .kanban-column {
   flex: 1;
   min-width: 250px;
+  max-height: 100%;
   background: var(--app-bg-secondary);
   border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1rem;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .column-header {
@@ -208,8 +212,9 @@ function cardChanged(card) {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  min-height: 200px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .empty-column {

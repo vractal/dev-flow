@@ -125,12 +125,12 @@ watch(activeOrganizationId, () => {
 
 <style scoped>
 .projects-page {
-  height: calc(100vh - 64px);
+  height: 100%;
   background: var(--app-bg-primary);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 1rem 1.5rem 0.5rem;
   gap: 1rem;
 }
 

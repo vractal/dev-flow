@@ -141,10 +141,11 @@ async function onOrgUpdated() {
 
 <style scoped>
 .org-page {
-  min-height: calc(100vh - 64px);
-  padding: 1rem 1.5rem 1.5rem;
+  height: 100%;
+  padding: 1rem 1.5rem 0.5rem;
   display: flex;
   justify-content: center;
+  overflow-y: auto;
 }
 
 .org-layout {

@@ -237,8 +237,11 @@ onMounted(() => {
 
 <style scoped>
 .project-page {
-  min-height: 100vh;
+  height: 100%;
   background: var(--app-bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .project-header {
@@ -386,7 +389,10 @@ onMounted(() => {
 
 /* Content */
 .project-content {
-  padding: 1.5rem;
+  flex: 1;
+  padding: 1rem 1.5rem 0.5rem;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .notes-placeholder {
@@ -606,7 +612,7 @@ onMounted(() => {
   }
 
   .project-content {
-    padding: 1rem;
+    padding: 0.75rem 1rem 0.5rem;
   }
 }
 </style>

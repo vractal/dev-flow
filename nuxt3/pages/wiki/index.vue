@@ -70,8 +70,8 @@ async function createNote(type: 'markdown' | 'page') {
   display: grid;
   grid-template-columns: 300px 1fr;
   gap: 1.5rem;
-  height: calc(100vh - 64px);
-  padding: 1rem 1.5rem 1.5rem;
+  height: 100%;
+  padding: 1rem 1.5rem 0.5rem;
   overflow: hidden;
   align-items: start;
 }

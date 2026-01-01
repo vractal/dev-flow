@@ -186,7 +186,7 @@ watch(
 
 <style scoped>
 .dashboard-page {
-  height: calc(100vh - 64px);
+  height: 100%;
   background: var(--app-bg-primary);
   overflow: hidden;
 }
@@ -196,7 +196,7 @@ watch(
   grid-template-columns: 300px 1fr;
   gap: 1.5rem;
   height: 100%;
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 1rem 1.5rem 0.5rem;
 }
 
 /* Sidebar */

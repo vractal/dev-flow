@@ -338,9 +338,9 @@ onUnmounted(() => {
 
 <style scoped>
 .time-page {
-  height: calc(100vh - 64px);
+  height: 100%;
   background: var(--app-bg-primary);
-  padding: 2rem;
+  padding: 1.5rem 2rem 1rem;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -349,7 +349,7 @@ onUnmounted(() => {
 .time-container {
   display: grid;
   grid-template-columns: 1fr 440px;
-  gap: 2rem;
+  gap: 1.5rem;
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
@@ -360,7 +360,7 @@ onUnmounted(() => {
 .time-main {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   min-height: 0;
   overflow: hidden;
 }
@@ -619,7 +619,7 @@ onUnmounted(() => {
 .time-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   min-height: 0;
   overflow-y: auto;
 }
@@ -747,7 +747,7 @@ onUnmounted(() => {
 
 @media (max-width: 768px) {
   .time-page {
-    padding: 1rem;
+    padding: 1rem 1rem 0.5rem;
   }
 
   .time-sidebar {
