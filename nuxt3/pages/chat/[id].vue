@@ -133,7 +133,7 @@ onMounted(() => {
 }
 
 .room-item.active {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 

@@ -930,7 +930,7 @@ watch(activeOrgId, () => {
   align-items: center;
   padding: 2px 8px;
   margin: 0 2px;
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   border-radius: 4px;
   color: var(--app-primary);
   text-decoration: none !important;
@@ -940,7 +940,7 @@ watch(activeOrgId, () => {
 }
 
 .markdown-content :deep(.wiki-link:hover) {
-  background: rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
 }
 
 .markdown-editor {
@@ -983,7 +983,7 @@ watch(activeOrgId, () => {
 }
 
 .toolbar-btn.active {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -1104,7 +1104,7 @@ watch(activeOrgId, () => {
   align-items: center;
   padding: 2px 8px;
   margin: 0 2px;
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   border-radius: 4px;
   color: var(--app-primary);
   text-decoration: none !important;
@@ -1113,7 +1113,7 @@ watch(activeOrgId, () => {
 }
 
 .markdown-preview :deep(.wiki-link:hover) {
-  background: rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
 }
 
 .block-editor {

@@ -100,8 +100,24 @@
                 <button class="menu-item menu-item-theme" @click="toggleTheme">
                   <i :class="isDarkTheme ? 'pi pi-sun' : 'pi pi-moon'" />
                   <span>{{ isDarkTheme ? 'Modo Claro' : 'Modo Escuro' }}</span>
-                  <span class="theme-badge">{{ isDarkTheme ? 'Dark' : 'Light' }}</span>
                 </button>
+
+                <!-- Accent Color Picker -->
+                <div class="menu-accent-row">
+                  <span class="menu-accent-label">Cor</span>
+                  <div class="menu-accent-picker">
+                    <button
+                      v-for="option in currentAccentColorOptions"
+                      :key="option.value"
+                      :class="['menu-accent-option', { active: accentColor === option.value }]"
+                      :style="{ '--accent-color': option.color }"
+                      :title="option.label"
+                      @click.stop="setAccentColor(option.value)"
+                    >
+                      <span class="menu-accent-dot" />
+                    </button>
+                  </div>
+                </div>
 
                 <div class="menu-divider" />
 
@@ -123,7 +139,7 @@ import { useMainStore } from '~/stores/main'
 import { useTimeStore } from '~/stores/time'
 
 const { user, logout: authLogout } = useAuth()
-const { isDarkTheme, toggleTheme } = useUserPreferences()
+const { isDarkTheme, toggleTheme, accentColor, setAccentColor, currentAccentColorOptions } = useUserPreferences()
 const { isChatEnabled } = useFeatures()
 const mainStore = useMainStore()
 const timeStore = useTimeStore()
@@ -453,16 +469,51 @@ async function handleLogout() {
   color: var(--app-primary);
 }
 
-.theme-badge {
-  margin-left: auto;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  background: var(--app-bg-tertiary);
+.menu-accent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+}
+
+.menu-accent-label {
+  font-size: 0.85rem;
   color: var(--app-text-muted);
+}
+
+.menu-accent-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.menu-accent-option {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--app-bg-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  padding: 0;
+}
+
+.menu-accent-option:hover {
+  border-color: var(--app-border-hover);
+  transform: scale(1.1);
+}
+
+.menu-accent-option.active {
+  border-color: var(--accent-color);
+}
+
+.menu-accent-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-color);
 }
 
 /* Dropdown transitions */

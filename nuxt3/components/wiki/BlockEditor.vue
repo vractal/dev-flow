@@ -940,7 +940,7 @@ h3.heading {
   align-items: center;
   padding: 1px 6px;
   margin: 0 1px;
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   border-radius: 4px;
   color: var(--app-primary);
   text-decoration: none;
@@ -950,7 +950,7 @@ h3.heading {
 }
 
 .editable-content :deep(.wiki-link:hover) {
-  background: rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
 }
 
 .editable-content :deep(.external-link) {

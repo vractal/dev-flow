@@ -758,3 +758,91 @@ body {
   --p-highlight-color: #{$accent-rose};
   --p-focus-ring-color: #{$accent-rose};
 }
+
+// ================================
+// Light Mode Accent Color Overrides
+// Applied when both .app-light and .accent-* are present
+// ================================
+
+// Green (Light) - Default for light mode, no class needed
+// The base .app-light already uses $light-primary which is the green
+
+// Emerald (Light)
+.app-light.accent-emerald {
+  --app-primary: #{$light-accent-emerald};
+  --app-primary-hover: #{$light-accent-emerald-light};
+  --app-primary-active: #{$light-accent-emerald-dark};
+  --app-primary-bg: #{$light-accent-emerald-bg};
+  --app-success: #{$light-accent-emerald};
+  --app-success-bg: #{$light-accent-emerald-bg};
+  --p-primary-color: #{$light-accent-emerald};
+  --p-primary-hover-color: #{$light-accent-emerald-light};
+  --p-primary-active-color: #{$light-accent-emerald-dark};
+  --p-highlight-background: #{$light-accent-emerald-bg};
+  --p-highlight-color: #{$light-accent-emerald};
+  --p-focus-ring-color: #{$light-accent-emerald};
+}
+
+// Blue (Light)
+.app-light.accent-blue {
+  --app-primary: #{$light-accent-blue};
+  --app-primary-hover: #{$light-accent-blue-light};
+  --app-primary-active: #{$light-accent-blue-dark};
+  --app-primary-bg: #{$light-accent-blue-bg};
+  --app-success: #{$light-accent-blue};
+  --app-success-bg: #{$light-accent-blue-bg};
+  --p-primary-color: #{$light-accent-blue};
+  --p-primary-hover-color: #{$light-accent-blue-light};
+  --p-primary-active-color: #{$light-accent-blue-dark};
+  --p-highlight-background: #{$light-accent-blue-bg};
+  --p-highlight-color: #{$light-accent-blue};
+  --p-focus-ring-color: #{$light-accent-blue};
+}
+
+// Purple (Light)
+.app-light.accent-purple {
+  --app-primary: #{$light-accent-purple};
+  --app-primary-hover: #{$light-accent-purple-light};
+  --app-primary-active: #{$light-accent-purple-dark};
+  --app-primary-bg: #{$light-accent-purple-bg};
+  --app-success: #{$light-accent-purple};
+  --app-success-bg: #{$light-accent-purple-bg};
+  --p-primary-color: #{$light-accent-purple};
+  --p-primary-hover-color: #{$light-accent-purple-light};
+  --p-primary-active-color: #{$light-accent-purple-dark};
+  --p-highlight-background: #{$light-accent-purple-bg};
+  --p-highlight-color: #{$light-accent-purple};
+  --p-focus-ring-color: #{$light-accent-purple};
+}
+
+// Amber (Light)
+.app-light.accent-amber {
+  --app-primary: #{$light-accent-amber};
+  --app-primary-hover: #{$light-accent-amber-light};
+  --app-primary-active: #{$light-accent-amber-dark};
+  --app-primary-bg: #{$light-accent-amber-bg};
+  --app-success: #{$light-accent-amber};
+  --app-success-bg: #{$light-accent-amber-bg};
+  --p-primary-color: #{$light-accent-amber};
+  --p-primary-hover-color: #{$light-accent-amber-light};
+  --p-primary-active-color: #{$light-accent-amber-dark};
+  --p-highlight-background: #{$light-accent-amber-bg};
+  --p-highlight-color: #{$light-accent-amber};
+  --p-focus-ring-color: #{$light-accent-amber};
+}
+
+// Rose (Light)
+.app-light.accent-rose {
+  --app-primary: #{$light-accent-rose};
+  --app-primary-hover: #{$light-accent-rose-light};
+  --app-primary-active: #{$light-accent-rose-dark};
+  --app-primary-bg: #{$light-accent-rose-bg};
+  --app-success: #{$light-accent-rose};
+  --app-success-bg: #{$light-accent-rose-bg};
+  --p-primary-color: #{$light-accent-rose};
+  --p-primary-hover-color: #{$light-accent-rose-light};
+  --p-primary-active-color: #{$light-accent-rose-dark};
+  --p-highlight-background: #{$light-accent-rose-bg};
+  --p-highlight-color: #{$light-accent-rose};
+  --p-focus-ring-color: #{$light-accent-rose};
+}

@@ -365,7 +365,7 @@ async function onOrgUpdated() {
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 .btn-submit:disabled {

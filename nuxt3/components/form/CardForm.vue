@@ -501,7 +501,7 @@ defineExpose({
 }
 
 .autocomplete-item:hover {
-  background: rgba(2, 211, 95, 0.15);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -653,7 +653,7 @@ defineExpose({
 }
 
 .toggle.active {
-  background: rgba(2, 211, 95, 0.12);
+  background: var(--app-primary-bg);
   border-color: var(--app-primary);
   color: var(--app-primary);
 }
@@ -689,7 +689,7 @@ defineExpose({
 }
 
 .member.active {
-  background: rgba(2, 211, 95, 0.12);
+  background: var(--app-primary-bg);
   border-color: var(--app-primary);
   color: var(--app-primary);
 }
@@ -767,7 +767,7 @@ defineExpose({
 }
 
 .time-card-icon.spent {
-  background: rgba(2, 211, 95, 0.15);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -944,7 +944,7 @@ defineExpose({
 }
 
 .btn-save:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 /* Responsive */

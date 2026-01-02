@@ -528,7 +528,7 @@ function deleteFile(index) {
 .upload-btn:hover:not(:disabled) {
   border-color: var(--app-primary);
   color: var(--app-primary);
-  background: rgba(2, 211, 95, 0.05);
+  background: var(--app-primary-bg);
 }
 
 .upload-btn:disabled {

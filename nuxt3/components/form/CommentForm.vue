@@ -110,7 +110,7 @@ async function save() {
 }
 
 .btn-primary:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 .gap-2 {

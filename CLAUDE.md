@@ -1,5 +1,17 @@
 # CLAUDE.md - DevFlow Project Guide
 
+## CRITICAL RULES - READ FIRST
+
+1. **When applying styles or fixes to a "page", ALWAYS check ALL related pages** - e.g., if user says "projects page", check BOTH `pages/projects/index.vue` AND `pages/projects/[id].vue`. Never assume which one they mean.
+
+2. **When a component is used in multiple places, apply fixes to ALL usages** - Search for all imports/usages of that component and ensure the fix works everywhere.
+
+3. **Never hardcode colors that should use CSS variables** - Always use `var(--app-primary)`, `var(--app-info)`, etc. for theme-aware colors. The user has spent significant effort making colors theme-aware.
+
+4. **Before saying "done", verify the fix applies to all relevant locations** - Use grep/glob to find all places where the change should apply.
+
+5. **Dark theme is sacred - NEVER modify it** - Only modify light theme or accent color variations.
+
 ## Project Overview
 
 DevFlow is a full-stack collaboration and productivity management platform built with Nuxt.js 2 (SSR), Vue.js 2, Express.js, and MongoDB.

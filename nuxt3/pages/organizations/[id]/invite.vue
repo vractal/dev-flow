@@ -155,14 +155,14 @@ onMounted(() => {
 }
 
 .btn-success {
-  background: #238636;
-  border-color: #238636;
-  color: #fff;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .btn-success:hover {
-  background: #2ea043;
-  border-color: #2ea043;
+  background: var(--app-primary-hover);
+  border-color: var(--app-primary-hover);
 }
 
 .btn-outline-light {
@@ -173,13 +173,13 @@ onMounted(() => {
 
 .btn-outline-light:hover {
   background: var(--app-bg-tertiary);
-  border-color: #484f58;
+  border-color: var(--app-border-hover);
 }
 
 .btn-primary {
-  background: #1f6feb;
-  border-color: #1f6feb;
-  color: #fff;
+  background: var(--app-info);
+  border-color: var(--app-info);
+  color: var(--app-text-inverse);
 }
 
 .btn-lg {

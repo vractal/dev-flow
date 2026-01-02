@@ -280,7 +280,7 @@ watch(
 }
 
 .project-item.router-link-active {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -400,7 +400,7 @@ watch(
 }
 
 .column-count.active {
-  background: rgba(2, 211, 95, 0.15);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 

@@ -283,7 +283,7 @@ onMounted(() => {
 }
 
 .back-btn:hover {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
 }
 
 .back-btn i {
@@ -347,8 +347,8 @@ onMounted(() => {
 }
 
 .action-btn.primary:hover {
-  background: #01b850;
-  border-color: #01b850;
+  background: var(--app-primary-hover);
+  border-color: var(--app-primary-hover);
 }
 
 /* View Tabs */
@@ -379,7 +379,7 @@ onMounted(() => {
 }
 
 .view-tab.active {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -615,5 +615,16 @@ onMounted(() => {
   .project-content {
     padding: 0.75rem 1rem 0.5rem;
   }
+}
+
+/* Force kanban card hover styles */
+:deep(.kanban-card) {
+  transition: all 0.2s ease;
+}
+
+:deep(.kanban-card:hover) {
+  border-color: var(--app-primary) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 </style>

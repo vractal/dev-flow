@@ -661,14 +661,14 @@ onMounted(async () => {
   transform: translateX(-50%);
   width: 60%;
   height: 2px;
-  background: rgba(2, 211, 95, 0.3);
+  background: var(--app-primary-bg);
   border-radius: 1px;
   transition: all 0.2s;
 }
 
 .duration-display:hover::after {
   width: 80%;
-  background: rgba(2, 211, 95, 0.5);
+  background: var(--app-primary);
 }
 
 .duration-display.editing::after {
@@ -717,7 +717,7 @@ onMounted(async () => {
 }
 
 .duration-input::placeholder {
-  color: rgba(2, 211, 95, 0.4);
+  color: var(--app-primary);
 }
 
 .duration-label {
@@ -964,7 +964,7 @@ onMounted(async () => {
 }
 
 .dropdown-item:hover {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -996,7 +996,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  background: rgba(2, 211, 95, 0.15);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   border-radius: 4px;
   font-size: 0.8rem;
@@ -1062,7 +1062,7 @@ onMounted(async () => {
 }
 
 .btn-save:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 .btn-save:disabled {

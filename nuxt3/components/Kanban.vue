@@ -230,6 +230,13 @@ function cardChanged(card) {
   font-size: 0.85rem;
 }
 
+/* Ensure hover styles work through draggable wrapper */
+:deep(.kanban-card:hover) {
+  border-color: var(--app-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
 /* Drag and drop styles */
 .ghost-card {
   opacity: 0.5;

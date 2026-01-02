@@ -90,7 +90,7 @@ function getStatusColor(status) {
   --fc-button-hover-border-color: #484f58;
   --fc-button-active-bg-color: var(--app-primary);
   --fc-button-active-border-color: var(--app-primary);
-  --fc-today-bg-color: rgba(2, 211, 95, 0.1);
+  --fc-today-bg-color: var(--app-primary-bg);
   --fc-neutral-bg-color: var(--app-text-inverse);
   --fc-page-bg-color: var(--app-bg-secondary);
   --fc-event-border-color: transparent;
@@ -122,7 +122,7 @@ function getStatusColor(status) {
 }
 
 :deep(.fc-daygrid-day.fc-day-today) {
-  background-color: rgba(2, 211, 95, 0.08);
+  background-color: var(--app-primary-bg);
 }
 
 :deep(.fc-event) {

@@ -165,7 +165,7 @@ watch(activeOrganizationId, () => {
 
 .project-tab:hover {
   border-color: var(--app-primary);
-  color: var(--app-primary);
+  color: var(--app-text-secondary);
 }
 
 .project-color {
@@ -210,7 +210,7 @@ watch(activeOrganizationId, () => {
 }
 
 .add-card-btn:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 /* Modal */
@@ -414,5 +414,16 @@ watch(activeOrganizationId, () => {
     padding: 0.4rem 0.75rem;
     font-size: 0.8rem;
   }
+}
+
+/* Force kanban card hover styles */
+:deep(.kanban-card) {
+  transition: all 0.2s ease;
+}
+
+:deep(.kanban-card:hover) {
+  border-color: var(--app-primary) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 </style>

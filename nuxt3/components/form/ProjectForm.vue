@@ -560,7 +560,7 @@ export default {
 }
 
 .btn-save:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 @media (max-width: 500px) {

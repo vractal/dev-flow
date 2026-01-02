@@ -57,6 +57,47 @@ $accent-rose-dark: #e11d48;
 $accent-rose-light: #fb7185;
 $accent-rose-bg: rgba(244, 63, 94, 0.16);
 
+// ================================
+// Light Theme Accent Colors
+// (Adjusted for warm cream backgrounds)
+// ================================
+
+// Green (Light - Teal-ish green for warm backgrounds)
+$light-accent-green: #16a085;
+$light-accent-green-dark: #138d75;
+$light-accent-green-light: #1abc9c;
+$light-accent-green-bg: rgba(22, 160, 133, 0.12);
+
+// Emerald (Light - Deeper teal)
+$light-accent-emerald: #0d9488;
+$light-accent-emerald-dark: #0f766e;
+$light-accent-emerald-light: #14b8a6;
+$light-accent-emerald-bg: rgba(13, 148, 136, 0.12);
+
+// Blue (Same steel blue works well)
+$light-accent-blue: #4a8cb8;
+$light-accent-blue-dark: #3a7aa3;
+$light-accent-blue-light: #6ba5cc;
+$light-accent-blue-bg: rgba(74, 140, 184, 0.12);
+
+// Purple (Light - Deeper violet)
+$light-accent-purple: #7c3aed;
+$light-accent-purple-dark: #6d28d9;
+$light-accent-purple-light: #8b5cf6;
+$light-accent-purple-bg: rgba(124, 58, 237, 0.12);
+
+// Amber (Light - Deeper brown/gold)
+$light-accent-amber: #b45309;
+$light-accent-amber-dark: #92400e;
+$light-accent-amber-light: #d97706;
+$light-accent-amber-bg: rgba(180, 83, 9, 0.12);
+
+// Rose (Light - Deeper rose/burgundy)
+$light-accent-rose: #be123c;
+$light-accent-rose-dark: #9f1239;
+$light-accent-rose-light: #e11d48;
+$light-accent-rose-bg: rgba(190, 18, 60, 0.12);
+
 // Status Colors (Dark)
 $success: #02d35f;
 $danger: #f85149;

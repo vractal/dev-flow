@@ -798,8 +798,8 @@ watch(
 }
 
 .action-btn.primary:hover {
-  background: #01b850;
-  border-color: #01b850;
+  background: var(--app-primary-hover);
+  border-color: var(--app-primary-hover);
 }
 
 /* Table */
@@ -907,7 +907,7 @@ watch(
 }
 
 .bg-success {
-  background-color: #238636;
+  background-color: var(--app-primary);
   color: #fff;
 }
 
@@ -1065,7 +1065,7 @@ watch(
 }
 
 .btn-save:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 /* Quill Editor Styles */

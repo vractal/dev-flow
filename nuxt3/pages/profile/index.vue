@@ -119,7 +119,7 @@
                 </div>
                 <div class="accent-picker">
                   <button
-                    v-for="option in accentColorOptions"
+                    v-for="option in currentAccentColorOptions"
                     :key="option.value"
                     :class="['accent-option', { active: accentColor === option.value }]"
                     :style="{ '--accent-color': option.color }"
@@ -217,11 +217,9 @@
 </template>
 
 <script setup lang="ts">
-import { accentColorOptions, type AccentColor } from '~/composables/useUserPreferences'
-
 const { user, getAuthHeader, initAuth } = useAuth()
 const { isChatEnabled, getFeatureSource } = useFeatures()
-const { wikiSidebarStyle, setWikiSidebarStyle, theme, setTheme, accentColor, setAccentColor } = useUserPreferences()
+const { wikiSidebarStyle, setWikiSidebarStyle, theme, setTheme, accentColor, setAccentColor, currentAccentColorOptions } = useUserPreferences()
 
 const isEditing = ref(false)
 const loading = ref(false)

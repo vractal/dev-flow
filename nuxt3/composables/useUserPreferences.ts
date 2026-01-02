@@ -5,28 +5,42 @@ export type AccentColor = 'green' | 'emerald' | 'blue' | 'purple' | 'amber' | 'r
 export interface UserPreferences {
   wikiSidebarStyle: WikiSidebarStyle
   theme: AppTheme
-  accentColor: AccentColor
+  darkAccentColor: AccentColor
+  lightAccentColor: AccentColor
 }
 
 const defaultPreferences: UserPreferences = {
   wikiSidebarStyle: 'floating',
-  theme: 'dark', // Default to dark theme
-  accentColor: 'green', // Default accent color
+  theme: 'dark',
+  darkAccentColor: 'green', // Default for dark theme - the characteristic green
+  lightAccentColor: 'green', // Default for light theme
 }
 
-// Available accent colors with labels and hex values for display
-export const accentColorOptions: { value: AccentColor; label: string; color: string }[] = [
+// Accent colors for dark theme (keeping the perfect dark theme colors)
+export const darkAccentColorOptions: { value: AccentColor; label: string; color: string }[] = [
   { value: 'green', label: 'Verde', color: '#02d35f' },
   { value: 'emerald', label: 'Esmeralda', color: '#10b981' },
-  { value: 'blue', label: 'Azul', color: '#3b82f6' },
+  { value: 'blue', label: 'Azul', color: '#4a8cb8' },
   { value: 'purple', label: 'Roxo', color: '#8b5cf6' },
   { value: 'amber', label: 'Âmbar', color: '#d97706' },
   { value: 'rose', label: 'Rosa', color: '#f43f5e' },
 ]
 
+// Accent colors for light theme (warm, elegant tones matching the cream palette)
+export const lightAccentColorOptions: { value: AccentColor; label: string; color: string }[] = [
+  { value: 'green', label: 'Verde', color: '#16a085' },
+  { value: 'emerald', label: 'Esmeralda', color: '#0d9488' },
+  { value: 'blue', label: 'Azul', color: '#4a8cb8' },
+  { value: 'purple', label: 'Roxo', color: '#7c3aed' },
+  { value: 'amber', label: 'Âmbar', color: '#b45309' },
+  { value: 'rose', label: 'Rosa', color: '#be123c' },
+]
+
+// For backwards compatibility
+export const accentColorOptions = darkAccentColorOptions
+
 export function useUserPreferences() {
   const preferences = useState<UserPreferences>('userPreferences', () => {
-    // Initialize with defaults, will be hydrated from localStorage on client
     return { ...defaultPreferences }
   })
 
@@ -39,12 +53,18 @@ export function useUserPreferences() {
         const saved = localStorage.getItem('user_preferences')
         if (saved) {
           const parsed = JSON.parse(saved)
+          // Migration: if old format with single accentColor, migrate to new format
+          if (parsed.accentColor && !parsed.darkAccentColor) {
+            parsed.darkAccentColor = parsed.accentColor
+            parsed.lightAccentColor = parsed.accentColor
+            delete parsed.accentColor
+          }
           preferences.value = { ...defaultPreferences, ...parsed }
         }
         initialized.value = true
         // Apply theme and accent color immediately after loading
         applyTheme(preferences.value.theme)
-        applyAccentColor(preferences.value.accentColor)
+        applyAccentColor(getCurrentAccentColor())
       } catch (e) {
         console.error('Error loading preferences:', e)
       }
@@ -64,8 +84,14 @@ export function useUserPreferences() {
     savePreferences()
   }
 
+  // Get the current accent color based on active theme
+  function getCurrentAccentColor(): AccentColor {
+    return preferences.value.theme === 'dark'
+      ? preferences.value.darkAccentColor
+      : preferences.value.lightAccentColor
+  }
+
   // Apply theme to document
-  // Dark is default (no class), Light mode adds .app-light
   function applyTheme(theme: AppTheme) {
     if (import.meta.client) {
       const html = document.documentElement
@@ -78,7 +104,6 @@ export function useUserPreferences() {
   }
 
   // Apply accent color to document
-  // Green is default (no class), other colors add .accent-{color}
   function applyAccentColor(color: AccentColor) {
     if (import.meta.client) {
       const html = document.documentElement
@@ -108,6 +133,8 @@ export function useUserPreferences() {
   function setTheme(newTheme: AppTheme) {
     setPreference('theme', newTheme)
     applyTheme(newTheme)
+    // Apply the accent color for the new theme
+    applyAccentColor(newTheme === 'dark' ? preferences.value.darkAccentColor : preferences.value.lightAccentColor)
   }
 
   function toggleTheme() {
@@ -115,11 +142,21 @@ export function useUserPreferences() {
     setTheme(newTheme)
   }
 
-  // Accent color helpers
-  const accentColor = computed(() => preferences.value.accentColor)
+  // Accent color helpers - now theme-aware
+  const accentColor = computed(() => getCurrentAccentColor())
+
+  // Get the color options for the current theme
+  const currentAccentColorOptions = computed(() => {
+    return preferences.value.theme === 'dark' ? darkAccentColorOptions : lightAccentColorOptions
+  })
 
   function setAccentColor(color: AccentColor) {
-    setPreference('accentColor', color)
+    // Set the accent color for the current theme
+    if (preferences.value.theme === 'dark') {
+      setPreference('darkAccentColor', color)
+    } else {
+      setPreference('lightAccentColor', color)
+    }
     applyAccentColor(color)
   }
 
@@ -146,6 +183,7 @@ export function useUserPreferences() {
     applyTheme,
     // Accent color
     accentColor,
+    currentAccentColorOptions,
     setAccentColor,
     applyAccentColor,
   }

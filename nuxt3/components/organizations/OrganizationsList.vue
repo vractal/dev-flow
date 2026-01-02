@@ -106,7 +106,7 @@ export default {
 }
 
 .org-item.active {
-  background: rgba(2, 211, 95, 0.08);
+  background: var(--app-primary-bg);
 }
 
 .org-name {
@@ -135,8 +135,8 @@ export default {
 }
 
 .org-members-badge .badge {
-  background: #238636;
-  color: #fff;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
   font-size: 0.7rem;
   font-weight: 600;
   padding: 0.15rem 0.5rem;

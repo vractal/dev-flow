@@ -499,7 +499,7 @@ function copyToClipboard() {
 }
 
 .btn-save:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -544,7 +544,7 @@ function copyToClipboard() {
 }
 
 .btn-copy:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
 .invite-section small {
@@ -589,7 +589,7 @@ function copyToClipboard() {
 }
 
 .btn-primary:hover {
-  background: #01b850;
+  background: var(--app-primary-hover);
   transform: translateY(-1px);
 }
 

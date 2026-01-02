@@ -317,9 +317,9 @@ function commentSaved(comment) {
 }
 
 .kanban-card:hover {
-  border-color: rgba(2, 211, 95, 0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 8px rgba(2, 211, 95, 0.2), inset 0 0 0 1px rgba(2, 211, 95, 0.1);
+  border-color: var(--app-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 
 .date-badge {
@@ -346,8 +346,8 @@ function commentSaved(comment) {
 }
 
 .badge-success {
-  background-color: #238636;
-  color: #fff;
+  background-color: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .badge-secondary {
@@ -435,9 +435,9 @@ function commentSaved(comment) {
 }
 
 .btn-success {
-  background-color: #238636;
-  border-color: #238636;
-  color: #fff;
+  background-color: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
   padding: 0.25rem 0.5rem;
 }
 

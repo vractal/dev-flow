@@ -549,7 +549,7 @@ onUnmounted(() => {
 }
 
 .today-btn:hover {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
 }
 
 .timeline-grid {
@@ -713,7 +713,7 @@ onUnmounted(() => {
 }
 
 .week-day-header.today {
-  background: rgba(2, 211, 95, 0.1);
+  background: var(--app-primary-bg);
 }
 
 .day-name {
@@ -788,7 +788,7 @@ onUnmounted(() => {
   position: absolute;
   left: 4px;
   right: 4px;
-  background: rgba(2, 211, 95, 0.2);
+  background: var(--app-primary-bg);
   border: 2px dashed var(--app-primary);
   border-radius: 4px;
   pointer-events: none;
