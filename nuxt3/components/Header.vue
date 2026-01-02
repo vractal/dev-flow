@@ -121,6 +121,11 @@
 
                 <div class="menu-divider" />
 
+                <button class="menu-item" @click="navigateAndClose('/settings')">
+                  <i class="pi pi-cog" />
+                  <span>Preferencias</span>
+                </button>
+
                 <button class="menu-item menu-item-danger" @click="handleLogout">
                   <i class="pi pi-sign-out" />
                   <span>Sair</span>
@@ -199,7 +204,7 @@ async function handleLogout() {
 
 <style scoped>
 .app-header {
-  background: var(--app-bg-primary);
+  background: var(--app-header-bg);
   border-bottom: 1px solid var(--app-border-color);
 }
 

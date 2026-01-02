@@ -16,10 +16,11 @@ export default defineEventHandler(async (event) => {
     }
 
     const cards = await Card.find(filter)
-      .populate('project')
-      .populate('organization')
-      .populate('members', 'name email username avatarUrl')
+      .populate('project', 'name color slug')
+      .populate('members', 'name avatarUrl')
+      .select('-organization')
       .sort({ order: 1, createdAt: -1 })
+      .lean()
 
     // Group cards by status
     const backlog = cards.filter((c) => c.status === 'backlog' || c.status === 'todo')

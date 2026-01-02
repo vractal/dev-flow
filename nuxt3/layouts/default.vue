@@ -71,20 +71,8 @@ watch(
   { immediate: true }
 )
 
-// Load projects when organization is set
-watch(
-  () => mainStore.organization,
-  async (org) => {
-    if (org) {
-      try {
-        await mainStore.loadProjects()
-      } catch (e) {
-        console.error('Failed to load projects:', e)
-      }
-    }
-  },
-  { immediate: true }
-)
+// Note: loadProjects is already called in loadOrganization/activateDefaultOrganization
+// No need for a separate watcher here - it was causing duplicate API calls
 </script>
 
 <style scoped>

@@ -194,11 +194,6 @@
   --p-highlight-focus-background: rgba(22, 160, 133, 0.18);
   --p-highlight-focus-color: #{$light-primary-dark};
 
-  // Header should use middle brightness (same as columns)
-  .app-header {
-    background: var(--app-bg-secondary) !important;
-  }
-
   // Wiki page: sidebar middle, content brightest
   .wiki-sidebar {
     background: var(--app-bg-secondary) !important;
@@ -845,4 +840,30 @@ body {
   --p-highlight-background: #{$light-accent-rose-bg};
   --p-highlight-color: #{$light-accent-rose};
   --p-focus-ring-color: #{$light-accent-rose};
+}
+
+// ================================
+// Header Brightness Overrides
+// Applied via class on <html> element
+// Default is 'middle' (secondary bg)
+// ================================
+
+// Header brightness variable - defaults to middle (secondary)
+:root {
+  --app-header-bg: var(--app-bg-secondary);
+}
+
+// Darkest - uses primary bg (darkest layer)
+.header-darkest {
+  --app-header-bg: var(--app-bg-primary);
+}
+
+// Middle - uses secondary bg (default)
+.header-middle {
+  --app-header-bg: var(--app-bg-secondary);
+}
+
+// Brightest - uses tertiary bg (lightest layer)
+.header-brightest {
+  --app-header-bg: var(--app-bg-tertiary);
 }

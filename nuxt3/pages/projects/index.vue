@@ -26,7 +26,7 @@
     </div>
 
     <!-- Kanban Board -->
-    <Kanban :cards="cards" multiple @change="loadCards" />
+    <Kanban :cards="cards" :loading="cardsLoading" multiple @change="mainStore.refreshCards()" />
 
     <!-- Project Form Modal -->
     <Teleport to="body">
@@ -71,28 +71,22 @@
 <script setup>
 import { useMainStore } from '~/stores/main'
 
-const { getAuthHeader } = useAuth()
 const mainStore = useMainStore()
 
 const showCardForm = ref(false)
 const showProjectForm = ref(false)
-const cards = ref([])
 const cardFormRef = ref(null)
 
 const projects = computed(() => mainStore.projects)
-const activeOrganizationId = computed(() => mainStore.organization?._id)
+const cards = computed(() => mainStore.cards)
+const cardsLoading = computed(() => mainStore.cardsLoading)
 
-async function loadCards() {
-  if (!activeOrganizationId.value) return
-  try {
-    cards.value = await $fetch('/api/cards', {
-      headers: getAuthHeader(),
-      params: { organization: activeOrganizationId.value },
-    })
-  } catch (error) {
-    console.error('Error loading cards:', error)
+// Load cards when page mounts
+onMounted(() => {
+  if (mainStore.organization) {
+    mainStore.loadCards()
   }
-}
+})
 
 function projectSaved() {
   showProjectForm.value = false
@@ -101,7 +95,7 @@ function projectSaved() {
 
 function cardSaved() {
   showCardForm.value = false
-  loadCards()
+  mainStore.refreshCards()
 }
 
 async function saveAndCloseCard() {
@@ -117,10 +111,6 @@ async function saveAndCloseCard() {
 function cancelCard() {
   showCardForm.value = false
 }
-
-watch(activeOrganizationId, () => {
-  loadCards()
-}, { immediate: true })
 </script>
 
 <style scoped>

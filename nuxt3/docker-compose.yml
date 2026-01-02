@@ -1,40 +1,23 @@
 version: '3.8'
 
 services:
-  mongodb:
-    image: mongo:latest
-    container_name: devflow_nuxt3_mongo
-    volumes:
-      - mongodb_nuxt3:/data/db
-    networks:
-      - devflow_nuxt3
-    ports:
-      - '27018:27017'
-
   nuxt3:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: devflow_nuxt3
-    command: npm run dev -- --host 0.0.0.0 --port 3001
     ports:
       - '3001:3001'
     volumes:
       - .:/app
       - /app/node_modules
       - /app/.nuxt
+    env_file:
+      - .env
     environment:
       - NODE_ENV=development
-      - MONGODB_URI=mongodb://mongodb:27017/devflow
-      - SECRET=nuxt3-dev-secret
-    networks:
-      - devflow_nuxt3
-    depends_on:
-      - mongodb
-
-networks:
-  devflow_nuxt3:
-    driver: bridge
-
-volumes:
-  mongodb_nuxt3:
+    # On macOS, use host.docker.internal to access host's localhost
+    # For external MongoDB, update MONGODB_URI in .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

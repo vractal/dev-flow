@@ -70,7 +70,7 @@
 
     <!-- Content Area -->
     <div class="project-content">
-      <Kanban v-if="showKanban" :cards="cards" @change="cardSaved" />
+      <Kanban v-if="showKanban" :cards="cards" :loading="cardsLoading" @change="cardSaved" />
       <Report v-if="showReport" :cards="cards" :project="project" />
       <Information v-if="showInformation" :project="project" />
       <div v-if="showNotes" class="notes-placeholder">
@@ -141,7 +141,6 @@ import { useMainStore } from '~/stores/main'
 
 const route = useRoute()
 const router = useRouter()
-const { getAuthHeader } = useAuth()
 const mainStore = useMainStore()
 
 const showProjectForm = ref(false)
@@ -150,7 +149,6 @@ const showKanban = ref(true)
 const showReport = ref(false)
 const showInformation = ref(false)
 const showNotes = ref(false)
-const cards = ref([])
 const cardFormRef = ref(null)
 
 const projects = computed(() => mainStore.projects)
@@ -161,20 +159,25 @@ const project = computed(() => {
   return null
 })
 
-async function loadCards() {
-  try {
-    const result = await $fetch('/api/cards', {
-      headers: getAuthHeader(),
-      params: { project: route.params.id },
-    })
-    cards.value = result
-  } catch (error) {
-    console.error('Error loading cards:', error)
+// Filter cards from store by current project
+const cards = computed(() => {
+  return mainStore.cards.filter((c) => {
+    const cardProjectId = c.project?._id || c.project
+    return cardProjectId === route.params.id
+  })
+})
+
+const cardsLoading = computed(() => mainStore.cardsLoading)
+
+// Load cards when page mounts
+onMounted(() => {
+  if (mainStore.organization) {
+    mainStore.loadCards()
   }
-}
+})
 
 function cardSaved() {
-  loadCards()
+  mainStore.refreshCards()
   showCardForm.value = false
 }
 
@@ -229,10 +232,6 @@ function openNotes() {
   showInformation.value = false
   showNotes.value = true
 }
-
-onMounted(() => {
-  loadCards()
-})
 </script>
 
 <style scoped>

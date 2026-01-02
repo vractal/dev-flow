@@ -68,6 +68,8 @@ typings/
 # nuxt.js build output
 .nuxt
 
+nuxt3/.output
+
 .backupnuxt
 
 # Nuxt generate
@@ -93,4 +95,4 @@ sw.*
 
 api/uploads/
 
-ca-certificate.crt
+ca-certificate-mongo.crt

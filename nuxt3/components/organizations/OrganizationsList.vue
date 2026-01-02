@@ -54,12 +54,14 @@ export default {
       const orgId = org._id || org
       return this.mainStore.organization?._id === orgId
     },
-    async selectOrganization(org) {
-      const orgId = org._id || org
-      if (typeof orgId === 'string') {
-        await this.mainStore.loadOrganization(orgId)
-      } else if (org._id) {
-        await this.mainStore.setActiveOrganization(org)
+    selectOrganization(org) {
+      // Set organization immediately for instant UI feedback
+      // Then load data in background (no await)
+      if (org._id) {
+        this.mainStore.switchOrganization(org)
+      } else {
+        // If we only have an ID, we need to fetch the full org
+        this.mainStore.loadOrganization(org)
       }
     },
   },

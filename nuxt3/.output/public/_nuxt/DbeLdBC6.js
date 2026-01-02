@@ -1,1 +1,0 @@
-import{_ as o,c as e,o as t}from"./BMJN4G4y.js";const c=""+new URL("logo.BWVdetsV.png",import.meta.url).href,n={},s={src:c,class:"logo",alt:"Dev Flow - A buch of tools to manage the software development flow"};function _(r,a){return t(),e("img",s)}const m=o(n,[["render",_]]);export{m as _};

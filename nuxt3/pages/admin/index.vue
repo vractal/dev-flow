@@ -260,6 +260,8 @@ watch(
   display: flex;
   flex-direction: column;
   padding: 0.5rem;
+  max-height: 250px;
+  overflow-y: auto;
 }
 
 .project-item {
@@ -314,6 +316,8 @@ watch(
   flex-direction: column;
   padding: 0.5rem;
   gap: 0.25rem;
+  max-height: 250px;
+  overflow-y: auto;
 }
 
 .wiki-page-link {

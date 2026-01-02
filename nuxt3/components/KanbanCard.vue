@@ -161,7 +161,17 @@ const showNextStatusForm = ref(false)
 const testInstructions = ref(props.card.test_instructions || '')
 const comments = ref([])
 
-const showCard = computed(() => route.query.card === props.card._id)
+// Lazy modal state - only becomes reactive when card is opened
+const showCard = ref(false)
+
+// Check route only when there's a card query param (not for every card)
+watch(
+  () => route.query.card,
+  (cardId) => {
+    showCard.value = cardId === props.card._id
+  },
+  { immediate: true }
+)
 
 const target = computed(() => `card-${props.card._id}`)
 
@@ -215,18 +225,13 @@ const dueDateBadgeClass = computed(() => {
   return 'badge-secondary'
 })
 
-const statusList = computed(() => {
-  const list = []
-  Object.keys(columns).forEach((cid) => {
-    columns[cid].status.forEach((status) => {
-      list.push(status)
-    })
-  })
-  return list
-})
+// Pre-computed status list - shared across all card instances
+const statusList = Object.keys(columns).flatMap((cid) =>
+  columns[cid].status.map((status) => status)
+)
 
 const currentStatusName = computed(() => {
-  const status = statusList.value.find(s => s.id === props.card.status)
+  const status = statusList.find(s => s.id === props.card.status)
   return status?.name || props.card.status
 })
 
@@ -266,8 +271,8 @@ function handleNextStatus() {
 }
 
 async function nextStatus() {
-  const statusIndex = statusList.value.findIndex(s => s.id === props.card.status)
-  if (statusIndex === -1 || statusIndex >= statusList.value.length - 1) return
+  const statusIndex = statusList.findIndex(s => s.id === props.card.status)
+  if (statusIndex === -1 || statusIndex >= statusList.length - 1) return
 
   const members = [...memberIds.value]
   if (props.card.status.startsWith('ready_to_') && user.value) {
@@ -282,7 +287,7 @@ async function nextStatus() {
       method: 'PUT',
       headers: getAuthHeader(),
       body: {
-        status: statusList.value[statusIndex + 1].id,
+        status: statusList[statusIndex + 1].id,
         test_instructions: testInstructions.value,
         members,
       },

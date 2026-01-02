@@ -1,12 +1,15 @@
 export type WikiSidebarStyle = 'floating' | 'docked'
 export type AppTheme = 'light' | 'dark'
 export type AccentColor = 'green' | 'emerald' | 'blue' | 'purple' | 'amber' | 'rose'
+export type HeaderBrightness = 'darkest' | 'middle' | 'brightest'
 
 export interface UserPreferences {
   wikiSidebarStyle: WikiSidebarStyle
   theme: AppTheme
   darkAccentColor: AccentColor
   lightAccentColor: AccentColor
+  darkHeaderBrightness: HeaderBrightness
+  lightHeaderBrightness: HeaderBrightness
 }
 
 const defaultPreferences: UserPreferences = {
@@ -14,7 +17,15 @@ const defaultPreferences: UserPreferences = {
   theme: 'dark',
   darkAccentColor: 'green', // Default for dark theme - the characteristic green
   lightAccentColor: 'green', // Default for light theme
+  darkHeaderBrightness: 'middle', // Default for dark theme
+  lightHeaderBrightness: 'middle', // Default for light theme
 }
+
+export const headerBrightnessOptions: { value: HeaderBrightness; label: string }[] = [
+  { value: 'darkest', label: 'Escuro' },
+  { value: 'middle', label: 'Medio' },
+  { value: 'brightest', label: 'Claro' },
+]
 
 // Accent colors for dark theme (keeping the perfect dark theme colors)
 export const darkAccentColorOptions: { value: AccentColor; label: string; color: string }[] = [
@@ -59,12 +70,19 @@ export function useUserPreferences() {
             parsed.lightAccentColor = parsed.accentColor
             delete parsed.accentColor
           }
+          // Migration: if old format with single headerBrightness, migrate to new format
+          if (parsed.headerBrightness && !parsed.darkHeaderBrightness) {
+            parsed.darkHeaderBrightness = parsed.headerBrightness
+            parsed.lightHeaderBrightness = parsed.headerBrightness
+            delete parsed.headerBrightness
+          }
           preferences.value = { ...defaultPreferences, ...parsed }
         }
         initialized.value = true
-        // Apply theme and accent color immediately after loading
+        // Apply theme, accent color, and header brightness immediately after loading
         applyTheme(preferences.value.theme)
         applyAccentColor(getCurrentAccentColor())
+        applyHeaderBrightness(getCurrentHeaderBrightness())
       } catch (e) {
         console.error('Error loading preferences:', e)
       }
@@ -89,6 +107,13 @@ export function useUserPreferences() {
     return preferences.value.theme === 'dark'
       ? preferences.value.darkAccentColor
       : preferences.value.lightAccentColor
+  }
+
+  // Get the current header brightness based on active theme
+  function getCurrentHeaderBrightness(): HeaderBrightness {
+    return preferences.value.theme === 'dark'
+      ? preferences.value.darkHeaderBrightness
+      : preferences.value.lightHeaderBrightness
   }
 
   // Apply theme to document
@@ -116,6 +141,17 @@ export function useUserPreferences() {
     }
   }
 
+  // Apply header brightness to document
+  function applyHeaderBrightness(brightness: HeaderBrightness) {
+    if (import.meta.client) {
+      const html = document.documentElement
+      // Remove all header brightness classes
+      html.classList.remove('header-darkest', 'header-middle', 'header-brightest')
+      // Add new brightness class
+      html.classList.add(`header-${brightness}`)
+    }
+  }
+
   // Wiki sidebar style helpers
   const wikiSidebarStyle = computed(() => preferences.value.wikiSidebarStyle)
   const isWikiSidebarFloating = computed(() => preferences.value.wikiSidebarStyle === 'floating')
@@ -133,8 +169,9 @@ export function useUserPreferences() {
   function setTheme(newTheme: AppTheme) {
     setPreference('theme', newTheme)
     applyTheme(newTheme)
-    // Apply the accent color for the new theme
+    // Apply the accent color and header brightness for the new theme
     applyAccentColor(newTheme === 'dark' ? preferences.value.darkAccentColor : preferences.value.lightAccentColor)
+    applyHeaderBrightness(newTheme === 'dark' ? preferences.value.darkHeaderBrightness : preferences.value.lightHeaderBrightness)
   }
 
   function toggleTheme() {
@@ -158,6 +195,19 @@ export function useUserPreferences() {
       setPreference('lightAccentColor', color)
     }
     applyAccentColor(color)
+  }
+
+  // Header brightness helpers - theme-aware
+  const headerBrightness = computed(() => getCurrentHeaderBrightness())
+
+  function setHeaderBrightness(brightness: HeaderBrightness) {
+    // Set the header brightness for the current theme
+    if (preferences.value.theme === 'dark') {
+      setPreference('darkHeaderBrightness', brightness)
+    } else {
+      setPreference('lightHeaderBrightness', brightness)
+    }
+    applyHeaderBrightness(brightness)
   }
 
   // Load on first access if not initialized
@@ -186,5 +236,9 @@ export function useUserPreferences() {
     currentAccentColorOptions,
     setAccentColor,
     applyAccentColor,
+    // Header brightness
+    headerBrightness,
+    setHeaderBrightness,
+    applyHeaderBrightness,
   }
 }

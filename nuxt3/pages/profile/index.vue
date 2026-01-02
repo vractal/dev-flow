@@ -92,89 +92,6 @@
               </p>
             </div>
 
-            <!-- Settings Section -->
-            <div v-if="!isEditing" class="settings-section">
-              <h3>
-                <i class="pi pi-cog" />
-                Preferencias
-              </h3>
-              <div class="setting-item">
-                <div class="setting-info">
-                  <span class="setting-label">Tema</span>
-                  <span class="setting-desc">Aparencia do aplicativo</span>
-                </div>
-                <SelectButton
-                  :model-value="theme"
-                  :options="themeOptions"
-                  option-label="label"
-                  option-value="value"
-                  :allow-empty="false"
-                  @update:model-value="setTheme"
-                />
-              </div>
-              <div class="setting-item setting-item-accent">
-                <div class="setting-info">
-                  <span class="setting-label">Cor de Destaque</span>
-                  <span class="setting-desc">Cor principal do aplicativo</span>
-                </div>
-                <div class="accent-picker">
-                  <button
-                    v-for="option in currentAccentColorOptions"
-                    :key="option.value"
-                    :class="['accent-option', { active: accentColor === option.value }]"
-                    :style="{ '--accent-color': option.color }"
-                    :title="option.label"
-                    @click="setAccentColor(option.value)"
-                  >
-                    <span class="accent-dot" />
-                    <i v-if="accentColor === option.value" class="pi pi-check" />
-                  </button>
-                </div>
-              </div>
-              <div class="setting-item">
-                <div class="setting-info">
-                  <span class="setting-label">Chat</span>
-                  <span class="setting-desc">
-                    Habilitar chat Matrix
-                    <span v-if="chatSettingSource !== 'user'" class="setting-source">
-                      ({{ chatSettingSource === 'organization' ? 'configuracao da org' : 'padrao' }})
-                    </span>
-                  </span>
-                </div>
-                <ToggleSwitch
-                  :model-value="userChatEnabled"
-                  @update:model-value="updateUserSetting('chatEnabled', $event)"
-                />
-              </div>
-              <div class="setting-item">
-                <div class="setting-info">
-                  <span class="setting-label">Wiki</span>
-                  <span class="setting-desc">Mostrar introducao do Wiki novamente</span>
-                </div>
-                <Button
-                  label="Resetar"
-                  severity="secondary"
-                  size="small"
-                  :disabled="!wikiWelcomeDismissed"
-                  @click="resetWikiWelcome"
-                />
-              </div>
-              <div class="setting-item">
-                <div class="setting-info">
-                  <span class="setting-label">Estilo do Wiki</span>
-                  <span class="setting-desc">Layout da barra lateral do Wiki</span>
-                </div>
-                <SelectButton
-                  :model-value="wikiSidebarStyle"
-                  :options="wikiStyleOptions"
-                  option-label="label"
-                  option-value="value"
-                  :allow-empty="false"
-                  @update:model-value="setWikiSidebarStyle"
-                />
-              </div>
-            </div>
-
             <!-- Actions -->
             <div class="profile-actions">
               <Button
@@ -218,67 +135,16 @@
 
 <script setup lang="ts">
 const { user, getAuthHeader, initAuth } = useAuth()
-const { isChatEnabled, getFeatureSource } = useFeatures()
-const { wikiSidebarStyle, setWikiSidebarStyle, theme, setTheme, accentColor, setAccentColor, currentAccentColorOptions } = useUserPreferences()
 
 const isEditing = ref(false)
 const loading = ref(false)
 const uploadedImage = ref<any>(null)
-const wikiWelcomeDismissed = ref(false)
-
-const wikiStyleOptions = [
-  { label: 'Flutuante', value: 'floating' },
-  { label: 'Fixo', value: 'docked' },
-]
-
-const themeOptions = [
-  { label: 'Claro', value: 'light' },
-  { label: 'Escuro', value: 'dark' },
-]
 
 const form = ref({
   name: '',
   email: '',
   avatarUrl: null as string | null,
 })
-
-// Check wiki welcome status on client
-onMounted(() => {
-  if (import.meta.client) {
-    wikiWelcomeDismissed.value = localStorage.getItem('wiki_welcome_dismissed') === 'true'
-  }
-})
-
-function resetWikiWelcome() {
-  if (import.meta.client) {
-    localStorage.removeItem('wiki_welcome_dismissed')
-    wikiWelcomeDismissed.value = false
-  }
-}
-
-// User's chat setting (undefined means "use org/default")
-const userChatEnabled = computed(() => {
-  return user.value?.settings?.chatEnabled ?? isChatEnabled.value
-})
-
-const chatSettingSource = computed(() => getFeatureSource('chatEnabled'))
-
-async function updateUserSetting(key: string, value: boolean) {
-  try {
-    const newSettings = {
-      ...user.value?.settings,
-      [key]: value,
-    }
-    await $fetch('/api/auth/me', {
-      method: 'PUT',
-      headers: getAuthHeader(),
-      body: { settings: newSettings },
-    })
-    await initAuth(true)
-  } catch (error) {
-    console.error('Error updating setting:', error)
-  }
-}
 
 function toggleEdit() {
   if (isEditing.value) {
@@ -460,111 +326,6 @@ async function updateUser() {
   color: var(--app-text-muted);
   font-size: 0.9rem;
   margin: 0;
-}
-
-.settings-section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--app-border-color);
-  text-align: left;
-}
-
-.settings-section h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 1rem 0;
-  color: var(--app-text-primary);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.settings-section h3 i {
-  color: var(--app-info);
-}
-
-.setting-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: var(--app-bg-primary);
-  border-radius: 8px;
-  margin-bottom: 0.5rem;
-}
-
-.setting-item:last-child {
-  margin-bottom: 0;
-}
-
-.setting-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.setting-label {
-  color: var(--app-text-secondary);
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.setting-desc {
-  color: var(--app-text-muted);
-  font-size: 0.8rem;
-}
-
-.setting-source {
-  color: var(--app-text-muted);
-  font-style: italic;
-}
-
-.setting-item-accent {
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.accent-picker {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.accent-option {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s ease;
-}
-
-.accent-option:hover {
-  transform: scale(1.1);
-}
-
-.accent-option.active {
-  border-color: var(--accent-color);
-}
-
-.accent-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent-color);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.accent-option i {
-  position: absolute;
-  font-size: 0.65rem;
-  color: white;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .profile-actions {

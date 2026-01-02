@@ -4,12 +4,10 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const filter: Record<string, any> = { archived: false }
 
-  // Support both 'organization' and 'organizationId' param names
   if (query.organization || query.organizationId) {
     filter.organization = query.organization || query.organizationId
   }
 
-  // Support both 'project' and 'projectId' param names
   if (query.project || query.projectId) {
     filter.project = query.project || query.projectId
   }
@@ -20,13 +18,15 @@ export default defineEventHandler(async (event) => {
 
   try {
     const cards = await Card.find(filter)
-      .populate('project')
-      .populate('organization')
-      .populate('members', 'name email username avatarUrl')
+      .populate('project', 'name color slug')
+      .select('title status project members order createdAt due_date tags time_spent time_estimate note test_instructions reviewed')
       .sort({ order: 1, createdAt: -1 })
+      .limit(500)
+      .lean()
 
     return cards
   } catch (error: any) {
+    console.error('[API /cards] Error:', error.message)
     throw createError({ statusCode: 500, message: error.message })
   }
 })

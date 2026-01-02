@@ -114,4 +114,10 @@ CardSchema.virtual('timeEntries', {
   foreignField: 'cardId',
 })
 
+// Indexes for common queries
+CardSchema.index({ organization: 1, archived: 1, order: 1 })
+CardSchema.index({ organization: 1, project: 1, archived: 1 })
+CardSchema.index({ project: 1, archived: 1, status: 1 })
+CardSchema.index({ members: 1, archived: 1 })
+
 export default mongoose.models.Card || mongoose.model<ICard>('Card', CardSchema)

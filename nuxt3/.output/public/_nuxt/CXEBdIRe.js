@@ -1,1 +1,0 @@
-import{C as e,c as a,aw as o,o as s,_ as c}from"./BMJN4G4y.js";const _={class:"auth-layout"},n=e({__name:"auth",setup(r){return(t,u)=>(s(),a("div",_,[o(t.$slots,"default",{},void 0,!0)]))}}),l=c(n,[["__scopeId","data-v-4cff52c1"]]);export{l as default};

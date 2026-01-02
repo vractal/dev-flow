@@ -8,33 +8,47 @@
       >
         <div class="column-header">
           <span class="column-name">{{ column.name }}</span>
-          <span class="column-count">{{ column.cards?.length || 0 }}</span>
+          <span class="column-count">
+            <i v-if="loading" class="pi pi-spin pi-spinner count-loader" />
+            <template v-else>{{ column.cards?.length || 0 }}</template>
+          </span>
         </div>
 
-        <draggable
-          v-model="column.cards"
-          :group="{ name: 'cards', pull: true, put: true }"
-          item-key="_id"
-          tag="div"
-          class="cards-container"
-          :animation="150"
-          ghost-class="ghost-card"
-          drag-class="dragging-card"
-          @end="onDragEnd"
-        >
-          <template #item="{ element }">
-            <KanbanCard
-              :card="element"
-              :multiple="multiple"
-              @change="cardChanged"
-            />
+        <div class="cards-container">
+          <!-- Loading skeleton when no cards yet -->
+          <template v-if="loading && !column.cards?.length">
+            <div v-for="i in 2" :key="i" class="card-skeleton" />
           </template>
-          <template #footer>
-            <div v-if="!column.cards?.length" class="empty-column-msg">
+
+          <!-- Cards container -->
+          <div v-else class="virtual-scroll-container">
+            <draggable
+              v-model="column.cards"
+              :group="{ name: 'cards', pull: true, put: true }"
+              item-key="_id"
+              tag="div"
+              class="draggable-container"
+              :animation="150"
+              ghost-class="ghost-card"
+              drag-class="dragging-card"
+              @end="onDragEnd"
+            >
+              <template #item="{ element }">
+                <div class="card-wrapper">
+                  <KanbanCard
+                    :card="element"
+                    :multiple="multiple"
+                    @change="cardChanged"
+                  />
+                </div>
+              </template>
+            </draggable>
+
+            <div v-if="!loading && !column.cards?.length" class="empty-column-msg">
               <span>Nenhum card</span>
             </div>
-          </template>
-        </draggable>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -50,6 +64,10 @@ const props = defineProps({
     default: () => [],
   },
   multiple: {
+    type: Boolean,
+    default: false,
+  },
+  loading: {
     type: Boolean,
     default: false,
   },
@@ -84,9 +102,10 @@ function updateColumns() {
 }
 
 // Watch for card changes and update columns
-watch(() => props.cards, () => {
+// Use cards.length as trigger to avoid deep watching entire array
+watch(() => [props.cards, props.cards.length], () => {
   updateColumns()
-}, { immediate: true, deep: true })
+}, { immediate: true })
 
 // Find status for a column
 function getColumnDefaultStatus(columnId) {
@@ -208,17 +227,64 @@ function cardChanged(card) {
   font-size: 0.75rem;
   padding: 0.25rem 0.625rem;
   border-radius: 10px;
+  min-width: 28px;
+  text-align: center;
+}
+
+.count-loader {
+  font-size: 0.7rem;
 }
 
 .cards-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   flex: 1;
   min-height: 100px;
   overflow-y: auto;
   overflow-x: hidden;
   padding-top: 12px;
+}
+
+.virtual-scroll-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.draggable-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Card wrapper with content-visibility for lazy rendering */
+.card-wrapper {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 120px;
+}
+
+/* Loading skeleton */
+.card-skeleton {
+  height: 100px;
+  background: linear-gradient(
+    90deg,
+    var(--app-bg-tertiary) 25%,
+    var(--app-bg-secondary) 50%,
+    var(--app-bg-tertiary) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .empty-column-msg {
@@ -230,8 +296,8 @@ function cardChanged(card) {
   font-size: 0.85rem;
 }
 
-/* Ensure hover styles work through draggable wrapper */
-:deep(.kanban-card:hover) {
+/* Ensure hover styles work through wrappers */
+.card-wrapper :deep(.kanban-card:hover) {
   border-color: var(--app-primary);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
