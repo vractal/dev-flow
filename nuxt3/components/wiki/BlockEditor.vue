@@ -18,11 +18,10 @@
           :data-block-id="block.id"
           contenteditable
           class="editable-content paragraph"
-          :placeholder="index === 0 && !block.content ? 'Start writing, or type / for commands...' : ''"
+          :data-placeholder="index === 0 ? 'Start writing, or type / for commands...' : ''"
           @input="handleInput(block.id, $event)"
           @keydown="handleKeydown(block.id, index, $event)"
           @paste="handlePaste(block.id, $event)"
-          v-text="block.content"
         />
 
         <!-- Headings -->
@@ -33,11 +32,10 @@
           :data-block-id="block.id"
           contenteditable
           class="editable-content heading"
-          placeholder="Heading"
+          data-placeholder="Heading"
           @input="handleInput(block.id, $event)"
           @keydown="handleKeydown(block.id, index, $event)"
           @paste="handlePaste(block.id, $event)"
-          v-text="block.content"
         />
 
         <!-- Todo -->
@@ -53,11 +51,10 @@
             :data-block-id="block.id"
             contenteditable
             :class="['editable-content todo-content', { checked: block.properties?.checked }]"
-            placeholder="To-do"
+            data-placeholder="To-do"
             @input="handleInput(block.id, $event)"
             @keydown="handleKeydown(block.id, index, $event)"
             @paste="handlePaste(block.id, $event)"
-            v-text="block.content"
           />
         </div>
 
@@ -71,11 +68,10 @@
             :data-block-id="block.id"
             contenteditable
             class="editable-content list-content"
-            placeholder="List item"
+            data-placeholder="List item"
             @input="handleInput(block.id, $event)"
             @keydown="handleKeydown(block.id, index, $event)"
             @paste="handlePaste(block.id, $event)"
-            v-text="block.content"
           />
         </div>
 
@@ -89,11 +85,10 @@
             :data-block-id="block.id"
             contenteditable
             class="editable-content code-content"
-            placeholder="Write code..."
+            data-placeholder="Write code..."
             @input="handleInput(block.id, $event)"
             @keydown="handleKeydown(block.id, index, $event)"
             @paste="handlePaste(block.id, $event)"
-            v-text="block.content"
           />
         </div>
 
@@ -104,11 +99,10 @@
             :data-block-id="block.id"
             contenteditable
             class="editable-content quote-content"
-            placeholder="Quote"
+            data-placeholder="Quote"
             @input="handleInput(block.id, $event)"
             @keydown="handleKeydown(block.id, index, $event)"
             @paste="handlePaste(block.id, $event)"
-            v-text="block.content"
           />
         </blockquote>
 
@@ -170,11 +164,20 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- Wiki mentions dropdown -->
+    <WikiMentions
+      :visible="showMentions"
+      :position="mentionsPosition"
+      :filter="mentionFilter"
+      @close="closeMentions"
+      @select="handleMentionSelect"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { IBlock } from '~/stores/wiki'
+import type { IBlock, INote } from '~/stores/wiki'
 
 const props = defineProps<{
   modelValue: IBlock[]
@@ -191,6 +194,13 @@ const selectedCommandIndex = ref(0)
 const commandMenuPosition = ref({ top: '0px', left: '0px' })
 const commandSearchRef = ref<HTMLInputElement>()
 const pendingBlockIndex = ref<number | null>(null)
+
+// Mentions state
+const showMentions = ref(false)
+const mentionsPosition = ref({ top: '0px', left: '0px' })
+const mentionBlockId = ref<string | null>(null)
+const mentionStartOffset = ref(0)
+const mentionFilter = ref('')
 
 const commands = [
   { type: 'paragraph', name: 'Text', icon: 'pi pi-align-left', description: 'Plain text block' },
@@ -250,7 +260,20 @@ function focusBlock(id: string) {
 
 function handleInput(blockId: string, event: Event) {
   const target = event.target as HTMLElement
-  const content = target.textContent || ''
+  const content = getPlainContent(target)
+
+  // Update filter if mentions is open
+  if (showMentions.value && blockId === mentionBlockId.value) {
+    const textAfterAt = content.substring(mentionStartOffset.value + 1)
+    // Find text up to first space or end
+    const match = textAfterAt.match(/^([^\s]*)/)
+    if (match) {
+      mentionFilter.value = match[1]
+    }
+    if (textAfterAt.includes(' ') || textAfterAt.includes('\n')) {
+      showMentions.value = false
+    }
+  }
 
   const newBlocks = props.modelValue.map(block =>
     block.id === blockId ? { ...block, content } : block
@@ -260,7 +283,55 @@ function handleInput(blockId: string, event: Event) {
 
 function handleKeydown(blockId: string, index: number, event: KeyboardEvent) {
   const target = event.target as HTMLElement
-  const content = target.textContent || ''
+  const content = getPlainContent(target)
+
+  // Handle @ for page mentions
+  if (event.key === '@' && !showMentions.value) {
+    const sel = window.getSelection()
+
+    if (sel && sel.rangeCount > 0) {
+      const range = sel.getRangeAt(0)
+      const caretRect = range.getBoundingClientRect()
+
+      // If caret rect is valid, use it; otherwise fall back to target element
+      if (caretRect.height > 0) {
+        mentionsPosition.value = {
+          top: `${caretRect.bottom + 4}px`,
+          left: `${caretRect.left}px`,
+        }
+      } else {
+        const targetEl = event.target as HTMLElement
+        const targetRect = targetEl.getBoundingClientRect()
+        mentionsPosition.value = {
+          top: `${targetRect.bottom + 4}px`,
+          left: `${targetRect.left}px`,
+        }
+      }
+
+      mentionBlockId.value = blockId
+      mentionStartOffset.value = content.length // Position before @ is typed
+      mentionFilter.value = ''
+
+      nextTick(() => {
+        showMentions.value = true
+      })
+    }
+  }
+
+  // Handle mentions open state
+  if (showMentions.value) {
+    if (event.key === 'Escape' || event.key === ' ') {
+      showMentions.value = false
+      if (event.key === 'Escape') event.preventDefault()
+      return
+    } else if (event.key === 'Backspace') {
+      if (mentionFilter.value.length > 0) {
+        mentionFilter.value = mentionFilter.value.slice(0, -1)
+      } else {
+        showMentions.value = false
+      }
+    }
+  }
 
   // Handle / command
   if (event.key === '/' && content === '') {
@@ -394,14 +465,147 @@ function selectCommand(cmd: typeof commands[0]) {
   nextTick(() => focusBlock(newBlock.id))
 }
 
-// Close command menu on click outside
-onMounted(() => {
-  document.addEventListener('click', (e) => {
-    if (showCommandMenu.value && !(e.target as HTMLElement).closest('.command-menu')) {
-      closeCommandMenu()
-    }
+// Handle page selection from mentions
+function handleMentionSelect(_page: INote, link: string) {
+  if (!mentionBlockId.value) return
+
+  const blockEl = document.querySelector(`[data-block-id="${mentionBlockId.value}"]`) as HTMLElement
+  if (!blockEl) return
+
+  // Get current content from DOM (as plain markdown)
+  const content = getPlainContent(blockEl)
+
+  // Find the @ and filter in the content
+  const atIndex = content.lastIndexOf('@')
+  if (atIndex === -1) {
+    showMentions.value = false
+    return
+  }
+
+  // Everything before @, and everything after @+filter
+  const before = content.substring(0, atIndex)
+  const afterAtPos = atIndex + 1 + mentionFilter.value.length
+  const after = content.substring(afterAtPos)
+  const newContent = before + link + after
+
+  // Update the block model
+  const newBlocks = props.modelValue.map(block =>
+    block.id === mentionBlockId.value ? { ...block, content: newContent } : block
+  )
+  updateBlocks(newBlocks)
+
+  showMentions.value = false
+  mentionFilter.value = ''
+
+  // Re-render with styled link and place cursor after
+  nextTick(() => {
+    blockEl.innerHTML = parseContentWithLinks(newContent)
+
+    // Place cursor at end
+    const range = document.createRange()
+    const sel = window.getSelection()
+    range.selectNodeContents(blockEl)
+    range.collapse(false)
+    sel?.removeAllRanges()
+    sel?.addRange(range)
+    blockEl.focus()
   })
+}
+
+function closeMentions() {
+  showMentions.value = false
+  mentionFilter.value = ''
+}
+
+// Parse markdown links and render as styled elements
+function parseContentWithLinks(content: string): string {
+  if (!content) return ''
+
+  // Match markdown links: [text](url)
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g
+
+  return content.replace(linkRegex, (_, text, url) => {
+    const isWikiLink = url.startsWith('/wiki/')
+    const className = isWikiLink ? 'wiki-link' : 'external-link'
+    return `<a href="${url}" class="${className}" contenteditable="false">${text}</a>`
+  })
+}
+
+// Get plain text from HTML content (for saving)
+function getPlainContent(el: HTMLElement): string {
+  // Clone to avoid modifying original
+  const clone = el.cloneNode(true) as HTMLElement
+
+  // Replace link elements with markdown syntax
+  clone.querySelectorAll('a.wiki-link, a.external-link').forEach(link => {
+    const text = link.textContent || ''
+    const href = link.getAttribute('href') || ''
+    const markdown = `[${text}](${href})`
+    link.replaceWith(markdown)
+  })
+
+  return clone.textContent || ''
+}
+
+// Sync block content to DOM elements
+function syncBlocksToDom() {
+  nextTick(() => {
+    props.modelValue.forEach(block => {
+      const el = document.querySelector(`[data-block-id="${block.id}"]`) as HTMLElement
+      if (el) {
+        const currentPlain = getPlainContent(el)
+        if (currentPlain !== block.content) {
+          el.innerHTML = parseContentWithLinks(block.content || '')
+        }
+      }
+    })
+  })
+}
+
+// Handle wiki link click - defined outside to avoid recreating
+function handleWikiLinkClick(e: MouseEvent) {
+  const target = e.target as HTMLElement
+
+  // Handle wiki link clicks
+  if (target.classList.contains('wiki-link')) {
+    e.preventDefault()
+    e.stopPropagation()
+    e.stopImmediatePropagation()
+    const href = target.getAttribute('href')
+    if (href) {
+      // Use nextTick to ensure event is fully handled before navigation
+      nextTick(() => {
+        navigateTo(href, { replace: false })
+      })
+    }
+    return
+  }
+
+  if (showCommandMenu.value && !target.closest('.command-menu')) {
+    closeCommandMenu()
+  }
+}
+
+// Initial sync and watch for external changes
+onMounted(() => {
+  syncBlocksToDom()
+  document.addEventListener('click', handleWikiLinkClick, true) // Use capture phase
 })
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleWikiLinkClick, true)
+})
+
+// Re-sync when blocks change from parent (not from user input)
+let lastBlockIds = props.modelValue.map(b => b.id).join(',')
+watch(() => props.modelValue, (newBlocks) => {
+  const newIds = newBlocks.map(b => b.id).join(',')
+  if (newIds !== lastBlockIds) {
+    // Block structure changed, sync content
+    lastBlockIds = newIds
+    syncBlocksToDom()
+  }
+}, { deep: false })
 </script>
 
 <style scoped>
@@ -461,7 +665,7 @@ onMounted(() => {
 }
 
 .editable-content:empty::before {
-  content: attr(placeholder);
+  content: attr(data-placeholder);
   color: #6e7681;
   pointer-events: none;
 }
@@ -728,6 +932,34 @@ h3.heading {
 .command-desc {
   font-size: 11px;
   color: #6e7681;
+}
+
+/* Wiki links */
+.editable-content :deep(.wiki-link) {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  margin: 0 1px;
+  background: rgba(2, 211, 95, 0.1);
+  border-radius: 4px;
+  color: var(--app-primary);
+  text-decoration: none;
+  font-size: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.editable-content :deep(.wiki-link:hover) {
+  background: rgba(2, 211, 95, 0.2);
+}
+
+.editable-content :deep(.external-link) {
+  color: #58a6ff;
+  text-decoration: none;
+}
+
+.editable-content :deep(.external-link:hover) {
+  text-decoration: underline;
 }
 
 /* Transitions */

@@ -68,7 +68,7 @@ async function createNote(type: 'markdown' | 'page') {
 <style scoped>
 .wiki-page {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 1.5rem;
   height: 100%;
   padding: 1rem 1.5rem 0.5rem;
@@ -77,7 +77,7 @@ async function createNote(type: 'markdown' | 'page') {
 }
 
 .wiki-page.docked {
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 0;
   padding: 0;
   align-items: stretch;

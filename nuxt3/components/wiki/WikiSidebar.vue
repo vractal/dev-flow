@@ -39,7 +39,8 @@
       @dragleave="onRootDragLeave"
       @drop.prevent="onRootDrop"
     >
-      <div v-if="loading" class="loading-state">
+      <!-- Only show full loading spinner on initial load with no data -->
+      <div v-if="loading && !hasData" class="loading-state">
         <i class="pi pi-spin pi-spinner" />
       </div>
 
@@ -262,6 +263,7 @@ const shouldShowWelcomeDialog = computed(() => {
 const loading = computed(() => wikiStore.loading)
 const rootFolders = computed(() => wikiStore.rootFolders)
 const rootNotes = computed(() => wikiStore.rootNotes)
+const hasData = computed(() => wikiStore.notes.length > 0 || wikiStore.folders.length > 0)
 
 const filteredFolders = computed(() => {
   if (!searchQuery.value) return []
@@ -282,9 +284,9 @@ const filteredNotes = computed(() => {
 
 const activeOrgId = computed(() => mainStore.organization?._id)
 
-// Load data when org becomes available
+// Load data when org becomes available - only if not already loaded
 watch(activeOrgId, async (orgId) => {
-  if (orgId) {
+  if (orgId && wikiStore.notes.length === 0 && wikiStore.folders.length === 0) {
     await wikiStore.loadAll(orgId)
     wikiStore.loadHomeNote(orgId)
   }
@@ -292,10 +294,10 @@ watch(activeOrgId, async (orgId) => {
 
 // Also try loading on mount if org is already set
 onMounted(async () => {
-  if (activeOrgId.value) {
-    if (wikiStore.notes.length === 0) {
-      await wikiStore.loadAll(activeOrgId.value)
-    }
+  if (activeOrgId.value && wikiStore.notes.length === 0 && wikiStore.folders.length === 0) {
+    await wikiStore.loadAll(activeOrgId.value)
+    wikiStore.loadHomeNote(activeOrgId.value)
+  } else if (activeOrgId.value) {
     wikiStore.loadHomeNote(activeOrgId.value)
   }
 

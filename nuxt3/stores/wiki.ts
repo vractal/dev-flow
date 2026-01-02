@@ -266,18 +266,28 @@ export const useWikiStore = defineStore('wiki', {
     expandToNote(noteId: string) {
       const note = this.notes.find(n => n.id === noteId)
       if (note?.folder) {
-        // Expand all parent folders
+        // Collect all folders to expand first, then batch update
+        const foldersToExpand: string[] = []
         let currentId: string | null = note.folder
         while (currentId) {
-          this.expandedFolders.add(currentId)
+          if (!this.expandedFolders.has(currentId)) {
+            foldersToExpand.push(currentId)
+          }
           const folder = this.folders.find(f => f.id === currentId)
           currentId = folder?.parent || null
+        }
+        // Only update if there are new folders to expand (single reactive update)
+        if (foldersToExpand.length > 0) {
+          foldersToExpand.forEach(id => this.expandedFolders.add(id))
         }
       }
     },
 
     selectItem(type: 'folder' | 'note', id: string) {
-      this.selectedItem = { type, id }
+      // Only update if actually changed (avoid unnecessary reactivity)
+      if (this.selectedItem?.type !== type || this.selectedItem?.id !== id) {
+        this.selectedItem = { type, id }
+      }
     },
 
     clearSelection() {

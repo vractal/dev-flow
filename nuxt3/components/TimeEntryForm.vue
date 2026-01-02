@@ -14,7 +14,9 @@
           @keydown.enter="applyDuration"
           @keydown.escape="cancelDurationEdit"
         />
-        <span v-else class="duration-value" @click="startEditDuration">{{ formattedDuration }}</span>
+        <span v-else class="duration-value" @click="startEditDuration">{{
+          formattedDuration
+        }}</span>
         <span class="duration-label">duracao</span>
       </div>
     </div>
@@ -33,18 +35,32 @@
         @blur="hideSuggestionsDelayed"
       />
       <!-- Suggestions dropdown -->
-      <div v-if="showSuggestions && filteredSuggestions.length" class="suggestions-dropdown">
+      <div
+        v-if="showSuggestions && filteredSuggestions.length"
+        class="suggestions-dropdown"
+      >
         <button
           v-for="(item, index) in filteredSuggestions"
           :key="item._id || item.name"
-          :class="['suggestion-item', { highlighted: index === highlightedIndex }]"
+          :class="[
+            'suggestion-item',
+            { highlighted: index === highlightedIndex },
+          ]"
           @mousedown.prevent="selectSuggestion(item)"
         >
-          <span v-if="currentToken?.type === 'project'" class="project-dot" :style="{ background: item.color || '#02d35f' }" />
-          <span v-else-if="currentToken?.type === 'card'" class="card-icon">!</span>
+          <span
+            v-if="currentToken?.type === 'project'"
+            class="project-dot"
+            :style="{ background: item.color || '#02d35f' }"
+          />
+          <span v-else-if="currentToken?.type === 'card'" class="card-icon"
+            >!</span
+          >
           <span v-else class="tag-hash">#</span>
           <span class="suggestion-name">{{ item.name }}</span>
-          <span v-if="item.projectName" class="suggestion-project-name">({{ item.projectName }})</span>
+          <span v-if="item.projectName" class="suggestion-project-name"
+            >({{ item.projectName }})</span
+          >
         </button>
       </div>
     </div>
@@ -87,14 +103,20 @@
         >
           <i class="pi pi-times" />
         </button>
-        <div v-if="showProjectDropdown && filteredProjects.length" class="dropdown">
+        <div
+          v-if="showProjectDropdown && filteredProjects.length"
+          class="dropdown"
+        >
           <button
             v-for="project in filteredProjects"
             :key="project._id"
             class="dropdown-item"
             @mousedown.prevent="selectProject(project)"
           >
-            <span class="project-dot" :style="{ background: project.color || '#02d35f' }" />
+            <span
+              class="project-dot"
+              :style="{ background: project.color || '#02d35f' }"
+            />
             {{ project.name }}
           </button>
         </div>
@@ -111,7 +133,11 @@
           v-model="cardSearch"
           type="text"
           class="select-input"
-          :placeholder="form.projectId ? 'Vincular card...' : 'Selecione um projeto primeiro'"
+          :placeholder="
+            form.projectId
+              ? 'Vincular card...'
+              : 'Selecione um projeto primeiro'
+          "
           :disabled="!form.projectId"
           @focus="showCardDropdown = true"
           @blur="handleCardBlur"
@@ -163,11 +189,21 @@
 
     <!-- Actions -->
     <div class="form-actions">
-      <button v-if="isEdit" type="button" class="btn-delete" @click="deleteEntry">
+      <button
+        v-if="isEdit"
+        type="button"
+        class="btn-delete"
+        @click="deleteEntry"
+      >
         <i class="pi pi-trash" />
         Excluir
       </button>
-      <button type="button" class="btn-save" :disabled="!isValid" @click="saveEntry">
+      <button
+        type="button"
+        class="btn-save"
+        :disabled="!isValid"
+        @click="saveEntry"
+      >
         <i class="pi pi-check" />
         Salvar
       </button>
@@ -225,12 +261,16 @@ const cardsList = computed(() => {
 
 const filteredProjects = computed(() => {
   const q = projectSearch.value.toLowerCase()
-  return projectsList.value.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8)
+  return projectsList.value
+    .filter((p) => p.name.toLowerCase().includes(q))
+    .slice(0, 8)
 })
 
 const filteredCards = computed(() => {
   const q = cardSearch.value.toLowerCase()
-  return cardsList.value.filter((c) => c.title.toLowerCase().includes(q)).slice(0, 8)
+  return cardsList.value
+    .filter((c) => c.title.toLowerCase().includes(q))
+    .slice(0, 8)
 })
 
 const isValid = computed(() => dateValue.value && startTimeValue.value)
@@ -283,9 +323,7 @@ const filteredSuggestions = computed(() => {
       .slice(0, 6)
   } else if (currentToken.value.type === 'card') {
     // Filter cards, prefer cards from selected project if any
-    const cards = form.value.projectId
-      ? cardsList.value
-      : mainStore.cards || []
+    const cards = form.value.projectId ? cardsList.value : mainStore.cards || []
     return cards
       .filter((c) => c.title.toLowerCase().includes(q))
       .map((c) => {
@@ -309,41 +347,47 @@ const formattedDuration = computed(() => {
   if (!startTimeValue.value || !endTimeValue.value) return '0h 0m'
   const [sh, sm] = startTimeValue.value.split(':').map(Number)
   const [eh, em] = endTimeValue.value.split(':').map(Number)
-  let mins = (eh * 60 + em) - (sh * 60 + sm)
+  let mins = eh * 60 + em - (sh * 60 + sm)
   if (mins < 0) mins += 24 * 60
   const h = Math.floor(mins / 60)
   const m = mins % 60
   return `${h}h ${m}m`
 })
 
-watch(() => props.entry, (val) => {
-  if (val) {
-    form.value = {
-      description: val.description || '',
-      projectId: val.projectId?._id || val.projectId || '',
-      cardId: val.cardId?._id || val.cardId || '',
-      userId: val.userId?._id || val.userId || '',
-      _id: val._id || null,
-    }
-    tagsArray.value = val.tags ? [...val.tags] : []
+watch(
+  () => props.entry,
+  (val) => {
+    if (val) {
+      form.value = {
+        description: val.description || '',
+        projectId: val.projectId?._id || val.projectId || '',
+        cardId: val.cardId?._id || val.cardId || '',
+        userId: val.userId?._id || val.userId || '',
+        _id: val._id || null,
+      }
+      tagsArray.value = val.tags ? [...val.tags] : []
 
-    if (val.startTime) {
-      const start = new Date(val.startTime)
-      dateValue.value = start.toISOString().split('T')[0]
-      startTimeValue.value = start.toTimeString().slice(0, 5)
-    }
-    if (val.endTime) {
-      const end = new Date(val.endTime)
-      endTimeValue.value = end.toTimeString().slice(0, 5)
-    }
+      if (val.startTime) {
+        const start = new Date(val.startTime)
+        dateValue.value = start.toISOString().split('T')[0]
+        startTimeValue.value = start.toTimeString().slice(0, 5)
+      }
+      if (val.endTime) {
+        const end = new Date(val.endTime)
+        endTimeValue.value = end.toTimeString().slice(0, 5)
+      }
 
-    const proj = projectsList.value.find((p) => p._id === form.value.projectId)
-    if (proj) projectSearch.value = proj.name
+      const proj = projectsList.value.find(
+        (p) => p._id === form.value.projectId,
+      )
+      if (proj) projectSearch.value = proj.name
 
-    const card = cardsList.value.find((c) => c._id === form.value.cardId)
-    if (card) cardSearch.value = card.title
-  }
-}, { immediate: true })
+      const card = cardsList.value.find((c) => c._id === form.value.cardId)
+      if (card) cardSearch.value = card.title
+    }
+  },
+  { immediate: true },
+)
 
 function onDescriptionInput() {
   if (currentToken.value && filteredSuggestions.value.length) {
@@ -359,12 +403,14 @@ function handleDescriptionKeydown(e) {
 
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    highlightedIndex.value = (highlightedIndex.value + 1) % filteredSuggestions.value.length
+    highlightedIndex.value =
+      (highlightedIndex.value + 1) % filteredSuggestions.value.length
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
-    highlightedIndex.value = highlightedIndex.value > 0
-      ? highlightedIndex.value - 1
-      : filteredSuggestions.value.length - 1
+    highlightedIndex.value =
+      highlightedIndex.value > 0
+        ? highlightedIndex.value - 1
+        : filteredSuggestions.value.length - 1
   } else if (e.key === 'Enter' || e.key === 'Tab') {
     if (filteredSuggestions.value[highlightedIndex.value]) {
       e.preventDefault()
@@ -380,7 +426,9 @@ function selectSuggestion(item) {
 
   const desc = form.value.description
   const before = desc.slice(0, currentToken.value.startIndex)
-  const after = desc.slice(descriptionInput.value?.selectionStart || desc.length)
+  const after = desc.slice(
+    descriptionInput.value?.selectionStart || desc.length,
+  )
 
   if (currentToken.value.type === 'project') {
     form.value.description = before + '@' + item.name + ' ' + after.trimStart()
@@ -416,15 +464,21 @@ function selectSuggestion(item) {
 }
 
 function hideSuggestionsDelayed() {
-  setTimeout(() => { showSuggestions.value = false }, 150)
+  setTimeout(() => {
+    showSuggestions.value = false
+  }, 150)
 }
 
 function handleProjectBlur() {
-  setTimeout(() => { showProjectDropdown.value = false }, 150)
+  setTimeout(() => {
+    showProjectDropdown.value = false
+  }, 150)
 }
 
 function handleCardBlur() {
-  setTimeout(() => { showCardDropdown.value = false }, 150)
+  setTimeout(() => {
+    showCardDropdown.value = false
+  }, 150)
 }
 
 function selectProject(project) {
@@ -548,7 +602,7 @@ async function saveEntry() {
     : null
 
   const payload = {
-    ...form.value,
+    description: form.value.description,
     tags: [...tagsArray.value],
     startTime: startDateTime.toISOString(),
     endTime: endDateTime ? endDateTime.toISOString() : null,
@@ -558,7 +612,7 @@ async function saveEntry() {
   }
 
   if (form.value._id) {
-    await timeStore.updateEntry(payload)
+    await timeStore.updateEntry({ ...payload, _id: form.value._id })
   } else {
     await timeStore.createEntry(payload)
   }
@@ -647,9 +701,19 @@ onMounted(async () => {
   letter-spacing: -1px;
   text-align: center;
   background: transparent;
-  border: none;
-  outline: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
   padding: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.duration-input:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .duration-input::placeholder {
