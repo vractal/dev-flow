@@ -69,13 +69,6 @@ const menuItems = computed(() => [
   },
   { separator: true },
   {
-    label: 'Renomear',
-    icon: 'pi pi-pencil',
-    command: () => {
-      // TODO: Implement rename
-    },
-  },
-  {
     label: 'Excluir',
     icon: 'pi pi-trash',
     class: 'text-danger',

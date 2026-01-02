@@ -285,6 +285,7 @@ watch(activeOrganizationId, () => {
   overflow: visible;
   max-height: none;
   width: 100%;
+  padding: 1.5rem;
 }
 
 /* Floating project badge above modal */

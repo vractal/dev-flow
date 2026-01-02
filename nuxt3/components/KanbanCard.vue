@@ -1,5 +1,5 @@
 <template>
-  <div :id="card._id" class="kanban-card" @dblclick="open">
+  <div :id="card._id" class="kanban-card">
     <!-- Due date badge -->
     <div class="date-badge">
       <span
@@ -11,9 +11,10 @@
       </span>
     </div>
 
-    <div class="pointer" @click="open">
+    <div class="card-content" @dblclick="open">
       <!-- Project link when multiple -->
-      <div v-if="multiple && card.project" class="mb-2">
+      <div v-if="multiple && card.project" class="project-row mb-2">
+        <span class="project-dot" :style="{ backgroundColor: projectObject?.color || '#02d35f' }" />
         <NuxtLink :to="`/projects/${card.project._id || card.project}`" class="project-link">
           <small><strong>{{ projectName }}</strong></small>
         </NuxtLink>
@@ -305,20 +306,26 @@ function commentSaved(comment) {
   border: 1px solid var(--app-border-color);
   border-radius: 8px;
   padding: 1rem;
-  cursor: pointer;
+  padding-top: 1.25rem;
+  cursor: grab;
   transition: all 0.2s ease;
+  max-width: 100%;
+}
+
+.kanban-card:active {
+  cursor: grabbing;
 }
 
 .kanban-card:hover {
-  border-color: var(--app-primary);
+  border-color: rgba(2, 211, 95, 0.5);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 8px rgba(2, 211, 95, 0.2), inset 0 0 0 1px rgba(2, 211, 95, 0.1);
 }
 
 .date-badge {
   position: absolute;
-  top: -10px;
-  right: -6px;
+  top: -6px;
+  right: 8px;
   z-index: 1;
 }
 
@@ -348,8 +355,21 @@ function commentSaved(comment) {
   color: var(--app-text-secondary);
 }
 
+.project-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 .project-link {
-  color: var(--app-info);
+  color: var(--app-text-secondary);
   text-decoration: none;
 }
 
@@ -448,7 +468,7 @@ function commentSaved(comment) {
   gap: 0.5rem;
 }
 
-.pointer {
+.card-content {
   cursor: pointer;
 }
 

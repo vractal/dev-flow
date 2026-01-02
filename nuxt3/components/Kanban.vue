@@ -15,10 +15,9 @@
           v-model="column.cards"
           :group="{ name: 'cards', pull: true, put: true }"
           item-key="_id"
+          tag="div"
           class="cards-container"
           :animation="150"
-          :delay="150"
-          :delay-on-touch-only="false"
           ghost-class="ghost-card"
           drag-class="dragging-card"
           @end="onDragEnd"
@@ -30,10 +29,12 @@
               @change="cardChanged"
             />
           </template>
+          <template #footer>
+            <div v-if="!column.cards?.length" class="empty-column-msg">
+              <span>Nenhum card</span>
+            </div>
+          </template>
         </draggable>
-        <div v-if="!column.cards?.length" class="empty-column">
-          <span>Nenhum card</span>
-        </div>
       </div>
     </div>
   </div>
@@ -181,6 +182,7 @@ function cardChanged(card) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow-x: hidden;
 }
 
 .column-header {
@@ -213,11 +215,13 @@ function cardChanged(card) {
   flex-direction: column;
   gap: 0.75rem;
   flex: 1;
-  min-height: 0;
+  min-height: 100px;
   overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 12px;
 }
 
-.empty-column {
+.empty-column-msg {
   display: flex;
   align-items: center;
   justify-content: center;

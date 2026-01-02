@@ -1,22 +1,52 @@
 <template>
   <div class="entry-form">
-    <!-- Header with duration display -->
+    <!-- Header with editable duration display -->
     <div class="form-header">
-      <div class="duration-display">
-        <span class="duration-value">{{ formattedDuration }}</span>
+      <div class="duration-display" :class="{ editing: isEditingDuration }">
+        <input
+          v-if="isEditingDuration"
+          ref="durationInputRef"
+          v-model="durationInput"
+          type="text"
+          class="duration-input"
+          placeholder="0h 0m"
+          @blur="applyDuration"
+          @keydown.enter="applyDuration"
+          @keydown.escape="cancelDurationEdit"
+        />
+        <span v-else class="duration-value" @click="startEditDuration">{{ formattedDuration }}</span>
         <span class="duration-label">duracao</span>
       </div>
     </div>
 
-    <!-- Description -->
-    <div class="field">
+    <!-- Description with suggestions -->
+    <div class="field description-field">
       <input
+        ref="descriptionInput"
         v-model="form.description"
         type="text"
         class="description-input"
-        placeholder="O que voce fez?"
+        placeholder="O que voce fez? (@projeto, #tag)"
         autofocus
+        @input="onDescriptionInput"
+        @keydown="handleDescriptionKeydown"
+        @blur="hideSuggestionsDelayed"
       />
+      <!-- Suggestions dropdown -->
+      <div v-if="showSuggestions && filteredSuggestions.length" class="suggestions-dropdown">
+        <button
+          v-for="(item, index) in filteredSuggestions"
+          :key="item._id || item.name"
+          :class="['suggestion-item', { highlighted: index === highlightedIndex }]"
+          @mousedown.prevent="selectSuggestion(item)"
+        >
+          <span v-if="currentToken?.type === 'project'" class="project-dot" :style="{ background: item.color || '#02d35f' }" />
+          <span v-else-if="currentToken?.type === 'card'" class="card-icon">!</span>
+          <span v-else class="tag-hash">#</span>
+          <span class="suggestion-name">{{ item.name }}</span>
+          <span v-if="item.projectName" class="suggestion-project-name">({{ item.projectName }})</span>
+        </button>
+      </div>
     </div>
 
     <!-- Date and Time row -->
@@ -178,6 +208,12 @@ const tagInput = ref('')
 const tagsArray = ref([])
 const showProjectDropdown = ref(false)
 const showCardDropdown = ref(false)
+const isEditingDuration = ref(false)
+const durationInput = ref('')
+const durationInputRef = ref(null)
+const descriptionInput = ref(null)
+const showSuggestions = ref(false)
+const highlightedIndex = ref(0)
 
 const isEdit = computed(() => !!props.entry)
 
@@ -198,6 +234,76 @@ const filteredCards = computed(() => {
 })
 
 const isValid = computed(() => dateValue.value && startTimeValue.value)
+
+// Token detection for suggestions
+const currentToken = computed(() => {
+  const input = descriptionInput.value
+  if (!input) return null
+  const pos = input.selectionStart || 0
+  const text = form.value.description.slice(0, pos)
+
+  // Find last @, # or ! before cursor
+  const atIndex = text.lastIndexOf('@')
+  const hashIndex = text.lastIndexOf('#')
+  const exclaimIndex = text.lastIndexOf('!')
+
+  const lastTrigger = Math.max(atIndex, hashIndex, exclaimIndex)
+
+  if (lastTrigger === -1) return null
+
+  const query = text.slice(lastTrigger + 1)
+  if (query.includes(' ')) return null
+
+  if (lastTrigger === atIndex) {
+    return { type: 'project', query, startIndex: atIndex }
+  } else if (lastTrigger === exclaimIndex) {
+    return { type: 'card', query, startIndex: exclaimIndex }
+  } else if (lastTrigger === hashIndex) {
+    return { type: 'tag', query, startIndex: hashIndex }
+  }
+  return null
+})
+
+const allTags = computed(() => {
+  const tags = new Set()
+  const entries = timeStore.entries || []
+  entries.forEach((e) => {
+    if (e.tags) e.tags.forEach((t) => tags.add(t))
+  })
+  return Array.from(tags).map((name) => ({ name, _id: name }))
+})
+
+const filteredSuggestions = computed(() => {
+  if (!currentToken.value) return []
+  const q = currentToken.value.query.toLowerCase()
+
+  if (currentToken.value.type === 'project') {
+    return projectsList.value
+      .filter((p) => p.name.toLowerCase().includes(q))
+      .slice(0, 6)
+  } else if (currentToken.value.type === 'card') {
+    // Filter cards, prefer cards from selected project if any
+    const cards = form.value.projectId
+      ? cardsList.value
+      : mainStore.cards || []
+    return cards
+      .filter((c) => c.title.toLowerCase().includes(q))
+      .map((c) => {
+        let projectName = null
+        if (!form.value.projectId && c.project) {
+          const projectId = c.project._id || c.project
+          const project = projectsList.value.find((p) => p._id === projectId)
+          projectName = project ? project.name : null
+        }
+        return { ...c, name: c.title, projectName }
+      })
+      .slice(0, 6)
+  } else {
+    return allTags.value
+      .filter((t) => t.name.toLowerCase().includes(q))
+      .slice(0, 6)
+  }
+})
 
 const formattedDuration = computed(() => {
   if (!startTimeValue.value || !endTimeValue.value) return '0h 0m'
@@ -238,6 +344,80 @@ watch(() => props.entry, (val) => {
     if (card) cardSearch.value = card.title
   }
 }, { immediate: true })
+
+function onDescriptionInput() {
+  if (currentToken.value && filteredSuggestions.value.length) {
+    showSuggestions.value = true
+    highlightedIndex.value = 0
+  } else {
+    showSuggestions.value = false
+  }
+}
+
+function handleDescriptionKeydown(e) {
+  if (!showSuggestions.value || !filteredSuggestions.value.length) return
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    highlightedIndex.value = (highlightedIndex.value + 1) % filteredSuggestions.value.length
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    highlightedIndex.value = highlightedIndex.value > 0
+      ? highlightedIndex.value - 1
+      : filteredSuggestions.value.length - 1
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    if (filteredSuggestions.value[highlightedIndex.value]) {
+      e.preventDefault()
+      selectSuggestion(filteredSuggestions.value[highlightedIndex.value])
+    }
+  } else if (e.key === 'Escape') {
+    showSuggestions.value = false
+  }
+}
+
+function selectSuggestion(item) {
+  if (!currentToken.value) return
+
+  const desc = form.value.description
+  const before = desc.slice(0, currentToken.value.startIndex)
+  const after = desc.slice(descriptionInput.value?.selectionStart || desc.length)
+
+  if (currentToken.value.type === 'project') {
+    form.value.description = before + '@' + item.name + ' ' + after.trimStart()
+    form.value.projectId = item._id
+    projectSearch.value = item.name
+    // Clear card when project changes
+    form.value.cardId = ''
+    cardSearch.value = ''
+  } else if (currentToken.value.type === 'card') {
+    form.value.description = before + '!' + item.name + ' ' + after.trimStart()
+    form.value.cardId = item._id
+    cardSearch.value = item.title || item.name
+    // Auto-select project if card has one and no project selected
+    const cardProjectId = item.project?._id || item.project
+    if (cardProjectId && !form.value.projectId) {
+      form.value.projectId = cardProjectId
+      const project = projectsList.value.find((p) => p._id === cardProjectId)
+      if (project) {
+        projectSearch.value = project.name
+      }
+    }
+  } else {
+    form.value.description = before + '#' + item.name + ' ' + after.trimStart()
+    if (!tagsArray.value.includes(item.name)) {
+      tagsArray.value.push(item.name)
+    }
+  }
+
+  showSuggestions.value = false
+  nextTick(() => {
+    descriptionInput.value?.focus()
+  })
+}
+
+function hideSuggestionsDelayed() {
+  setTimeout(() => { showSuggestions.value = false }, 150)
+}
 
 function handleProjectBlur() {
   setTimeout(() => { showProjectDropdown.value = false }, 150)
@@ -289,6 +469,74 @@ function handleTagBackspace() {
   if (!tagInput.value && tagsArray.value.length) {
     tagsArray.value.pop()
   }
+}
+
+// Duration editing functions
+function startEditDuration() {
+  isEditingDuration.value = true
+  durationInput.value = formattedDuration.value
+  nextTick(() => {
+    durationInputRef.value?.focus()
+    durationInputRef.value?.select()
+  })
+}
+
+function cancelDurationEdit() {
+  isEditingDuration.value = false
+  durationInput.value = ''
+}
+
+function applyDuration() {
+  if (!durationInput.value.trim()) {
+    cancelDurationEdit()
+    return
+  }
+
+  // Parse duration input (supports formats: "2h 30m", "2h30m", "2:30", "150m", "2.5h")
+  const input = durationInput.value.trim().toLowerCase()
+  let totalMinutes = 0
+
+  // Try "Xh Ym" or "XhYm" format
+  const hhmm = input.match(/(\d+)\s*h\s*(\d*)\s*m?/)
+  if (hhmm) {
+    totalMinutes = parseInt(hhmm[1]) * 60 + (parseInt(hhmm[2]) || 0)
+  } else {
+    // Try "X:Y" format
+    const colon = input.match(/(\d+):(\d+)/)
+    if (colon) {
+      totalMinutes = parseInt(colon[1]) * 60 + parseInt(colon[2])
+    } else {
+      // Try "Xm" format
+      const mins = input.match(/(\d+)\s*m/)
+      if (mins) {
+        totalMinutes = parseInt(mins[1])
+      } else {
+        // Try "Xh" or "X.Yh" format
+        const hours = input.match(/(\d+\.?\d*)\s*h/)
+        if (hours) {
+          totalMinutes = Math.round(parseFloat(hours[1]) * 60)
+        } else {
+          // Try just a number (assume minutes)
+          const num = parseInt(input)
+          if (!isNaN(num)) {
+            totalMinutes = num
+          }
+        }
+      }
+    }
+  }
+
+  if (totalMinutes > 0 && startTimeValue.value) {
+    // Keep start time locked, update end time
+    const [sh, sm] = startTimeValue.value.split(':').map(Number)
+    const newEndMinutes = sh * 60 + sm + totalMinutes
+    const endHours = Math.floor(newEndMinutes / 60) % 24
+    const endMins = newEndMinutes % 60
+    endTimeValue.value = `${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}`
+  }
+
+  isEditingDuration.value = false
+  durationInput.value = ''
 }
 
 async function saveEntry() {
@@ -348,6 +596,30 @@ onMounted(async () => {
 
 .duration-display {
   text-align: center;
+  position: relative;
+}
+
+.duration-display::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: rgba(2, 211, 95, 0.3);
+  border-radius: 1px;
+  transition: all 0.2s;
+}
+
+.duration-display:hover::after {
+  width: 80%;
+  background: rgba(2, 211, 95, 0.5);
+}
+
+.duration-display.editing::after {
+  width: 90%;
+  background: var(--app-primary);
 }
 
 .duration-value {
@@ -357,6 +629,31 @@ onMounted(async () => {
   font-family: 'Monaco', monospace;
   color: var(--app-primary);
   letter-spacing: -1px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.duration-value:hover {
+  opacity: 0.8;
+}
+
+.duration-input {
+  display: block;
+  width: 100%;
+  font-size: 2.5rem;
+  font-weight: 600;
+  font-family: 'Monaco', monospace;
+  color: var(--app-primary);
+  letter-spacing: -1px;
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+}
+
+.duration-input::placeholder {
+  color: rgba(2, 211, 95, 0.4);
 }
 
 .duration-label {
@@ -390,6 +687,75 @@ onMounted(async () => {
 
 .description-input::placeholder {
   color: #6e7681;
+}
+
+.description-field {
+  position: relative;
+}
+
+.suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 8px;
+  margin-top: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  color: var(--app-text-secondary);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.suggestion-item:hover,
+.suggestion-item.highlighted {
+  background: var(--app-bg-tertiary);
+}
+
+.suggestion-item .project-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.suggestion-item .tag-hash {
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
+.suggestion-item .card-icon {
+  color: var(--app-info);
+  font-weight: 600;
+}
+
+.suggestion-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-project-name {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .time-row {

@@ -7,37 +7,36 @@
       </div>
 
       <div v-else-if="note" class="note-editor">
-        <!-- Note header -->
+        <!-- Note header - compact layout -->
         <div class="note-header">
-          <div class="breadcrumb" v-if="breadcrumb.length">
-            <NuxtLink to="/wiki" class="breadcrumb-item">
-              <i class="pi pi-home" />
-            </NuxtLink>
-            <template v-for="folder in breadcrumb" :key="folder.id">
-              <i class="pi pi-chevron-right breadcrumb-sep" />
-              <span class="breadcrumb-item">{{ folder.name }}</span>
-            </template>
-          </div>
-
           <div class="note-title-row">
-            <input
-              v-model="noteTitle"
-              type="text"
-              class="title-input"
-              placeholder="Sem titulo"
-              @input="debouncedSave"
-            />
+            <div class="title-left">
+              <input
+                v-model="noteTitle"
+                type="text"
+                class="title-input"
+                placeholder="Sem titulo"
+                @input="debouncedSave"
+              />
+              <div v-if="breadcrumb.length" class="note-meta">
+                <NuxtLink to="/wiki" class="breadcrumb-link">
+                  <i class="pi pi-home" />
+                </NuxtLink>
+                <template v-for="folder in breadcrumb" :key="folder.id">
+                  <span class="meta-sep">/</span>
+                  <span class="breadcrumb-folder">{{ folder.name }}</span>
+                </template>
+              </div>
+            </div>
             <div class="title-actions">
               <span class="note-type-indicator">
                 <i :class="note.type === 'page' ? 'pi pi-th-large' : 'pi pi-file-edit'" />
                 {{ note.type === 'page' ? 'Pagina' : 'Markdown' }}
               </span>
-              <Button
-                icon="pi pi-trash"
-                severity="danger"
-                text
-                @click="confirmDelete"
-              />
+              <button class="options-btn" @click="toggleOptionsMenu">
+                <i class="pi pi-ellipsis-v" />
+              </button>
+              <Menu ref="optionsMenu" :model="menuItems" :popup="true" />
             </div>
           </div>
         </div>
@@ -156,6 +155,46 @@ const showPreview = ref(false)
 const showDeleteDialog = ref(false)
 const saveStatus = ref<'saving' | 'saved' | null>(null)
 const textareaRef = ref<HTMLTextAreaElement>()
+const optionsMenu = ref()
+
+const isHome = computed(() => wikiStore.homeNoteId === noteId.value)
+const isDashboard = computed(() => wikiStore.dashboardNoteIds.includes(noteId.value))
+
+const menuItems = computed(() => [
+  {
+    label: isHome.value ? 'Remover como inicial' : 'Definir como inicial',
+    icon: 'pi pi-home',
+    command: () => {
+      if (isHome.value) {
+        wikiStore.clearHomeNote()
+      } else {
+        wikiStore.setHomeNote(noteId.value)
+      }
+    },
+  },
+  {
+    label: isDashboard.value ? 'Remover do dashboard' : 'Adicionar ao dashboard',
+    icon: 'pi pi-chart-bar',
+    command: () => {
+      if (isDashboard.value) {
+        wikiStore.removeDashboardNote(noteId.value)
+      } else {
+        wikiStore.addDashboardNote(noteId.value)
+      }
+    },
+  },
+  { separator: true },
+  {
+    label: 'Excluir',
+    icon: 'pi pi-trash',
+    class: 'text-danger',
+    command: () => confirmDelete(),
+  },
+])
+
+function toggleOptionsMenu(event: Event) {
+  optionsMenu.value?.toggle(event)
+}
 
 const noteTitle = ref('')
 const noteContent = ref('')
@@ -392,38 +431,15 @@ watch(activeOrgId, () => {
   flex-direction: column;
   height: 100%;
   max-width: 900px;
-  padding: 24px 1.5rem 24px 3rem;
+  padding: 16px 1.5rem 16px 3rem;
 }
 
 .wiki-page.docked .note-editor {
-  padding: 24px 2rem 24px 3rem;
+  padding: 16px 2rem 16px 3rem;
 }
 
 .note-header {
-  margin-bottom: 24px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin-bottom: 16px;
-  font-size: 12px;
-  color: var(--app-text-muted);
-}
-
-.breadcrumb-item {
-  color: var(--app-text-muted);
-  text-decoration: none;
-}
-
-.breadcrumb-item:hover {
-  color: var(--app-text-secondary);
-}
-
-.breadcrumb-sep {
-  font-size: 10px;
-  opacity: 0.5;
 }
 
 .note-title-row {
@@ -432,18 +448,58 @@ watch(activeOrgId, () => {
   gap: 12px;
 }
 
-.title-input {
+.title-left {
   flex: 1;
+  min-width: 0;
+}
+
+.title-input {
+  width: 100%;
   background: none;
   border: none;
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--app-text-secondary);
   outline: none;
+  padding: 0;
+  margin-bottom: 4px;
 }
 
 .title-input::placeholder {
   color: #6e7681;
+}
+
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--app-text-muted);
+  flex-wrap: wrap;
+}
+
+.meta-sep {
+  opacity: 0.4;
+}
+
+.breadcrumb-link {
+  color: var(--app-text-muted);
+  text-decoration: none;
+}
+
+.breadcrumb-link:hover {
+  color: var(--app-text-secondary);
+}
+
+.breadcrumb-link i {
+  font-size: 10px;
+}
+
+.breadcrumb-folder {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .title-actions {
@@ -465,6 +521,26 @@ watch(activeOrgId, () => {
 
 .note-type-indicator i {
   font-size: 12px;
+}
+
+.options-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.options-btn:hover {
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
 }
 
 .markdown-editor {

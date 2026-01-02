@@ -139,6 +139,29 @@ const isTracking = computed(() => timeStore.isTracking)
 const isWikiActive = computed(() => route.path.startsWith('/wiki'))
 const isProjectsActive = computed(() => route.path.startsWith('/projects'))
 
+// Load time entries on mount to ensure active entry is visible
+onMounted(async () => {
+  // Only fetch if we haven't loaded entries yet
+  if (timeStore.entries.length === 0) {
+    try {
+      await timeStore.fetchEntries()
+    } catch (e) {
+      console.error('Failed to load time entries:', e)
+    }
+  }
+})
+
+// Also refetch when organization changes (e.g., after login)
+watch(organization, async (org) => {
+  if (org && timeStore.entries.length === 0) {
+    try {
+      await timeStore.fetchEntries()
+    } catch (e) {
+      console.error('Failed to load time entries:', e)
+    }
+  }
+})
+
 function toggleMenu() {
   showMenu.value = !showMenu.value
 }

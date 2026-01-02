@@ -124,14 +124,6 @@
               class="duration-digit"
               @focus="$event.target.select()"
               @keydown="onDurationKeydown($event, 'minutes')"
-            /><span class="duration-separator">:</span><input
-              ref="secondsInput"
-              v-model="secondsDisplay"
-              type="text"
-              maxlength="2"
-              class="duration-digit"
-              @focus="$event.target.select()"
-              @keydown="onDurationKeydown($event, 'seconds')"
             />
           </div>
           <button
@@ -315,7 +307,6 @@ const mainStore = useMainStore()
 const inputRef = ref(null)
 const hoursInput = ref(null)
 const minutesInput = ref(null)
-const secondsInput = ref(null)
 
 const mode = ref('timer')
 const inputValue = ref('')
@@ -339,14 +330,73 @@ const now = ref(Date.now())
 let timerInterval = null
 
 const manualDate = ref(new Date().toISOString().split('T')[0])
-const manualStartTime = ref(new Date().toTimeString().slice(0, 5))
+const manualStartTime = ref('08:00')
 const manualEndTime = ref('')
+
+// Calculate first available time slot after 8am
+function calculateNextAvailableSlot() {
+  const today = new Date().toISOString().split('T')[0]
+  const entries = timeStore.entries || []
+
+  // Get today's entries with valid times
+  const todayEntries = entries
+    .filter(e => {
+      if (!e.startTime || !e.endTime) return false
+      const entryDate = new Date(e.startTime).toISOString().split('T')[0]
+      return entryDate === today
+    })
+    .map(e => ({
+      start: new Date(e.startTime),
+      end: new Date(e.endTime)
+    }))
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+
+  // Start at 8am
+  const baseDate = new Date(today + 'T08:00:00')
+  let candidateTime = baseDate.getTime()
+  const now = Date.now()
+
+  // If it's already past 8am, we could start from current time,
+  // but user wants to fill gaps, so we start from 8am
+
+  // Check each entry and find the first gap
+  for (const entry of todayEntries) {
+    const entryStart = entry.start.getTime()
+    const entryEnd = entry.end.getTime()
+
+    if (candidateTime < entryStart) {
+      // There's a gap before this entry
+      break
+    } else if (candidateTime >= entryStart && candidateTime < entryEnd) {
+      // Candidate overlaps with this entry, move to end of entry
+      candidateTime = entryEnd
+    }
+  }
+
+  // Convert to time string
+  const resultDate = new Date(candidateTime)
+  const hours = String(resultDate.getHours()).padStart(2, '0')
+  const minutes = String(resultDate.getMinutes()).padStart(2, '0')
+
+  return `${hours}:${minutes}`
+}
+
+// Watch for mode changes to set smart defaults
+watch(mode, (newMode) => {
+  if (newMode === 'manual') {
+    manualDate.value = new Date().toISOString().split('T')[0]
+    manualStartTime.value = calculateNextAvailableSlot()
+    manualEndTime.value = ''
+    manualDurationHours.value = 0
+    manualDurationMinutes.value = 0
+    hoursDisplay.value = '00'
+    minutesDisplay.value = '00'
+  }
+})
 const manualDurationHours = ref(0)
 const manualDurationMinutes = ref(0)
-const manualDurationSeconds = ref(0)
 const hoursDisplay = ref('00')
 const minutesDisplay = ref('00')
-const secondsDisplay = ref('00')
 const saving = ref(false)
 
 const allProjects = computed(() => mainStore.projects || [])
@@ -595,9 +645,6 @@ watch(manualDurationHours, (val) => {
 watch(manualDurationMinutes, (val) => {
   minutesDisplay.value = String(val || 0).padStart(2, '0')
 })
-watch(manualDurationSeconds, (val) => {
-  secondsDisplay.value = String(val || 0).padStart(2, '0')
-})
 watch(hoursDisplay, (val) => {
   const num = parseInt(val.replace(/\D/g, ''), 10) || 0
   if (manualDurationHours.value !== num) {
@@ -616,21 +663,6 @@ watch(minutesDisplay, (val) => {
   if (num > 59) num = 59
   if (manualDurationMinutes.value !== num) {
     manualDurationMinutes.value = num
-    updateEndTimeFromDuration()
-  }
-  const digits = val.replace(/\D/g, '')
-  if (digits.length >= 2 || (digits.length === 1 && parseInt(digits, 10) > 5)) {
-    nextTick(() => {
-      secondsInput.value?.focus()
-      secondsInput.value?.select()
-    })
-  }
-})
-watch(secondsDisplay, (val) => {
-  let num = parseInt(val.replace(/\D/g, ''), 10) || 0
-  if (num > 59) num = 59
-  if (manualDurationSeconds.value !== num) {
-    manualDurationSeconds.value = num
     updateEndTimeFromDuration()
   }
 })
@@ -900,25 +932,23 @@ function updateDurationFromTimes() {
   if (!manualStartTime.value || !manualEndTime.value) return
   const [startHours, startMinutes] = manualStartTime.value.split(':').map(Number)
   const [endHours, endMinutes] = manualEndTime.value.split(':').map(Number)
-  const startTotalSeconds = startHours * 3600 + startMinutes * 60
-  const endTotalSeconds = endHours * 3600 + endMinutes * 60
-  let durationSeconds = endTotalSeconds - startTotalSeconds
-  if (durationSeconds < 0) durationSeconds += 24 * 3600
-  manualDurationHours.value = Math.floor(durationSeconds / 3600)
-  manualDurationMinutes.value = Math.floor((durationSeconds % 3600) / 60)
-  manualDurationSeconds.value = durationSeconds % 60
+  const startTotalMinutes = startHours * 60 + startMinutes
+  const endTotalMinutes = endHours * 60 + endMinutes
+  let durationMinutes = endTotalMinutes - startTotalMinutes
+  if (durationMinutes < 0) durationMinutes += 24 * 60
+  manualDurationHours.value = Math.floor(durationMinutes / 60)
+  manualDurationMinutes.value = durationMinutes % 60
 }
 
 function updateEndTimeFromDuration() {
   const [hours, minutes] = manualStartTime.value.split(':').map(Number)
-  const startSeconds = hours * 3600 + minutes * 60
-  const endSeconds =
-    startSeconds +
-    (manualDurationHours.value || 0) * 3600 +
-    (manualDurationMinutes.value || 0) * 60 +
-    (manualDurationSeconds.value || 0)
-  const endHours = Math.floor(endSeconds / 3600) % 24
-  const endMins = Math.floor((endSeconds % 3600) / 60)
+  const startMinutes = hours * 60 + minutes
+  const endTotalMinutes =
+    startMinutes +
+    (manualDurationHours.value || 0) * 60 +
+    (manualDurationMinutes.value || 0)
+  const endHours = Math.floor(endTotalMinutes / 60) % 24
+  const endMins = endTotalMinutes % 60
   manualEndTime.value = `${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}`
 }
 
@@ -929,8 +959,6 @@ function onDurationKeydown(e, field) {
       manualDurationHours.value = (manualDurationHours.value || 0) + 1
     } else if (field === 'minutes') {
       manualDurationMinutes.value = ((manualDurationMinutes.value || 0) + 1) % 60
-    } else {
-      manualDurationSeconds.value = ((manualDurationSeconds.value || 0) + 1) % 60
     }
     updateEndTimeFromDuration()
   } else if (e.key === 'ArrowDown') {
@@ -940,9 +968,6 @@ function onDurationKeydown(e, field) {
     } else if (field === 'minutes') {
       manualDurationMinutes.value =
         (manualDurationMinutes.value || 0) > 0 ? manualDurationMinutes.value - 1 : 59
-    } else {
-      manualDurationSeconds.value =
-        (manualDurationSeconds.value || 0) > 0 ? manualDurationSeconds.value - 1 : 59
     }
     updateEndTimeFromDuration()
   } else if (e.key === ':' || e.key === 'Tab') {
@@ -950,15 +975,9 @@ function onDurationKeydown(e, field) {
       e.preventDefault()
       minutesInput.value?.focus()
       minutesInput.value?.select()
-    } else if (field === 'minutes' && e.key === ':') {
-      e.preventDefault()
-      secondsInput.value?.focus()
-      secondsInput.value?.select()
     }
   } else if (e.key === 'Backspace' && e.target.value === '') {
-    if (field === 'seconds') {
-      minutesInput.value?.focus()
-    } else if (field === 'minutes') {
+    if (field === 'minutes') {
       hoursInput.value?.focus()
     }
   }
@@ -1018,23 +1037,22 @@ async function saveManualEntry() {
       userId: user.value?._id || null,
       tags: [...tagsArray.value],
     })
-    // Reset
+
+    // Refetch entries to include the new one
+    await timeStore.fetchEntries()
+
+    // Reset form but keep project/card for quick successive entries
     inputValue.value = ''
-    selectedProjectId.value = null
-    selectedCardId.value = null
-    projectSearchQuery.value = ''
-    cardSearchQuery.value = ''
     tagsArray.value = []
     currentTagInput.value = ''
     manualDate.value = new Date().toISOString().split('T')[0]
-    manualStartTime.value = new Date().toTimeString().slice(0, 5)
+    // Recalculate start time for next entry (starts after the one we just saved)
+    manualStartTime.value = calculateNextAvailableSlot()
     manualEndTime.value = ''
     manualDurationHours.value = 0
     manualDurationMinutes.value = 0
-    manualDurationSeconds.value = 0
     hoursDisplay.value = '00'
     minutesDisplay.value = '00'
-    secondsDisplay.value = '00'
   } catch (e) {
     console.error('Failed to save manual entry:', e)
   } finally {
