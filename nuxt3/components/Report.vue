@@ -1,43 +1,59 @@
 <template>
   <div class="report">
-    <!-- View Tabs -->
-    <div class="view-tabs">
-      <button
-        class="view-tab"
-        :class="{ active: showFilters }"
-        @click="openFilter"
-      >
-        <i class="pi pi-filter" />
-        <span>Filtros</span>
-      </button>
-      <button
-        class="view-tab"
-        :class="{ active: showTimeline }"
-        @click="openTimeline"
-      >
-        <i class="pi pi-clock" />
-        <span>Timeline</span>
-      </button>
-      <button
-        class="view-tab"
-        :class="{ active: showCalendar }"
-        @click="openCalendar"
-      >
-        <i class="pi pi-calendar" />
-        <span>Calendario</span>
-      </button>
-      <button
-        class="view-tab"
-        :class="{ active: showHistory }"
-        @click="openHistory"
-      >
-        <i class="pi pi-history" />
-        <span>Historico</span>
-      </button>
+    <!-- Header with Tabs and Export Actions -->
+    <div class="report-header sticky">
+      <div class="view-tabs">
+        <button
+          class="view-tab"
+          :class="{ active: showFilters }"
+          @click="openFilter"
+        >
+          <i class="pi pi-filter" />
+          <span>Filtros</span>
+        </button>
+        <button
+          class="view-tab"
+          :class="{ active: showTimeline }"
+          @click="openTimeline"
+        >
+          <i class="pi pi-clock" />
+          <span>Timeline</span>
+        </button>
+        <button
+          class="view-tab"
+          :class="{ active: showCalendar }"
+          @click="openCalendar"
+        >
+          <i class="pi pi-calendar" />
+          <span>Calendario</span>
+        </button>
+        <button
+          class="view-tab"
+          :class="{ active: showHistory }"
+          @click="openHistory"
+        >
+          <i class="pi pi-history" />
+          <span>Historico</span>
+        </button>
+      </div>
+
+      <!-- Export Actions - Always visible -->
+      <div class="export-actions">
+        <button class="action-btn" @click="exportToCSV">
+          <i class="pi pi-download" />
+          <span>CSV</span>
+        </button>
+        <button class="action-btn primary" @click="showPdfModal = true">
+          <i class="pi pi-file-pdf" />
+          <span>Gerar PDF</span>
+        </button>
+      </div>
     </div>
 
-    <!-- Filters View -->
-    <div v-if="showFilters">
+    <!-- Scrollable Content Area -->
+    <div class="report-content">
+      <!-- Filters View -->
+      <div v-if="showFilters">
       <!-- Stats Cards -->
       <div class="stats-grid">
         <div class="stat-card">
@@ -115,18 +131,6 @@
         </div>
       </div>
 
-      <!-- Export Actions -->
-      <div class="export-actions">
-        <button class="action-btn" @click="exportToCSV">
-          <i class="pi pi-download" />
-          <span>Exportar CSV</span>
-        </button>
-        <button class="action-btn" @click="showPdfModal = true">
-          <i class="pi pi-file-pdf" />
-          <span>Editar PDF</span>
-        </button>
-      </div>
-
       <!-- Cards Table -->
       <div class="table-container">
         <h4 class="table-title">Lista de Cards ({{ filteredCards.length }})</h4>
@@ -180,7 +184,6 @@
 
     <!-- Calendar View -->
     <div v-if="showCalendar">
-      <h4 class="section-title mb-4">Calendario do Projeto</h4>
       <ReportCalendar :cards="cards" />
     </div>
 
@@ -216,6 +219,7 @@
         <i class="pi pi-file" />
         <p>Nenhum relatorio gerado ainda</p>
       </div>
+    </div>
     </div>
 
     <!-- PDF Export Modal -->
@@ -358,7 +362,13 @@ function formatDateLong(date) {
 }
 
 function findMemberNameById(memberId) {
-  const member = members.value.find((m) => m._id === memberId)
+  // Handle case where memberId is already a populated object
+  if (typeof memberId === 'object' && memberId?.name) {
+    return memberId.name
+  }
+  // Extract ID if it's an object with _id
+  const id = memberId?._id || memberId
+  const member = members.value.find((m) => m._id === id || m._id?.toString() === id?.toString())
   return member?.name || 'Membro nao encontrado'
 }
 
@@ -591,11 +601,41 @@ watch(
 </script>
 
 <style scoped>
+.report {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Report Header */
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.report-header.sticky {
+  position: sticky;
+  top: 0;
+  background: var(--app-bg-primary);
+  z-index: 10;
+}
+
+.report-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
 /* View Tabs */
 .view-tabs {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
   flex-wrap: wrap;
 }
 
@@ -627,30 +667,30 @@ watch(
 /* Stats Grid */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .stat-card {
   background: var(--app-bg-tertiary);
   border: 1px solid var(--app-border-color);
-  border-radius: 8px;
-  padding: 1rem;
+  border-radius: 6px;
+  padding: 0.625rem 0.875rem;
   text-align: center;
 }
 
 .stat-label {
   display: block;
   color: var(--app-text-muted);
-  font-size: 0.85rem;
-  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .stat-value {
   display: block;
   color: var(--app-text-primary);
-  font-size: 1.75rem;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -728,16 +768,15 @@ watch(
 /* Export Actions */
 .export-actions {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: 0.4rem;
+  padding: 0.5rem 0.875rem;
   background: var(--app-bg-tertiary);
   border: 1px solid var(--app-border-color);
   border-radius: 6px;
@@ -750,6 +789,17 @@ watch(
 .action-btn:hover {
   border-color: var(--app-primary);
   color: var(--app-primary);
+}
+
+.action-btn.primary {
+  background: var(--app-primary);
+  border-color: var(--app-primary);
+  color: var(--app-text-inverse);
+}
+
+.action-btn.primary:hover {
+  background: #01b850;
+  border-color: #01b850;
 }
 
 /* Table */

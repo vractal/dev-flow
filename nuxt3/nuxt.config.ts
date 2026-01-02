@@ -29,6 +29,7 @@ export default defineNuxtConfig({
 
   css: [
     'primeicons/primeicons.css',
+    '@vueup/vue-quill/dist/vue-quill.snow.css',
     '~/assets/css/theme.scss',
     '~/assets/css/main.scss',
   ],
