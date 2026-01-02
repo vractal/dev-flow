@@ -193,6 +193,36 @@
   --p-highlight-color: #{$light-primary};
   --p-highlight-focus-background: rgba(22, 160, 133, 0.18);
   --p-highlight-focus-color: #{$light-primary-dark};
+
+  // Header should use middle brightness (same as columns)
+  .app-header {
+    background: var(--app-bg-secondary) !important;
+  }
+
+  // Wiki page: sidebar middle, content brightest
+  .wiki-sidebar {
+    background: var(--app-bg-secondary) !important;
+  }
+
+  .wiki-content {
+    background: var(--app-bg-tertiary) !important;
+  }
+
+  .note-editor {
+    background: var(--app-bg-tertiary) !important;
+  }
+
+  .markdown-content {
+    background: var(--app-bg-tertiary) !important;
+  }
+
+  .markdown-textarea {
+    background: var(--app-bg-tertiary) !important;
+  }
+
+  .editor-toolbar {
+    background: var(--app-bg-secondary) !important;
+  }
 }
 
 // ================================

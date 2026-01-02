@@ -33,11 +33,11 @@ $accent-emerald-dark: #059669;
 $accent-emerald-light: #34d399;
 $accent-emerald-bg: rgba(16, 185, 129, 0.16);
 
-// Blue
-$accent-blue: #3b82f6;
-$accent-blue-dark: #2563eb;
-$accent-blue-light: #60a5fa;
-$accent-blue-bg: rgba(59, 130, 246, 0.16);
+// Blue (Softer steel blue - works with warm themes)
+$accent-blue: #4a8cb8;
+$accent-blue-dark: #3a7aa3;
+$accent-blue-light: #6ba5cc;
+$accent-blue-bg: rgba(74, 140, 184, 0.14);
 
 // Purple
 $accent-purple: #8b5cf6;
@@ -64,20 +64,20 @@ $warning: #d29922;
 $info: #58a6ff;
 
 // ================================
-// Light Theme Colors (Warm pastel tones for reduced eye strain)
+// Light Theme Colors (Warm cream tones for reduced eye strain)
 // ================================
 $light-primary: #16a085;
 $light-primary-dark: #138d75;
 $light-primary-light: #1abc9c;
 
-$light-white: #f7f6f3;
-$light-bg: #f0efec;
-$light-bg-secondary: #e8e6e2;
+$light-white: #e2dcd1;        // Darkest - page canvas background
+$light-bg: #f4efe5;           // Middle (brighter) - columns, sidebars
+$light-bg-secondary: #fdfbf8; // Brightest - header, cards, top items
 
-$light-gray1: #d8d6d2;
-$light-gray2: #8a877f;
-$light-gray3: #5c5952;
-$light-gray4: #33312c;
+$light-gray1: #ddd8cc;        // Warm light gray (borders)
+$light-gray2: #7a756b;        // Warm medium gray (muted text)
+$light-gray3: #4a453d;        // Warm dark gray (secondary text)
+$light-gray4: #2a2621;        // Warm charcoal (primary text)
 
 // Status Colors (Light - Softened)
 $light-success: #16a085;

@@ -187,6 +187,7 @@ async function handleLogout() {
   border-bottom: 1px solid var(--app-border-color);
 }
 
+
 .header-content {
   display: flex;
   align-items: center;

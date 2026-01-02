@@ -109,7 +109,7 @@ onMounted(() => {
 
 .members-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
 
@@ -232,6 +232,12 @@ onMounted(() => {
   .members-sidebar {
     order: -1;
     position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .members-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
