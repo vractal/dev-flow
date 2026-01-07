@@ -132,13 +132,22 @@
 
 <script setup>
 import { useMainStore } from '~/stores/main'
+import { useCardsStore } from '~/stores/entities/cards'
 import { useWikiStore } from '~/stores/wiki'
 
-const { getAuthHeader } = useAuth()
+const { user } = useAuth()
 const mainStore = useMainStore()
+const cardsStore = useCardsStore()
 const wikiStore = useWikiStore()
 
-const cards = ref(null)
+const orgId = computed(() => mainStore.organization?._id)
+const userId = computed(() => user.value?._id)
+
+// Get user's cards from the store (no direct $fetch!)
+const cards = computed(() => {
+  if (!orgId.value || !userId.value) return { backlog: [], active: [] }
+  return cardsStore.getMyCards(orgId.value, userId.value)
+})
 
 const projects = computed(() => mainStore.projects || [])
 const wikiHomePage = computed(() => {
@@ -152,30 +161,31 @@ const dashboardWikiPages = computed(() => {
     .filter(Boolean)
 })
 
-async function loadCards() {
-  const activeOrganizationId = mainStore.organization?._id
-  if (!activeOrganizationId) return
-
-  try {
-    cards.value = await $fetch('/api/cards/my', {
-      headers: getAuthHeader(),
-      params: { organization: activeOrganizationId },
-    })
-  } catch (error) {
-    console.error('Error loading cards:', error)
-    cards.value = { backlog: [], active: [] }
+// Reload cards from store
+function loadCards() {
+  if (orgId.value) {
+    cardsStore.loadCards(orgId.value, true) // force refresh
   }
 }
 
-// Load cards and wiki when organization is available
+// Check if org wiki data needs loading
+function needsWikiLoad(orgId) {
+  const orgData = wikiStore.byOrg[orgId]
+  return !orgData || (!orgData.notes.length && !orgData.folders.length && !orgData.loadedAt)
+}
+
+// Load cards and wiki when organization is available - non-blocking
 watch(
   () => mainStore.organization,
-  async (org) => {
+  (org) => {
     if (org) {
-      loadCards()
-      // Load wiki data for the dashboard
-      if (wikiStore.notes.length === 0) {
-        await wikiStore.loadAll(org._id)
+      // Load cards through the store - non-blocking, UI updates reactively
+      cardsStore.loadCards(org._id)
+      // Set current org for wiki
+      wikiStore.setCurrentOrg(org._id)
+      // Load wiki data for the dashboard if needed
+      if (needsWikiLoad(org._id)) {
+        wikiStore.loadAll(org._id)
       }
       wikiStore.loadHomeNote(org._id)
     }

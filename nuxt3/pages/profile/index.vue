@@ -128,13 +128,111 @@
           </div>
           <p v-else class="no-orgs">Nenhuma organizacao</p>
         </div>
+
+        <div class="sidebar-card">
+          <h3>API Tokens</h3>
+          <p class="token-description">
+            Tokens para acessar a API de aplicativos externos.
+          </p>
+
+          <div v-if="tokens.length === 0" class="no-tokens">
+            Nenhum token criado.
+          </div>
+
+          <div v-else class="token-list">
+            <div v-for="token in tokens" :key="token._id" class="token-item">
+              <div class="token-info">
+                <span class="token-name">{{ token.name }}</span>
+                <code class="token-prefix">{{ token.tokenPrefix }}</code>
+                <span class="token-date">
+                  {{ token.lastUsedAt ? `Usado ${formatDate(token.lastUsedAt)}` : 'Nunca usado' }}
+                </span>
+              </div>
+              <Button
+                icon="pi pi-trash"
+                severity="danger"
+                text
+                rounded
+                size="small"
+                @click="revokeToken(token._id)"
+              />
+            </div>
+          </div>
+
+          <Button
+            label="Criar Token"
+            icon="pi pi-plus"
+            class="w-full mt-3"
+            outlined
+            @click="showCreateModal = true"
+          />
+        </div>
       </div>
     </div>
+
+    <!-- Create Token Modal -->
+    <Dialog
+      v-model:visible="showCreateModal"
+      header="Criar API Token"
+      modal
+      :style="{ width: '400px' }"
+    >
+      <div v-if="createdToken" class="created-token-section">
+        <Message severity="success" :closable="false">
+          <p><strong>Token criado!</strong></p>
+          <p class="mt-1">Copie o token abaixo. Ele nao sera exibido novamente.</p>
+        </Message>
+        <div class="token-display">
+          <code>{{ createdToken }}</code>
+          <Button
+            icon="pi pi-copy"
+            severity="secondary"
+            text
+            @click="copyToken"
+          />
+        </div>
+        <Button
+          label="Fechar"
+          class="w-full mt-3"
+          @click="closeCreateModal"
+        />
+      </div>
+
+      <div v-else>
+        <div class="form-field">
+          <label>Nome do Token</label>
+          <InputText
+            v-model="newTokenName"
+            placeholder="Ex: timer-desktop"
+            class="w-full"
+          />
+          <small>Identifica o aplicativo que usara este token.</small>
+        </div>
+
+        <div class="flex justify-end gap-2 mt-4">
+          <Button
+            label="Cancelar"
+            severity="secondary"
+            outlined
+            @click="showCreateModal = false"
+          />
+          <Button
+            label="Criar"
+            :loading="creatingToken"
+            :disabled="!newTokenName.trim()"
+            @click="createToken"
+          />
+        </div>
+      </div>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useToast } from 'primevue/usetoast'
+
 const { user, getAuthHeader, initAuth } = useAuth()
+const toast = useToast()
 
 const isEditing = ref(false)
 const loading = ref(false)
@@ -144,6 +242,111 @@ const form = ref({
   name: '',
   email: '',
   avatarUrl: null as string | null,
+})
+
+// Token management
+interface ApiToken {
+  _id: string
+  name: string
+  tokenPrefix: string
+  lastUsedAt: string | null
+  createdAt: string
+}
+
+const tokens = ref<ApiToken[]>([])
+const showCreateModal = ref(false)
+const newTokenName = ref('')
+const createdToken = ref<string | null>(null)
+const creatingToken = ref(false)
+
+async function fetchTokens() {
+  try {
+    tokens.value = await $fetch('/api/tokens', {
+      headers: getAuthHeader(),
+    })
+  } catch (error) {
+    console.error('Error fetching tokens:', error)
+  }
+}
+
+async function createToken() {
+  creatingToken.value = true
+  try {
+    const response = await $fetch<{ token: string }>('/api/tokens', {
+      method: 'POST',
+      headers: getAuthHeader(),
+      body: { name: newTokenName.value },
+    })
+    createdToken.value = response.token
+    await fetchTokens()
+  } catch (error) {
+    console.error('Error creating token:', error)
+    toast.add({
+      severity: 'error',
+      summary: 'Erro',
+      detail: 'Erro ao criar token',
+      life: 3000,
+    })
+  } finally {
+    creatingToken.value = false
+  }
+}
+
+async function revokeToken(id: string) {
+  if (!confirm('Tem certeza que deseja revogar este token?')) return
+
+  try {
+    await $fetch(`/api/tokens/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeader(),
+    })
+    await fetchTokens()
+    toast.add({
+      severity: 'success',
+      summary: 'Sucesso',
+      detail: 'Token revogado',
+      life: 3000,
+    })
+  } catch (error) {
+    console.error('Error revoking token:', error)
+    toast.add({
+      severity: 'error',
+      summary: 'Erro',
+      detail: 'Erro ao revogar token',
+      life: 3000,
+    })
+  }
+}
+
+function closeCreateModal() {
+  showCreateModal.value = false
+  newTokenName.value = ''
+  createdToken.value = null
+}
+
+function copyToken() {
+  if (createdToken.value) {
+    navigator.clipboard.writeText(createdToken.value)
+    toast.add({
+      severity: 'success',
+      summary: 'Copiado',
+      detail: 'Token copiado para a area de transferencia',
+      life: 2000,
+    })
+  }
+}
+
+function formatDate(dateStr: string | null) {
+  if (!dateStr) return ''
+  return new Date(dateStr).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+onMounted(() => {
+  fetchTokens()
 })
 
 function toggleEdit() {
@@ -382,6 +585,88 @@ async function updateUser() {
   font-size: 0.85rem;
   text-align: center;
   margin: 0;
+}
+
+.token-description {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  margin: 0 0 1rem 0;
+}
+
+.no-tokens {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.token-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--app-bg-primary);
+  border-radius: 6px;
+}
+
+.token-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.token-name {
+  font-weight: 500;
+  color: var(--app-text-primary);
+  font-size: 0.9rem;
+}
+
+.token-prefix {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  background: var(--app-bg-tertiary);
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.token-date {
+  font-size: 0.7rem;
+  color: var(--app-text-muted);
+}
+
+.created-token-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.token-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--app-bg-primary);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.token-display code {
+  flex: 1;
+  font-size: 0.8rem;
+  word-break: break-all;
+  color: var(--app-text-secondary);
+}
+
+.sidebar-card + .sidebar-card {
+  margin-top: 1rem;
 }
 
 @media (max-width: 768px) {

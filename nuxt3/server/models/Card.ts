@@ -20,6 +20,7 @@ export interface ICard extends Document {
   time_estimate?: number
   time_spent?: number
   tags: string[]
+  _version: number
   createdAt: Date
   updatedAt: Date
 }
@@ -99,6 +100,10 @@ const CardSchema = new Schema<ICard>(
     tags: {
       type: [String],
       default: [],
+    },
+    _version: {
+      type: Number,
+      default: 1,
     },
   },
   {

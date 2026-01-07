@@ -1,4 +1,8 @@
+// stores/main.ts - Updated to delegate to entity stores
+
 import { defineStore } from 'pinia'
+import { useCardsStore } from './entities/cards'
+import { useProjectsStore } from './entities/projects'
 
 interface Organization {
   _id: string
@@ -9,38 +13,9 @@ interface Organization {
   matrixRooms: string[]
 }
 
-interface Project {
-  _id: string
-  name: string
-  slug: string
-  color?: string
-  organization: any
-}
-
-interface Card {
-  _id: string
-  title: string
-  status: string
-  project: any
-  organization: any
-  members: any[]
-  order: number
-}
-
-// Cards stored per organization
-interface OrgCards {
-  cards: Card[]
-  loadedAt: number | null
-}
-
 interface MainState {
   organization: Organization | null
   members: any[]
-  projects: Project[]
-  // Cards stored by organization ID for instant switching
-  cardsByOrg: Record<string, OrgCards>
-  cardsLoading: boolean
-  projectsLoading: boolean
   clientPrepared: boolean
   activeRoom: string | null
   showVideoCall: boolean
@@ -51,10 +26,6 @@ export const useMainStore = defineStore('main', {
   state: (): MainState => ({
     organization: null,
     members: [],
-    projects: [],
-    cardsByOrg: {},
-    cardsLoading: false,
-    projectsLoading: false,
     clientPrepared: false,
     activeRoom: null,
     showVideoCall: false,
@@ -64,114 +35,109 @@ export const useMainStore = defineStore('main', {
   getters: {
     currentOrganization: (state) => state.organization,
     organizationMembers: (state) => state.members,
-    allProjects: (state) => state.projects,
 
-    // Cards for current organization only - never shows wrong org's cards
-    cards: (state): Card[] => {
-      if (!state.organization) return []
-      const orgData = state.cardsByOrg[state.organization._id]
-      return orgData?.cards || []
+    // BACKWARDS COMPATIBLE: Delegate to cards store
+    cards(): any[] {
+      if (!this.organization) return []
+      const cardsStore = useCardsStore()
+      return cardsStore.getCards(this.organization._id)
     },
 
-    // Alias for backwards compatibility
-    allCards(): Card[] {
+    allCards(): any[] {
       return this.cards
     },
 
+    cardsLoading(): boolean {
+      if (!this.organization) return false
+      const cardsStore = useCardsStore()
+      return cardsStore.isLoading(this.organization._id)
+    },
+
     cardsByProject() {
-      return (projectId: string) => this.cards.filter((c: Card) => {
-        const cardProjectId = c.project?._id || c.project
-        return cardProjectId === projectId
-      })
+      return (projectId: string) => {
+        if (!this.organization) return []
+        const cardsStore = useCardsStore()
+        return cardsStore.getCardsByProject(this.organization._id, projectId)
+      }
     },
 
     cardsByStatus() {
-      return (status: string) => this.cards.filter((c: Card) => c.status === status)
+      return (status: string) => {
+        if (!this.organization) return []
+        const cardsStore = useCardsStore()
+        return cardsStore.getCardsByStatus(this.organization._id, status)
+      }
     },
+
+    // BACKWARDS COMPATIBLE: Delegate to projects store
+    projects(): any[] {
+      if (!this.organization) return []
+      const projectsStore = useProjectsStore()
+      return projectsStore.getProjects(this.organization._id)
+    },
+
+    allProjects(): any[] {
+      return this.projects
+    },
+
+    projectsLoading(): boolean {
+      if (!this.organization) return false
+      const projectsStore = useProjectsStore()
+      return projectsStore.isLoading(this.organization._id)
+    }
   },
 
   actions: {
     setOrganization(organization: Organization | null) {
       this.organization = organization
-      if (organization) {
-        this.members = organization.members || []
-      } else {
-        this.members = []
+      this.members = organization?.members || []
+
+      // Save to localStorage for cache hydration on next visit
+      if (import.meta.client && organization?._id) {
+        localStorage.setItem('lastActiveOrgId', organization._id)
+        console.log('[STORE] Saved lastActiveOrgId to localStorage:', organization._id)
       }
     },
 
-    // Load organization and projects
     async loadOrganization(id: string) {
       try {
+        console.time('[PERF] loadOrganization API fetch')
         const organization = await $fetch<Organization>(`/api/organizations/${id}`)
+        console.timeEnd('[PERF] loadOrganization API fetch')
         this.setOrganization(organization)
+        console.time('[PERF] loadOrganization loadProjects')
         await this.loadProjects()
+        console.timeEnd('[PERF] loadOrganization loadProjects')
       } catch (error) {
         console.error('Error loading organization:', error)
         throw error
       }
     },
 
-    // Load projects for current organization
+    // BACKWARDS COMPATIBLE: Delegate to projects store
     async loadProjects() {
       if (!this.organization) return
-
-      this.projectsLoading = true
-      try {
-        this.projects = await $fetch<Project[]>('/api/projects', {
-          params: { organizationId: this.organization._id },
-        })
-      } catch (error) {
-        console.error('Error loading projects:', error)
-      } finally {
-        this.projectsLoading = false
-      }
+      const projectsStore = useProjectsStore()
+      await projectsStore.loadProjects(this.organization._id)
     },
 
-    // Load cards for current organization
-    // Cards are stored per-org so switching is instant
+    // BACKWARDS COMPATIBLE: Delegate to cards store
     async loadCards() {
       if (!this.organization) return
-
-      const orgId = this.organization._id
-
-      // Prevent duplicate concurrent requests
-      if (this.cardsLoading) {
-        return
-      }
-
-      this.cardsLoading = true
-      try {
-        const cards = await $fetch<Card[]>('/api/cards', {
-          params: { organizationId: orgId },
-        })
-
-        // Store cards scoped to this organization
-        this.cardsByOrg[orgId] = {
-          cards,
-          loadedAt: Date.now(),
-        }
-      } catch (error) {
-        console.error('Error loading cards:', error)
-      } finally {
-        this.cardsLoading = false
-      }
+      const cardsStore = useCardsStore()
+      await cardsStore.loadCards(this.organization._id)
     },
 
-    // Force refresh cards
     async refreshCards() {
       if (!this.organization) return
-      // Clear current org's cache and reload
-      delete this.cardsByOrg[this.organization._id]
-      await this.loadCards()
+      const cardsStore = useCardsStore()
+      await cardsStore.fetchCards(this.organization._id)
     },
 
-    // Switch organization - instant UI update, data loads in background
+    // Switch organization - instant UI, background data load
     switchOrganization(organization: Organization) {
-      // Set new organization immediately for instant UI feedback
       this.setOrganization(organization)
-
-      // Load projects and cards in background (no await - don't block UI)
+      // Load in background
       this.loadProjects()
       this.loadCards()
     },
@@ -195,29 +161,53 @@ export const useMainStore = defineStore('main', {
     clearState() {
       this.organization = null
       this.members = []
-      this.projects = []
-      this.cardsByOrg = {}
-      this.cardsLoading = false
-      this.projectsLoading = false
       this.activeRoom = null
       this.showVideoCall = false
+
+      // Clear entity stores
+      const cardsStore = useCardsStore()
+      const projectsStore = useProjectsStore()
+      cardsStore.$reset()
+      projectsStore.$reset()
     },
 
     async activateDefaultOrganization() {
       const { user } = useAuth()
       if (!user.value?.organizations?.length) return
 
-      const firstOrgId = user.value.organizations[0]
-      if (typeof firstOrgId === 'string') {
-        await this.loadOrganization(firstOrgId)
-      } else if (firstOrgId?._id) {
-        await this.loadOrganization(firstOrgId._id)
+      // Prefer the last active org from localStorage if it's valid
+      let targetOrgId: string | null = null
+
+      if (import.meta.client) {
+        const lastActiveOrgId = localStorage.getItem('lastActiveOrgId')
+        if (lastActiveOrgId) {
+          // Check if this org exists in user's organizations
+          const isValid = user.value.organizations.some(org => {
+            const orgId = typeof org === 'string' ? org : org._id
+            return orgId === lastActiveOrgId
+          })
+          if (isValid) {
+            targetOrgId = lastActiveOrgId
+            console.log('[STORE] Using lastActiveOrgId from localStorage:', targetOrgId)
+          }
+        }
+      }
+
+      // Fall back to first org if no valid lastActiveOrgId
+      if (!targetOrgId) {
+        const firstOrg = user.value.organizations[0]
+        targetOrgId = typeof firstOrg === 'string' ? firstOrg : firstOrg._id
+        console.log('[STORE] Using first org as default:', targetOrgId)
+      }
+
+      if (targetOrgId) {
+        await this.loadOrganization(targetOrgId)
       }
     },
 
-    // Backwards compatibility alias
+    // Backwards compatibility
     setActiveOrganization(organization: Organization) {
       this.switchOrganization(organization)
-    },
-  },
+    }
+  }
 })

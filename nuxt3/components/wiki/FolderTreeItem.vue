@@ -7,6 +7,7 @@
       @dblclick="handleDoubleClick"
       @dragstart="onDragStart"
       @dragend="onDragEnd"
+      @dragenter="onDragEnter"
       @dragover.prevent="onDragOver"
       @dragleave="onDragLeave"
       @drop.prevent="onDrop"
@@ -131,6 +132,7 @@ const subfolderInput = ref<HTMLInputElement>()
 const subfolderName = ref('')
 const isDragging = ref(false)
 const isDragOver = ref(false)
+const dragEnterCounter = ref(0) // Track nested drag events
 
 // Focus subfolder input when creating
 watch(() => props.creatingSubfolder, (creating) => {
@@ -146,9 +148,35 @@ const isExpanded = computed(() => wikiStore.expandedFolders.has(props.folder.id)
 const isSelected = computed(
   () => wikiStore.selectedItem?.type === 'folder' && wikiStore.selectedItem?.id === props.folder.id
 )
-const childFolders = computed(() => wikiStore.getFolderChildren(props.folder.id))
-const folderNotes = computed(() => wikiStore.getFolderNotes(props.folder.id))
-const hasChildren = computed(() => childFolders.value.length > 0 || folderNotes.value.length > 0)
+// Use folder.children array (HyperFolder style) for determining children
+// This is more efficient as we don't need to filter all notes
+const childFolders = computed(() => {
+  // Get subfolder IDs from folder.children
+  const subfolderIds = (props.folder.children || [])
+    .filter(c => c.itemType === 'folder')
+    .sort((a, b) => a.order - b.order)
+    .map(c => c.item)
+
+  // Map to actual folder objects
+  return subfolderIds
+    .map(id => wikiStore.folders.find(f => f.id === id))
+    .filter((f): f is typeof f & {} => !!f)
+})
+
+const folderNotes = computed(() => {
+  // Get note IDs from folder.children
+  const noteIds = (props.folder.children || [])
+    .filter(c => c.itemType === 'note')
+    .sort((a, b) => a.order - b.order)
+    .map(c => c.item)
+
+  // Map to actual note objects
+  return noteIds
+    .map(id => wikiStore.notes.find(n => n.id === id))
+    .filter((n): n is typeof n & {} => !!n)
+})
+
+const hasChildren = computed(() => (props.folder.children || []).length > 0)
 
 const iconStyle = computed(() => {
   if (props.folder.color) {
@@ -220,6 +248,7 @@ function showMenu() {
 
 function onDragStart(event: DragEvent) {
   isDragging.value = true
+  dragEnterCounter.value = 0
   event.dataTransfer?.setData('text/plain', JSON.stringify({
     type: 'folder',
     id: props.folder.id,
@@ -229,30 +258,50 @@ function onDragStart(event: DragEvent) {
 
 function onDragEnd() {
   isDragging.value = false
+  dragEnterCounter.value = 0
+  isDragOver.value = false
+}
+
+function onDragEnter(event: DragEvent) {
+  const data = event.dataTransfer?.types.includes('text/plain')
+  if (data) {
+    dragEnterCounter.value++
+    isDragOver.value = true
+  }
 }
 
 function onDragOver(event: DragEvent) {
   const data = event.dataTransfer?.types.includes('text/plain')
   if (data) {
-    isDragOver.value = true
     event.dataTransfer!.dropEffect = 'move'
   }
 }
 
 function onDragLeave() {
-  isDragOver.value = false
+  dragEnterCounter.value--
+  if (dragEnterCounter.value <= 0) {
+    dragEnterCounter.value = 0
+    isDragOver.value = false
+  }
 }
 
-async function onDrop(event: DragEvent) {
+function onDrop(event: DragEvent) {
+  // CRITICAL: Stop propagation to prevent WikiSidebar's root drop handler from also firing
+  event.stopPropagation()
+
   isDragOver.value = false
+  dragEnterCounter.value = 0
   const dataStr = event.dataTransfer?.getData('text/plain')
+
   if (!dataStr) return
 
   try {
     const data = JSON.parse(dataStr)
 
     // Don't drop on itself
-    if (data.type === 'folder' && data.id === props.folder.id) return
+    if (data.type === 'folder' && data.id === props.folder.id) {
+      return
+    }
 
     // Don't drop parent into child (would create circular reference)
     if (data.type === 'folder') {
@@ -260,16 +309,13 @@ async function onDrop(event: DragEvent) {
       if (isChild) return
     }
 
-    if (data.type === 'note') {
-      await wikiStore.updateNote(data.id, { folder: props.folder.id })
-    } else if (data.type === 'folder') {
-      await wikiStore.updateFolder(data.id, { parent: props.folder.id })
-    }
-
     // Expand folder to show dropped item
     if (!isExpanded.value) {
       wikiStore.toggleFolder(props.folder.id)
     }
+
+    // Use new moveItem action (HyperFolder style)
+    wikiStore.moveItem(data.id, data.type, props.folder.id)
   } catch (e) {
     console.error('Drop error:', e)
   }

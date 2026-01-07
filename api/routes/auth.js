@@ -1,6 +1,7 @@
 import '../config/passport'
 import passport from 'passport'
 import Profile from '../models/Profile'
+import ApiToken from '../models/ApiToken'
 const router = require('express').Router()
 const { authenticated } = require('../config/auth')
 
@@ -94,6 +95,46 @@ router.post('/login', function (req, res) {
 router.get('/logout', function (req, res) {
   req.logout()
   res.redirect('/')
+})
+
+router.post('/external/authorize', authenticated, async (req, res) => {
+  try {
+    const { app, redirect_uri } = req.body
+
+    if (!app) {
+      return res.status(400).json({ error: 'App name is required' })
+    }
+
+    if (!redirect_uri) {
+      return res.status(400).json({ error: 'Redirect URI is required' })
+    }
+
+    const url = new URL(redirect_uri)
+    const isLocalhost =
+      url.hostname === 'localhost' || url.hostname === '127.0.0.1'
+
+    if (!isLocalhost) {
+      return res.status(400).json({ error: 'Only localhost redirect URIs are allowed' })
+    }
+
+    const user = await Profile.findOne({ email: req.user.email })
+    const token = ApiToken.generateToken()
+
+    const apiToken = new ApiToken({
+      userId: user._id,
+      token,
+      name: app,
+    })
+
+    await apiToken.save()
+
+    const redirectUrl = new URL(redirect_uri)
+    redirectUrl.searchParams.set('token', token)
+
+    res.json({ redirect_url: redirectUrl.toString() })
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
 })
 
 module.exports = router

@@ -19,10 +19,15 @@
           <i class="pi pi-plus" />
         </button>
       </div>
-      <button class="add-card-btn" @click="showCardForm = true">
-        <i class="pi pi-plus" />
-        <span>Adicionar cartao</span>
-      </button>
+      <div class="header-actions">
+        <NuxtLink to="/projects/archived" class="archived-link" title="Ver cards arquivados">
+          <i class="pi pi-inbox" />
+        </NuxtLink>
+        <button class="add-card-btn" @click="showCardForm = true">
+          <i class="pi pi-plus" />
+          <span>Adicionar cartao</span>
+        </button>
+      </div>
     </div>
 
     <!-- Kanban Board -->
@@ -70,27 +75,44 @@
 
 <script setup>
 import { useMainStore } from '~/stores/main'
+import { useCardsStore } from '~/stores/entities/cards'
+import { useProjectsStore } from '~/stores/entities/projects'
 
 const mainStore = useMainStore()
+const cardsStore = useCardsStore()
+const projectsStore = useProjectsStore()
 
 const showCardForm = ref(false)
 const showProjectForm = ref(false)
 const cardFormRef = ref(null)
 
-const projects = computed(() => mainStore.projects)
-const cards = computed(() => mainStore.cards)
-const cardsLoading = computed(() => mainStore.cardsLoading)
+const orgId = computed(() => mainStore.organization?._id)
+const projects = computed(() => orgId.value ? projectsStore.getProjects(orgId.value) : [])
+const cards = computed(() => orgId.value ? cardsStore.getCards(orgId.value) : [])
+const cardsLoading = computed(() => orgId.value ? cardsStore.isLoading(orgId.value) : false)
 
-// Load cards when page mounts
-onMounted(() => {
-  if (mainStore.organization) {
-    mainStore.loadCards()
+// Load data when org changes - non-blocking, UI updates reactively
+watch(orgId, (newOrgId) => {
+  if (newOrgId) {
+    console.log(`[PERF] projects/index watch triggered at ${Date.now()}, orgId: ${newOrgId}`)
+    console.log('[PERF] projects/index checking store state before loadCards:',
+      'byOrg keys:', Object.keys(cardsStore.byOrg),
+      'has data for this org:', !!cardsStore.byOrg[newOrgId]?.cards?.length
+    )
+    console.time('[PERF] projects/index store loads started')
+    // Don't await - let stores handle loading states
+    // UI will update reactively via computed properties
+    cardsStore.loadCards(newOrgId)
+    projectsStore.loadProjects(newOrgId)
+    console.timeEnd('[PERF] projects/index store loads started')
   }
-})
+}, { immediate: true })
 
 function projectSaved() {
   showProjectForm.value = false
-  mainStore.loadProjects()
+  if (orgId.value) {
+    projectsStore.fetchProjects(orgId.value)
+  }
 }
 
 function cardSaved() {
@@ -182,6 +204,31 @@ function cancelCard() {
 .add-project-btn:hover {
   border-color: var(--app-primary);
   color: var(--app-primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.archived-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--app-text-muted);
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  transition: all 0.15s;
+}
+
+.archived-link:hover {
+  color: var(--app-text-primary);
+  border-color: var(--app-primary);
+  background: var(--app-bg-tertiary);
 }
 
 .add-card-btn {

@@ -162,10 +162,10 @@ const isProjectsActive = computed(() => route.path.startsWith('/projects'))
 
 // Load time entries on mount to ensure active entry is visible
 onMounted(async () => {
-  // Only fetch if we haven't loaded entries yet
-  if (timeStore.entries.length === 0) {
+  // Only fetch if we haven't loaded entries yet and have an organization
+  if (timeStore.entries.length === 0 && organization.value?._id) {
     try {
-      await timeStore.fetchEntries()
+      await timeStore.fetchEntries({ organizationId: organization.value._id })
     } catch (e) {
       console.error('Failed to load time entries:', e)
     }
@@ -174,9 +174,9 @@ onMounted(async () => {
 
 // Also refetch when organization changes (e.g., after login)
 watch(organization, async (org) => {
-  if (org && timeStore.entries.length === 0) {
+  if (org?._id && timeStore.entries.length === 0) {
     try {
-      await timeStore.fetchEntries()
+      await timeStore.fetchEntries({ organizationId: org._id })
     } catch (e) {
       console.error('Failed to load time entries:', e)
     }

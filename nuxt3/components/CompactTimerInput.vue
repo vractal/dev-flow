@@ -990,6 +990,7 @@ async function startTimer() {
       description: description.value,
       projectId: selectedProjectId.value || null,
       cardId: selectedCardId.value || null,
+      organizationId: mainStore.organization?._id || null,
       tags: [...tagsArray.value],
       userId: user.value?._id,
     })
@@ -1028,18 +1029,22 @@ async function saveManualEntry() {
   try {
     const startDateTime = new Date(`${manualDate.value}T${manualStartTime.value}`)
     const endDateTime = new Date(`${manualDate.value}T${manualEndTime.value}`)
+    const orgId = mainStore.organization?._id
     await timeStore.createEntry({
       startTime: startDateTime,
       endTime: endDateTime,
       description: description.value,
       projectId: selectedProjectId.value || null,
       cardId: selectedCardId.value || null,
+      organizationId: orgId || null,
       userId: user.value?._id || null,
       tags: [...tagsArray.value],
     })
 
     // Refetch entries to include the new one
-    await timeStore.fetchEntries()
+    if (orgId) {
+      await timeStore.fetchEntries({ organizationId: orgId })
+    }
 
     // Reset form but keep project/card for quick successive entries
     inputValue.value = ''
@@ -1066,7 +1071,7 @@ onMounted(async () => {
   }, 1000)
   await mainStore.loadProjects()
   await mainStore.loadCards()
-  await timeStore.fetchEntries()
+  // Note: entries are fetched by the parent page with organizationId filter
 })
 
 onUnmounted(() => {
@@ -1085,7 +1090,7 @@ onUnmounted(() => {
   border: 1px solid var(--app-border-color);
   border-radius: 12px;
   box-shadow: var(--app-shadow-sm);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .mode-tabs {
@@ -1093,6 +1098,7 @@ onUnmounted(() => {
   background: var(--app-bg-primary);
   border-bottom: 1px solid var(--app-border-color);
   border-radius: 12px 12px 0 0;
+  overflow: hidden;
 }
 
 .mode-tab {

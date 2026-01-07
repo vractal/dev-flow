@@ -29,5 +29,6 @@ router.use('/organizations', require('./organizations'))
 router.use('/chat', require('./chat'))
 router.use('/notes', require('./notes'))
 router.use('/time-entries', require('./timeEntries'))
+router.use('/tokens', require('./apiTokens'))
 
 export default router

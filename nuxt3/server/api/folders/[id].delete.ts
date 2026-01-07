@@ -11,22 +11,60 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    // Move child folders to parent (or root if no parent)
     const folder = await Folder.findById(id)
     if (!folder) {
       throw createError({ statusCode: 404, message: 'Folder not found' })
     }
 
-    // Update child folders to point to this folder's parent
+    // Remove this folder from parent's children array
+    if (folder.parent) {
+      await Folder.findByIdAndUpdate(folder.parent, {
+        $pull: { children: { item: folder._id } },
+      })
+    }
+
+    // Move child folders to parent (or root if no parent)
+    // Update their parent reference
     await Folder.updateMany(
       { parent: id },
       { $set: { parent: folder.parent || null } }
     )
 
-    // Update notes in this folder to have no folder (move to root)
+    // Move child folders from this folder's children to grandparent's children
+    if (folder.parent) {
+      const childFolders = (folder.children || []).filter((c: any) => c.itemType === 'folder')
+      for (const child of childFolders) {
+        await Folder.findByIdAndUpdate(folder.parent, {
+          $push: {
+            children: {
+              item: child.item,
+              itemType: 'folder',
+              order: child.order,
+              addedAt: new Date(),
+              title: child.title,
+              icon: child.icon,
+              color: child.color,
+            },
+          },
+        })
+      }
+    }
+
+    // Remove backlinks from notes that were in this folder
+    const noteChildren = (folder.children || []).filter((c: any) => c.itemType === 'note')
+    for (const child of noteChildren) {
+      await Note.findByIdAndUpdate(child.item, {
+        $pull: { backlinks: { source: folder._id, sourceType: 'folder' } },
+      })
+    }
+
+    // Also handle legacy: update notes with folder field (for migration period)
     await Note.updateMany(
       { folder: id },
-      { $set: { folder: null } }
+      {
+        $set: { folder: null },
+        $pull: { backlinks: { source: folder._id, sourceType: 'folder' } },
+      }
     )
 
     // Delete the folder

@@ -28,13 +28,14 @@
               item-key="_id"
               tag="div"
               class="draggable-container"
+              :class="{ 'is-empty': !column.cards?.length }"
               :animation="150"
               ghost-class="ghost-card"
               drag-class="dragging-card"
               @end="onDragEnd"
             >
               <template #item="{ element }">
-                <div class="card-wrapper">
+                <div class="card-wrapper" :data-card-id="element._id">
                   <KanbanCard
                     :card="element"
                     :multiple="multiple"
@@ -91,6 +92,7 @@ const columnsWithCards = ref(initColumns())
 
 // Update columns when cards change
 function updateColumns() {
+  console.time('[PERF] Kanban updateColumns')
   const cols = JSON.parse(JSON.stringify(columns))
   for (const cid of Object.keys(cols)) {
     cols[cid].id = cid
@@ -99,6 +101,8 @@ function updateColumns() {
     )
   }
   columnsWithCards.value = cols
+  console.timeEnd('[PERF] Kanban updateColumns')
+  console.log(`[PERF] Kanban received ${props.cards.length} cards`)
 }
 
 // Watch for card changes and update columns
@@ -124,12 +128,12 @@ function findColumnByCard(cardId) {
 }
 
 async function onDragEnd(evt) {
-  // Get card ID from the DOM element or from the dragged data
+  // Get card ID from the wrapper's data attribute
   const cardEl = evt.item
-  const cardId = cardEl?.id || cardEl?.getAttribute('id') || cardEl?.dataset?.id
+  const cardId = cardEl?.dataset?.cardId || cardEl?.querySelector('[id]')?.id
 
   if (!cardId) {
-    console.warn('Could not find card ID from drag event')
+    console.warn('Could not find card ID from drag event', cardEl)
     return
   }
 
@@ -153,18 +157,26 @@ async function onDragEnd(evt) {
   if (!newColumnId) return
 
   const newStatus = getColumnDefaultStatus(newColumnId)
+  const statusChanged = card.status !== newStatus
 
-  if (card.status === newStatus) return
+  // Build updates for all cards in the target column with new order
+  const targetColumn = columnsWithCards.value[newColumnId]
+  const updates = targetColumn.cards.map((c, index) => ({
+    _id: c._id,
+    order: index,
+    // Only include status for the moved card if it changed columns
+    ...(c._id === cardId && statusChanged ? { status: newStatus } : {})
+  }))
 
   try {
-    await $fetch(`/api/cards/${card._id}`, {
-      method: 'PUT',
+    await $fetch('/api/cards/reorder', {
+      method: 'POST',
       headers: getAuthHeader(),
-      body: { status: newStatus },
+      body: { updates },
     })
     emit('change', card)
   } catch (error) {
-    console.error('Error updating card status:', error)
+    console.error('Error reordering cards:', error)
     emit('change', card) // Refresh to revert
   }
 }
@@ -242,25 +254,35 @@ function cardChanged(card) {
   min-height: 100px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-top: 12px;
+  padding-top: 8px;
+  padding-left: 2px;
+  padding-right: 2px;
 }
 
 .virtual-scroll-container {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  position: relative;
 }
 
 .draggable-container {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-height: 50px;
+}
+
+.draggable-container.is-empty {
+  flex: 1;
+  min-height: 100%;
 }
 
 /* Card wrapper with content-visibility for lazy rendering */
 .card-wrapper {
   content-visibility: auto;
   contain-intrinsic-size: 0 120px;
+  padding-top: 6px; /* Space for date badge that overflows */
 }
 
 /* Loading skeleton */
@@ -288,12 +310,17 @@ function cardChanged(card) {
 }
 
 .empty-column-msg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
   color: #484f58;
   font-size: 0.85rem;
+  pointer-events: none;
 }
 
 /* Ensure hover styles work through wrappers */

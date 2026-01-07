@@ -269,13 +269,13 @@ const renderedMarkdown = computed(() => {
 })
 
 async function loadNote() {
-  // Only show loading spinner on very first load with no cached data
-  const showLoadingSpinner = !hasEverLoaded.value && wikiStore.notes.length === 0
-
   if (!noteId.value) {
     initialLoading.value = false
     return
   }
+
+  // Only show loading spinner on very first load with no cached data
+  const showLoadingSpinner = !hasEverLoaded.value && wikiStore.notes.length === 0
 
   // Immediately show cached version from store (no loading state)
   const cachedNote = wikiStore.notes.find(n => n.id === noteId.value)
@@ -290,8 +290,8 @@ async function loadNote() {
     hasEverLoaded.value = true
   }
 
-  // Load wiki data only if not already loaded (do this after showing cached data)
-  if (activeOrgId.value && wikiStore.notes.length === 0 && wikiStore.folders.length === 0) {
+  // Load wiki data if needed (loadAll handles deduplication internally)
+  if (activeOrgId.value) {
     if (showLoadingSpinner) {
       initialLoading.value = true
     }
@@ -311,14 +311,11 @@ async function loadNote() {
     hasEverLoaded.value = true
   }
 
-  // Fetch fresh data in background (silently, no loading indicator)
-  const { getAuthHeader } = useAuth()
+  // Fetch fresh data in background using the store (silently, no loading indicator)
   try {
-    const fetchedNote = await $fetch(`/api/notes/${noteId.value}`, {
-      headers: getAuthHeader(),
-    })
+    const fetchedNote = await wikiStore.fetchNote(noteId.value)
     if (fetchedNote) {
-      // Only update if data actually changed (compare by stringified value)
+      // Only update local refs if data actually changed (compare by stringified value)
       const currentData = JSON.stringify({
         title: noteTitle.value,
         content: noteContent.value,
@@ -335,14 +332,6 @@ async function loadNote() {
         noteTitle.value = fetchedNote.title || ''
         noteContent.value = fetchedNote.content || ''
         noteBlocks.value = fetchedNote.blocks || []
-      }
-
-      // Update store silently
-      const existingIndex = wikiStore.notes.findIndex(n => n.id === fetchedNote.id)
-      if (existingIndex === -1) {
-        wikiStore.notes.push(fetchedNote as any)
-      } else if (JSON.stringify(wikiStore.notes[existingIndex]) !== JSON.stringify(fetchedNote)) {
-        wikiStore.notes[existingIndex] = fetchedNote as any
       }
 
       // Update selection and expansion (both functions now check for changes internally)

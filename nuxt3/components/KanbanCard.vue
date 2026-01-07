@@ -49,13 +49,20 @@
 
     <!-- Footer: Comments and Status -->
     <div class="card-footer">
-      <div>
+      <div class="footer-actions">
         <button
           class="btn btn-sm btn-outline-secondary"
           @click.stop="showComments = !showComments"
         >
           <i class="pi pi-comments" />
           <span v-if="commentsCount" class="ml-1">{{ commentsCount }}</span>
+        </button>
+        <button
+          class="btn btn-sm btn-outline-secondary btn-archive"
+          title="Arquivar card"
+          @click.stop="archiveCard"
+        >
+          <i class="pi pi-inbox" />
         </button>
       </div>
 
@@ -302,6 +309,21 @@ async function nextStatus() {
 function commentSaved(comment) {
   comments.value.push(comment)
 }
+
+async function archiveCard() {
+  if (!confirm('Arquivar este card?')) return
+
+  try {
+    await $fetch(`/api/cards/${props.card._id}`, {
+      method: 'PUT',
+      headers: getAuthHeader(),
+      body: { archived: true },
+    })
+    emit('change', props.card)
+  } catch (error) {
+    console.error('Error archiving card:', error)
+  }
+}
 </script>
 
 <style scoped>
@@ -421,6 +443,25 @@ function commentSaved(comment) {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-archive {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.kanban-card:hover .btn-archive {
+  opacity: 1;
+}
+
+.btn-archive:hover {
+  color: var(--app-warning) !important;
+  border-color: var(--app-warning) !important;
 }
 
 .status-section {

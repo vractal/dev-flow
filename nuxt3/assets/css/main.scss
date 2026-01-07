@@ -553,23 +553,30 @@ input::placeholder {
   .d-md-flex { display: flex; }
 }
 
-// Custom scrollbar
+// Custom scrollbar - dim and thin
+// Chrome/Safari/Edge
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--app-scrollbar-track);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--app-scrollbar-thumb);
-  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 2px;
+}
 
-  &:hover {
-    background: var(--app-scrollbar-thumb-hover);
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.4);
+}
+
+// Firefox
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.2) transparent;
 }
 
 // Link styles

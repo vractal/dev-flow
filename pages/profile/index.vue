@@ -1,7 +1,7 @@
 <template>
   <b-container fluid>
     <b-row>
-      <b-col md="12" class="p-6">
+      <b-col md="8" class="p-6">
         <b-card class="d-flex align-items-center">
           <h1>Meu Perfil</h1>
           <div class="d-flex justify-content-center">
@@ -77,8 +77,96 @@
         </b-card>
       </b-col>
 
-      <b-col md="4"> </b-col>
+      <b-col md="4" class="p-6">
+        <b-card>
+          <h4>API Tokens</h4>
+          <p class="text-muted">
+            Tokens para acessar a API do DevFlow de aplicativos externos.
+          </p>
+
+          <div v-if="tokens.length === 0" class="text-center py-3">
+            <p class="text-muted">Nenhum token criado.</p>
+          </div>
+
+          <b-list-group v-else class="mb-3">
+            <b-list-group-item
+              v-for="token in tokens"
+              :key="token._id"
+              class="d-flex justify-content-between align-items-center"
+            >
+              <div>
+                <strong>{{ token.name }}</strong>
+                <br />
+                <small class="text-muted">{{ token.tokenPrefix }}</small>
+                <br />
+                <small v-if="token.lastUsedAt" class="text-muted">
+                  Ultimo uso: {{ formatDate(token.lastUsedAt) }}
+                </small>
+                <small v-else class="text-muted">Nunca usado</small>
+              </div>
+              <b-btn
+                variant="outline-danger"
+                size="sm"
+                @click="revokeToken(token._id)"
+              >
+                <b-icon icon="trash" />
+              </b-btn>
+            </b-list-group-item>
+          </b-list-group>
+
+          <b-btn variant="primary" block @click="showCreateModal = true">
+            <b-icon icon="plus" /> Criar Token
+          </b-btn>
+        </b-card>
+      </b-col>
     </b-row>
+
+    <b-modal v-model="showCreateModal" title="Criar API Token" hide-footer>
+      <b-form @submit.prevent="createToken">
+        <b-form-group label="Nome do Token" description="Ex: timer-desktop">
+          <b-input
+            v-model="newTokenName"
+            placeholder="Nome do aplicativo"
+            required
+          />
+        </b-form-group>
+
+        <div v-if="createdToken" class="mt-3">
+          <b-alert show variant="success">
+            <strong>Token criado!</strong>
+            <p class="mb-1">Copie o token abaixo. Ele nao sera exibido novamente.</p>
+            <code class="d-block p-2 bg-dark text-light rounded">{{
+              createdToken
+            }}</code>
+            <b-btn
+              variant="outline-light"
+              size="sm"
+              class="mt-2"
+              @click="copyToken"
+            >
+              <b-icon icon="clipboard" /> Copiar
+            </b-btn>
+          </b-alert>
+          <b-btn variant="secondary" block @click="closeCreateModal">
+            Fechar
+          </b-btn>
+        </div>
+
+        <div v-else class="d-flex justify-content-end">
+          <b-btn
+            variant="secondary"
+            class="mr-2"
+            @click="showCreateModal = false"
+          >
+            Cancelar
+          </b-btn>
+          <b-btn variant="primary" type="submit" :disabled="creatingToken">
+            <b-spinner v-if="creatingToken" small />
+            Criar
+          </b-btn>
+        </div>
+      </b-form>
+    </b-modal>
   </b-container>
 </template>
 
@@ -99,7 +187,15 @@ export default {
       showChangeMxUser: false,
       isEditing: false,
       loading: false,
+      tokens: [],
+      showCreateModal: false,
+      newTokenName: '',
+      createdToken: null,
+      creatingToken: false,
     }
+  },
+  async mounted() {
+    await this.fetchTokens()
   },
   computed: {
     user() {
@@ -152,6 +248,60 @@ export default {
       if (file?.url) {
         this.form.avatarUrl = file.url
       }
+    },
+    async fetchTokens() {
+      try {
+        this.tokens = await this.$axios.$get('/api/tokens')
+      } catch (error) {
+        console.error('Error fetching tokens:', error)
+      }
+    },
+    async createToken() {
+      this.creatingToken = true
+      try {
+        const response = await this.$axios.$post('/api/tokens', {
+          name: this.newTokenName,
+        })
+        this.createdToken = response.token
+        await this.fetchTokens()
+      } catch (error) {
+        this.showError(error)
+      } finally {
+        this.creatingToken = false
+      }
+    },
+    async revokeToken(id) {
+      if (!confirm('Tem certeza que deseja revogar este token?')) return
+
+      try {
+        await this.$axios.$delete(`/api/tokens/${id}`)
+        await this.fetchTokens()
+      } catch (error) {
+        this.showError(error)
+      }
+    },
+    closeCreateModal() {
+      this.showCreateModal = false
+      this.newTokenName = ''
+      this.createdToken = null
+    },
+    copyToken() {
+      navigator.clipboard.writeText(this.createdToken)
+      this.$bvToast.toast('Token copiado!', {
+        variant: 'success',
+        solid: true,
+        autoHideDelay: 2000,
+      })
+    },
+    formatDate(date) {
+      if (!date) return ''
+      return new Date(date).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     },
   },
 }

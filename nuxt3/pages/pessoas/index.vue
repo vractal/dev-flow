@@ -1,49 +1,39 @@
 <template>
   <div class="members-page">
-    <div class="members-layout">
-      <!-- Main Content -->
-      <div class="members-main">
-        <div class="members-header">
-          <h2>Pessoas</h2>
-          <span class="member-count"
-            >{{ members.length }} pessoa{{
-              members.length !== 1 ? 's' : ''
-            }}</span
+    <div class="members-header">
+      <h2>Pessoas</h2>
+      <span class="member-count"
+        >{{ members.length }} pessoa{{
+          members.length !== 1 ? 's' : ''
+        }}</span
+      >
+    </div>
+
+    <div v-if="members.length" class="members-grid">
+      <div
+        v-for="member in members"
+        :key="member._id || member.id"
+        class="member-card"
+        @click="navigateToMember(member)"
+      >
+        <AppAvatar :src="member.avatarUrl" :name="member.name" size="72px" />
+        <div class="member-info">
+          <h3 class="member-name">{{ member.name || 'Sem nome' }}</h3>
+          <p class="member-email">{{ member.email }}</p>
+          <span v-if="member.username" class="member-username"
+            >@{{ member.username }}</span
           >
         </div>
-
-        <div v-if="members.length" class="members-grid">
-          <div
-            v-for="member in members"
-            :key="member._id || member.id"
-            class="member-card"
-            @click="navigateToMember(member)"
-          >
-            <AppAvatar :src="member.avatarUrl" :name="member.name" size="72px" />
-            <div class="member-info">
-              <h3 class="member-name">{{ member.name || 'Sem nome' }}</h3>
-              <p class="member-email">{{ member.email }}</p>
-              <span v-if="member.username" class="member-username"
-                >@{{ member.username }}</span
-              >
-            </div>
-            <button class="btn-view" @click.stop="navigateToMember(member)">
-              <i class="pi pi-arrow-right" />
-            </button>
-          </div>
-        </div>
-
-        <div v-else class="empty-state">
-          <i class="pi pi-users" />
-          <p>Nenhum membro na organizacao</p>
-          <small>Convide membros para colaborar</small>
-        </div>
+        <button class="btn-view" @click.stop="navigateToMember(member)">
+          <i class="pi pi-arrow-right" />
+        </button>
       </div>
+    </div>
 
-      <!-- Sidebar -->
-      <div class="members-sidebar">
-        <Sidebar />
-      </div>
+    <div v-else class="empty-state">
+      <i class="pi pi-users" />
+      <p>Nenhum membro na organizacao</p>
+      <small>Convide membros para colaborar</small>
     </div>
   </div>
 </template>
@@ -72,17 +62,12 @@ onMounted(() => {
 
 <style scoped>
 .members-page {
-  padding: 1.5rem;
-  display: flex;
-  justify-content: center;
-}
-
-.members-layout {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 1100px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 2rem 1.5rem;
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .members-header {
@@ -111,6 +96,10 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  padding: 0.5rem 0 1rem;
 }
 
 .member-card {
@@ -123,6 +112,7 @@ onMounted(() => {
   gap: 1rem;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-width: 0;
 }
 
 .member-card:hover {
@@ -189,12 +179,6 @@ onMounted(() => {
   color: var(--app-text-inverse);
 }
 
-.members-sidebar {
-  position: sticky;
-  top: 1.5rem;
-  height: fit-content;
-}
-
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -225,23 +209,6 @@ onMounted(() => {
 }
 
 @media (max-width: 900px) {
-  .members-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .members-sidebar {
-    order: -1;
-    position: static;
-  }
-}
-
-@media (max-width: 900px) {
-  .members-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
   .members-grid {
     grid-template-columns: 1fr;
   }

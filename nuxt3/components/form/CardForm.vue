@@ -51,21 +51,85 @@
           />
 
           <div class="field">
-            <label>Descricao</label>
+            <div class="field-header">
+              <label>Descricao</label>
+              <div v-if="form.note && form.note !== '__LARGE_NOTE__'" class="field-actions">
+                <button
+                  type="button"
+                  class="preview-toggle"
+                  @click="showNotePreview = !showNotePreview"
+                >
+                  <i :class="showNotePreview ? 'pi pi-code' : 'pi pi-pencil'" />
+                  {{ showNotePreview ? 'Original' : 'Editar' }}
+                </button>
+              </div>
+            </div>
+            <div v-if="form.note === '__LARGE_NOTE__'" class="large-note-warning">
+              <i class="pi pi-exclamation-triangle" />
+              Conteudo muito grande para exibir. Edite no app antigo ou limpe o campo.
+            </div>
             <textarea
+              v-else-if="!showNotePreview"
+              ref="noteTextarea"
               v-model="form.note"
               rows="4"
-              placeholder="Adicione uma descricao..."
+              placeholder="Adicione uma descricao... (suporta Markdown)"
+              @blur="form.note ? showNotePreview = true : null"
             />
+            <div
+              v-else-if="form.note"
+              class="markdown-preview clickable"
+              v-html="renderedNote"
+              @click="showNotePreview = false; $nextTick(() => $refs.noteTextarea?.focus())"
+            />
+            <div
+              v-else
+              class="markdown-preview empty clickable"
+              @click="showNotePreview = false; $nextTick(() => $refs.noteTextarea?.focus())"
+            >
+              <span class="placeholder">Clique para adicionar descricao...</span>
+            </div>
           </div>
 
           <div v-if="form.status !== 'backlog'" class="field">
-            <label>Instrucoes de Teste</label>
+            <div class="field-header">
+              <label>Instrucoes de Teste</label>
+              <div v-if="form.test_instructions && form.test_instructions !== '__LARGE_NOTE__'" class="field-actions">
+                <button
+                  type="button"
+                  class="preview-toggle"
+                  @click="showTestPreview = !showTestPreview"
+                >
+                  <i :class="showTestPreview ? 'pi pi-code' : 'pi pi-pencil'" />
+                  {{ showTestPreview ? 'Original' : 'Editar' }}
+                </button>
+              </div>
+            </div>
+            <div v-if="form.test_instructions === '__LARGE_NOTE__'" class="large-note-warning">
+              <i class="pi pi-exclamation-triangle" />
+              Conteudo muito grande para exibir.
+            </div>
             <textarea
+              v-else-if="!showTestPreview"
+              ref="testTextarea"
               v-model="form.test_instructions"
               rows="3"
-              placeholder="Como testar..."
+              placeholder="Como testar... (suporta Markdown)"
+              @blur="form.test_instructions ? showTestPreview = true : null"
             />
+            <div
+              v-else-if="form.test_instructions"
+              class="markdown-preview clickable"
+              v-html="renderedTestInstructions"
+              @click="showTestPreview = false; $nextTick(() => $refs.testTextarea?.focus())"
+            />
+            <div
+              v-else
+              class="markdown-preview empty clickable"
+              @click="showTestPreview = false; $nextTick(() => $refs.testTextarea?.focus())"
+            >
+              <span class="placeholder">Clique para adicionar instrucoes...</span>
+            </div>
           </div>
 
           <div class="field">
@@ -209,8 +273,8 @@
           </div>
         </div>
         <div class="footer-right">
-          <button v-if="edit" type="button" class="btn-delete" @click="archive">
-            <i class="pi pi-trash" />
+          <button v-if="edit" type="button" class="btn-archive" title="Arquivar" @click="archiveCard">
+            <i class="pi pi-inbox" />
           </button>
           <button
             v-if="hasChanges"
@@ -229,9 +293,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useMainStore } from '~/stores/main'
 import columns from '~/content/columns.json'
+import { marked } from 'marked'
+
+// Configure marked to render markdown + HTML
+marked.setOptions({
+  breaks: true,    // Convert \n to <br>
+  gfm: true,       // GitHub Flavored Markdown
+  async: false,    // Sync rendering
+})
 
 const props = defineProps({
   project: { type: Object, default: null },
@@ -244,10 +316,14 @@ const mainStore = useMainStore()
 const formRef = ref(null)
 const titleInput = ref(null)
 const projectInput = ref(null)
+const noteTextarea = ref(null)
+const testTextarea = ref(null)
 const showProjectDropdown = ref(false)
 const projectSearchQuery = ref('')
 const hasChanges = ref(false)
 const initialFormState = ref(null)
+const showNotePreview = ref(true)
+const showTestPreview = ref(true)
 
 const form = ref({
   project: props.project?._id || null,
@@ -293,6 +369,25 @@ const statusList = computed(() => {
 const combinedTags = computed(() => {
   const projectTags = props.project?.tags || []
   return [...new Set([...projectTags, ...form.value.tags])]
+})
+
+// Render markdown + HTML to final HTML
+const renderedNote = computed(() => {
+  if (!form.value.note || form.value.note === '__LARGE_NOTE__') return ''
+  try {
+    return marked.parse(form.value.note) as string
+  } catch {
+    return form.value.note
+  }
+})
+
+const renderedTestInstructions = computed(() => {
+  if (!form.value.test_instructions || form.value.test_instructions === '__LARGE_NOTE__') return ''
+  try {
+    return marked.parse(form.value.test_instructions) as string
+  } catch {
+    return form.value.test_instructions
+  }
 })
 
 function toggleMember(id) {
@@ -349,12 +444,13 @@ async function save() {
   }
 }
 
-async function archive() {
+async function archiveCard() {
   if (!confirm('Arquivar este cartao?')) return
   try {
     await $fetch(`/api/cards/${props.edit._id}`, {
-      method: 'DELETE',
+      method: 'PUT',
       headers: getAuthHeader(),
+      body: { archived: true },
     })
     emit('change', null)
   } catch (e) {
@@ -557,10 +653,208 @@ defineExpose({
   gap: 0.625rem;
 }
 
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.field-header > label {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
 .field > label {
   color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+.field-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: 1px solid var(--app-border-color);
+  border-radius: 4px;
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preview-toggle:hover:not(:disabled) {
+  border-color: var(--app-primary);
+  color: var(--app-primary);
+}
+
+.preview-toggle.active {
+  background: var(--app-primary-bg);
+  border-color: var(--app-primary);
+  color: var(--app-primary);
+}
+
+.preview-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.preview-toggle i {
+  font-size: 0.7rem;
+}
+
+.large-note-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(227, 179, 65, 0.1);
+  border: 1px solid var(--app-warning);
+  border-radius: 8px;
+  color: var(--app-warning);
+  font-size: 0.85rem;
+}
+
+.large-note-warning i {
+  font-size: 1rem;
+}
+
+.markdown-preview {
+  min-height: 100px;
+  padding: 0.875rem 1rem;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 8px;
+  color: var(--app-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+.markdown-preview :deep(h1),
+.markdown-preview :deep(h2),
+.markdown-preview :deep(h3),
+.markdown-preview :deep(h4) {
+  color: var(--app-text-primary);
+  margin: 0.5em 0;
+}
+
+.markdown-preview :deep(h1) { font-size: 1.4em; }
+.markdown-preview :deep(h2) { font-size: 1.2em; }
+.markdown-preview :deep(h3) { font-size: 1.1em; }
+
+.markdown-preview :deep(p) {
+  margin: 0.5em 0;
+}
+
+.markdown-preview :deep(ul),
+.markdown-preview :deep(ol) {
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+
+.markdown-preview :deep(li) {
+  margin: 0.25em 0;
+}
+
+.markdown-preview :deep(code) {
+  background: var(--app-bg-tertiary);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: monospace;
+}
+
+.markdown-preview :deep(pre) {
+  background: var(--app-bg-tertiary);
+  padding: 0.75em 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+
+.markdown-preview :deep(pre code) {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-preview :deep(blockquote) {
+  border-left: 3px solid var(--app-primary);
+  margin: 0.5em 0;
+  padding-left: 1em;
+  color: var(--app-text-muted);
+}
+
+.markdown-preview :deep(a) {
+  color: var(--app-primary);
+  text-decoration: none;
+}
+
+.markdown-preview :deep(a:hover) {
+  text-decoration: underline;
+}
+
+.markdown-preview :deep(strong) {
+  color: var(--app-text-primary);
+}
+
+.markdown-preview :deep(hr) {
+  border: none;
+  border-top: 1px solid var(--app-border-color);
+  margin: 1em 0;
+}
+
+.markdown-preview :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5em 0;
+}
+
+.markdown-preview :deep(th),
+.markdown-preview :deep(td) {
+  border: 1px solid var(--app-border-color);
+  padding: 0.5em;
+  text-align: left;
+}
+
+.markdown-preview :deep(th) {
+  background: var(--app-bg-tertiary);
+}
+
+.markdown-preview :deep(img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.markdown-preview.clickable {
+  cursor: text;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.markdown-preview.clickable:hover {
+  border-color: var(--app-primary);
+  background: var(--app-bg-secondary);
+}
+
+.markdown-preview.empty {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+.markdown-preview .placeholder {
+  color: #484f58;
+  font-style: italic;
 }
 
 .field textarea {
@@ -894,22 +1188,24 @@ defineExpose({
   letter-spacing: 0.3px;
 }
 
-.btn-delete {
+.btn-archive {
   width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid var(--app-danger);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: var(--app-danger);
+  color: var(--app-text-muted);
   cursor: pointer;
   transition: all 0.15s;
 }
 
-.btn-delete:hover {
-  background: rgba(248, 81, 73, 0.15);
+.btn-archive:hover {
+  border-color: var(--app-warning);
+  color: var(--app-warning);
+  background: rgba(227, 179, 65, 0.1);
 }
 
 .btn-back {

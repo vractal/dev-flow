@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
     icon: note.icon,
     cover: note.cover,
     tags: note.tags,
-    organization: note.organization,
+    organization: note.organization?.toString(),
     createdAt: note.createdAt,
     updatedAt: note.updatedAt,
   }

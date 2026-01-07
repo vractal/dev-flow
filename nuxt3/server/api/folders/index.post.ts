@@ -22,17 +22,38 @@ export default defineEventHandler(async (event) => {
       icon: body.icon || 'pi-folder',
       color: body.color,
       order: body.order || 0,
+      children: [],
     })
+
+    // If folder has a parent, add it to parent's children array
+    if (body.parent) {
+      await Folder.findByIdAndUpdate(body.parent, {
+        $push: {
+          children: {
+            item: folder._id,
+            itemType: 'folder',
+            order: body.order || 0,
+            addedAt: new Date(),
+            title: folder.name,
+            icon: folder.icon,
+            color: folder.color,
+          },
+        },
+      })
+    }
 
     return {
       id: folder._id.toString(),
       _id: folder._id.toString(),
       name: folder.name,
       parent: folder.parent?.toString() || null,
+      children: [],
       icon: folder.icon,
       color: folder.color,
       order: folder.order,
       organization: folder.organization?.toString(),
+      uri: folder.uri,
+      typeUri: folder.typeUri,
       createdAt: folder.createdAt,
       updatedAt: folder.updatedAt,
     }

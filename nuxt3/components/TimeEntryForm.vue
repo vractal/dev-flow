@@ -608,6 +608,7 @@ async function saveEntry() {
     endTime: endDateTime ? endDateTime.toISOString() : null,
     projectId: form.value.projectId || null,
     cardId: form.value.cardId || null,
+    organizationId: mainStore.organization?._id || null,
     userId: form.value.userId || user.value?._id || null,
   }
 
@@ -617,7 +618,10 @@ async function saveEntry() {
     await timeStore.createEntry(payload)
   }
 
-  await timeStore.fetchEntries()
+  const orgId = mainStore.organization?._id
+  if (orgId) {
+    await timeStore.fetchEntries({ organizationId: orgId })
+  }
   emit('saved')
 }
 
@@ -625,7 +629,10 @@ async function deleteEntry() {
   if (!form.value._id) return
   if (!confirm('Excluir esta entrada?')) return
   await timeStore.deleteEntry(form.value._id)
-  await timeStore.fetchEntries()
+  const orgId = mainStore.organization?._id
+  if (orgId) {
+    await timeStore.fetchEntries({ organizationId: orgId })
+  }
   emit('close')
 }
 

@@ -457,6 +457,7 @@ async function startTracking() {
       description: description.value,
       projectId: selectedProjectId.value || null,
       cardId: selectedCardId.value || null,
+      organizationId: mainStore.organization?._id || null,
       tags: [...tagsArray.value],
       userId: user.value?._id,
     })
@@ -499,7 +500,10 @@ function closeEditModal() {
 
 async function handleEntrySaved() {
   closeEditModal()
-  await timeStore.fetchEntries()
+  const orgId = mainStore.organization?._id
+  if (orgId) {
+    await timeStore.fetchEntries({ organizationId: orgId })
+  }
 }
 
 onMounted(async () => {

@@ -22,6 +22,7 @@
     "@primevue/themes": "^4.5.4",
     "@vueup/vue-quill": "^1.2.0",
     "@vueuse/core": "^14.1.0",
+    "dexie": "^4.2.1",
     "floating-vue": "^5.2.2",
     "jsonwebtoken": "^9.0.2",
     "marked": "^17.0.1",

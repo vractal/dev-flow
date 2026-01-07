@@ -138,10 +138,14 @@
 
 <script setup>
 import { useMainStore } from '~/stores/main'
+import { useCardsStore } from '~/stores/entities/cards'
+import { useProjectsStore } from '~/stores/entities/projects'
 
 const route = useRoute()
 const router = useRouter()
 const mainStore = useMainStore()
+const cardsStore = useCardsStore()
+const projectsStore = useProjectsStore()
 
 const showProjectForm = ref(false)
 const showCardForm = ref(false)
@@ -151,33 +155,44 @@ const showInformation = ref(false)
 const showNotes = ref(false)
 const cardFormRef = ref(null)
 
-const projects = computed(() => mainStore.projects)
+const orgId = computed(() => mainStore.organization?._id)
+const projectId = computed(() => String(route.params.id))
+
+const projects = computed(() => orgId.value ? projectsStore.getProjects(orgId.value) : [])
 const project = computed(() => {
   if (projects.value) {
-    return projects.value.find((p) => p._id === route.params.id)
+    return projects.value.find((p) => p._id === projectId.value)
   }
   return null
 })
 
-// Filter cards from store by current project
+// Get cards for this project from the cards store
 const cards = computed(() => {
-  return mainStore.cards.filter((c) => {
-    const cardProjectId = c.project?._id || c.project
-    return cardProjectId === route.params.id
-  })
+  if (!orgId.value) return []
+  return cardsStore.getCardsByProject(orgId.value, projectId.value)
 })
 
-const cardsLoading = computed(() => mainStore.cardsLoading)
+const cardsLoading = computed(() => orgId.value ? cardsStore.isLoading(orgId.value) : false)
 
-// Load cards when page mounts
-onMounted(() => {
-  if (mainStore.organization) {
-    mainStore.loadCards()
+// Load data when org changes - non-blocking, UI updates reactively
+watch(orgId, (newOrgId) => {
+  if (newOrgId) {
+    console.log(`[PERF] projects/[id] watch triggered at ${Date.now()}, orgId: ${newOrgId}`)
+    console.log('[PERF] projects/[id] checking store state before loadCards:',
+      'byOrg keys:', Object.keys(cardsStore.byOrg),
+      'has data for this org:', !!cardsStore.byOrg[newOrgId]?.cards?.length
+    )
+    // Don't await - let stores handle loading states
+    // UI will update reactively via computed properties
+    cardsStore.loadCards(newOrgId)
+    projectsStore.loadProjects(newOrgId)
   }
-})
+}, { immediate: true })
 
 function cardSaved() {
-  mainStore.refreshCards()
+  if (orgId.value) {
+    cardsStore.fetchCards(orgId.value)
+  }
   showCardForm.value = false
 }
 
@@ -197,7 +212,9 @@ function cancelCard() {
 
 function projectSaved() {
   showProjectForm.value = false
-  mainStore.loadProjects()
+  if (orgId.value) {
+    projectsStore.fetchProjects(orgId.value)
+  }
 }
 
 function projectArchived() {

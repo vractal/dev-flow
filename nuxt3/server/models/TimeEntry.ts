@@ -7,6 +7,7 @@ export interface ITimeEntry extends Document {
   tags: string[]
   cardId?: mongoose.Types.ObjectId
   projectId?: mongoose.Types.ObjectId
+  organizationId?: mongoose.Types.ObjectId
   userId: mongoose.Types.ObjectId
   duration: number
   isActive: boolean
@@ -56,6 +57,12 @@ const TimeEntrySchema = new Schema<ITimeEntry>(
       required: false,
       index: true,
     },
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+      index: true,
+    },
     userId: {
       type: Schema.Types.ObjectId,
       ref: 'Profile',
@@ -67,7 +74,7 @@ const TimeEntrySchema = new Schema<ITimeEntry>(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
+  },
 )
 
 // Virtual for duration in seconds
@@ -86,5 +93,7 @@ TimeEntrySchema.virtual('isActive').get(function (this: ITimeEntry) {
 TimeEntrySchema.index({ userId: 1, startTime: -1 })
 TimeEntrySchema.index({ projectId: 1, startTime: -1 })
 TimeEntrySchema.index({ cardId: 1, startTime: -1 })
+TimeEntrySchema.index({ organizationId: 1, startTime: -1 })
 
-export default mongoose.models.TimeEntry || mongoose.model<ITimeEntry>('TimeEntry', TimeEntrySchema)
+export default mongoose.models.TimeEntry ||
+  mongoose.model<ITimeEntry>('TimeEntry', TimeEntrySchema)

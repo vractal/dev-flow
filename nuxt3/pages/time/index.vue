@@ -288,7 +288,7 @@ function closeEditModal() {
 
 function onEntrySaved() {
   closeEditModal()
-  timeStore.fetchEntries()
+  loadTimeEntries()
 }
 
 async function deleteEntry(entry) {
@@ -306,30 +306,56 @@ async function restartTracking(entry) {
   await timeStore.startTracking({
     description: entry.description || '',
     projectId: entry.projectId?._id || entry.projectId || null,
+    organizationId: organizationId.value,
     userId: user.value?._id,
   })
-  await timeStore.fetchEntries()
+  if (organizationId.value) {
+    await timeStore.fetchEntries({ organizationId: organizationId.value })
+  }
 }
 
 function handleCreateTag(tag) {
   console.log('New tag created:', tag)
 }
 
-onMounted(async () => {
+const organizationId = computed(() => mainStore.organization?._id)
+
+async function loadTimeEntries() {
+  if (!organizationId.value) {
+    console.log('[TIME] No organization, skipping fetch')
+    return
+  }
+  console.log('[TIME] Fetching entries for org:', organizationId.value)
   loading.value = true
-  timer = setInterval(() => {
-    now.value = Date.now()
-  }, 1000)
   try {
-    await Promise.all([
-      mainStore.loadProjects(),
-      mainStore.loadCards(),
-      timeStore.fetchEntries(),
-    ])
+    await timeStore.fetchEntries({ organizationId: organizationId.value })
+    console.log('[TIME] Fetched entries:', timeStore.entries.length)
   } finally {
     loading.value = false
   }
+}
+
+onMounted(async () => {
+  timer = setInterval(() => {
+    now.value = Date.now()
+  }, 1000)
+
+  await Promise.all([
+    mainStore.loadProjects(),
+    mainStore.loadCards(),
+  ])
+
+  // Load entries if org is already available
+  await loadTimeEntries()
 })
+
+// Re-fetch when organization changes
+watch(organizationId, async (newOrgId, oldOrgId) => {
+  console.log('[TIME] Organization changed:', oldOrgId, '->', newOrgId)
+  if (newOrgId) {
+    await loadTimeEntries()
+  }
+}, { immediate: true })
 
 onUnmounted(() => {
   if (timer) clearInterval(timer)
@@ -341,7 +367,7 @@ onUnmounted(() => {
   height: 100%;
   background: var(--app-bg-primary);
   padding: 1.5rem 2rem 1rem;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
 }
@@ -362,7 +388,7 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 1rem;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .stats-section {

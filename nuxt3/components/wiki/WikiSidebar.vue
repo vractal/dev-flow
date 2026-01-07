@@ -284,24 +284,16 @@ const filteredNotes = computed(() => {
 
 const activeOrgId = computed(() => mainStore.organization?._id)
 
-// Load data when org becomes available - only if not already loaded
+// Load data when org becomes available (loadAll handles deduplication)
 watch(activeOrgId, async (orgId) => {
-  if (orgId && wikiStore.notes.length === 0 && wikiStore.folders.length === 0) {
+  if (orgId) {
     await wikiStore.loadAll(orgId)
     wikiStore.loadHomeNote(orgId)
   }
 }, { immediate: true })
 
-// Also try loading on mount if org is already set
-onMounted(async () => {
-  if (activeOrgId.value && wikiStore.notes.length === 0 && wikiStore.folders.length === 0) {
-    await wikiStore.loadAll(activeOrgId.value)
-    wikiStore.loadHomeNote(activeOrgId.value)
-  } else if (activeOrgId.value) {
-    wikiStore.loadHomeNote(activeOrgId.value)
-  }
-
-  // Check localStorage and show welcome popup if not dismissed
+// Handle welcome dialog on mount
+onMounted(() => {
   if (import.meta.client) {
     const dismissed = localStorage.getItem('wiki_welcome_dismissed') === 'true'
     welcomeDismissed.value = dismissed
@@ -414,9 +406,9 @@ async function confirmSubfolderFromChild(name: string) {
       name: name.trim(),
       order: 0,
     })
-    // Expand parent folder
-    if (creatingFolderParent.value) {
-      wikiStore.expandedFolders.add(creatingFolderParent.value)
+    // Expand parent folder using the store action (not direct mutation)
+    if (creatingFolderParent.value && !wikiStore.expandedFolders.has(creatingFolderParent.value)) {
+      wikiStore.toggleFolder(creatingFolderParent.value)
     }
     creatingFolder.value = false
     creatingFolderParent.value = null
@@ -444,7 +436,7 @@ function closeWelcome() {
 function onRootDragOver(event: DragEvent) {
   // Only show drop zone if dragging over the empty space, not over items
   const target = event.target as HTMLElement
-  if (target.classList.contains('sidebar-content') || target.classList.contains('tree-container')) {
+  if (target?.classList?.contains('sidebar-content') || target?.classList?.contains('tree-container')) {
     isDragOverRoot.value = true
     event.dataTransfer!.dropEffect = 'move'
   }
@@ -452,12 +444,12 @@ function onRootDragOver(event: DragEvent) {
 
 function onRootDragLeave(event: DragEvent) {
   const target = event.target as HTMLElement
-  if (target.classList.contains('sidebar-content')) {
+  if (target?.classList?.contains('sidebar-content')) {
     isDragOverRoot.value = false
   }
 }
 
-async function onRootDrop(event: DragEvent) {
+function onRootDrop(event: DragEvent) {
   isDragOverRoot.value = false
   const dataStr = event.dataTransfer?.getData('text/plain')
   if (!dataStr) return
@@ -465,11 +457,8 @@ async function onRootDrop(event: DragEvent) {
   try {
     const data = JSON.parse(dataStr)
 
-    if (data.type === 'note') {
-      await wikiStore.updateNote(data.id, { folder: null })
-    } else if (data.type === 'folder') {
-      await wikiStore.updateFolder(data.id, { parent: null })
-    }
+    // Use new moveItem action (HyperFolder style) - move to root (null)
+    wikiStore.moveItem(data.id, data.type, null)
   } catch (e) {
     console.error('Root drop error:', e)
   }

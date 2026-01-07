@@ -14,6 +14,7 @@ interface TimeEntry {
   tags: string[]
   cardId?: any
   projectId?: any
+  organizationId?: any
   userId: any
   duration: number
   isActive: boolean
@@ -80,17 +81,21 @@ export const useTimeStore = defineStore('time', {
 
   actions: {
     // Fetch entries with optional filters
-    async fetchEntries(params?: { start?: string; end?: string; userId?: string }) {
+    async fetchEntries(params?: { start?: string; end?: string; userId?: string; organizationId?: string }) {
       try {
         const queryParams = new URLSearchParams()
         if (params?.start) queryParams.append('start', params.start)
         if (params?.end) queryParams.append('end', params.end)
         if (params?.userId) queryParams.append('userId', params.userId)
+        if (params?.organizationId) queryParams.append('organizationId', params.organizationId)
 
         const queryString = queryParams.toString()
         const url = queryString ? `/api/time-entries?${queryString}` : '/api/time-entries'
 
+        console.log('[TIME STORE] Fetching from:', url)
+
         const entries = await $fetch<TimeEntry[]>(url)
+        console.log('[TIME STORE] Got entries:', entries.length)
 
         // Normalize populated objects (extract IDs for consistency)
         this.entries = entries.map((e) => ({
@@ -142,7 +147,7 @@ export const useTimeStore = defineStore('time', {
     },
 
     // Start tracking a new entry
-    async startTracking(entry: Partial<TimeEntry>) {
+    async startTracking(entry: Partial<TimeEntry> & { organizationId?: string }) {
       try {
         const payload = {
           startTime: new Date().toISOString(),
@@ -150,6 +155,7 @@ export const useTimeStore = defineStore('time', {
           description: entry.description || '',
           cardId: entry.cardId || null,
           projectId: entry.projectId || null,
+          organizationId: entry.organizationId || null,
           tags: entry.tags || [],
           userId: entry.userId,
         }

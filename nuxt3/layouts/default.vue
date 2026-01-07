@@ -32,10 +32,14 @@ const hasAuth = computed(() => !!token.value)
 
 // Initialize auth and check on mount
 onMounted(async () => {
+  console.log(`[PERF] layout onMounted at ${Date.now()}`)
+  console.time('[PERF] layout onMounted total')
   // If we have a token but no user, fetch the user data
   if (token.value && !user.value) {
     try {
+      console.time('[PERF] layout initAuth')
       await initAuth()
+      console.timeEnd('[PERF] layout initAuth')
     } catch (e) {
       console.error('Auth init failed:', e)
     }
@@ -47,6 +51,7 @@ onMounted(async () => {
   }
 
   isChecking.value = false
+  console.timeEnd('[PERF] layout onMounted total')
 })
 
 // Watch for logout (token removed)
@@ -62,7 +67,9 @@ watch(
   async (currentUser) => {
     if (currentUser && !mainStore.organization) {
       try {
+        console.time('[PERF] layout activateDefaultOrganization')
         await mainStore.activateDefaultOrganization()
+        console.timeEnd('[PERF] layout activateDefaultOrganization')
       } catch (e) {
         console.error('Failed to load organization:', e)
       }
