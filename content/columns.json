@@ -1,6 +1,6 @@
 {
   "backlog": {
-    "name": "Ideias e Requisições",
+    "name": "Ideias e Requisicoes",
     "status": [
       {
         "id": "backlog",
@@ -35,15 +35,15 @@
     ]
   },
   "prod": {
-    "name": "Produção",
+    "name": "Producao",
     "status": [
       {
         "id": "ready_to_prod",
-        "name": "Aguardando publicação"
+        "name": "Aguardando publicacao"
       },
       {
         "id": "published",
-        "name": "Em produção"
+        "name": "Em producao"
       }
     ]
   }

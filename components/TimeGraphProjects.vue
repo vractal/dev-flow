@@ -5,29 +5,37 @@
   </div>
 </template>
 
-<script>
-import BarChart from './BarChart.vue'
+<script setup>
+const props = defineProps({
+  labels: {
+    type: Array,
+    required: true,
+  },
+  values: {
+    type: Array,
+    required: true,
+  },
+  colors: {
+    type: Array,
+    default: () => [],
+  },
+  maxBars: {
+    type: Number,
+    default: null,
+  },
+  title: {
+    type: String,
+    default: '',
+  },
+})
 
-export default {
-  name: 'TimeGraphProjects',
-  components: { BarChart },
-  props: {
-    labels: { type: Array, required: true },
-    values: { type: Array, required: true },
-    colors: { type: Array, default: () => [] },
-    maxBars: { type: Number, default: null },
-    title: { type: String, default: '' },
-  },
-  computed: {
-    chartData() {
-      return this.labels.map((label, i) => ({
-        label,
-        value: this.values[i] || 0,
-        color: this.colors[i] || null,
-      }))
-    },
-  },
-}
+const chartData = computed(() => {
+  return props.labels.map((label, i) => ({
+    label,
+    value: props.values[i] || 0,
+    color: props.colors[i] || null,
+  }))
+})
 </script>
 
 <style scoped>
@@ -39,17 +47,16 @@ export default {
 }
 
 .chart-title {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .time-graph {
     padding: 1rem;

@@ -11,83 +11,77 @@
       >
         {{ humanizeValue(item[valueKey]) }}
       </div>
-      <div class="bar" :style="getBarStyle(item)"></div>
+      <div class="bar" :style="getBarStyle(item)" />
       <div class="label">{{ item[labelKey] }}</div>
     </div>
-    <!-- end bar-container -->
   </div>
 </template>
 
-<script>
-export default {
-  name: 'BarChart',
-  props: {
-    data: {
-      type: Array,
-      default: () => [],
-    },
-    maxBars: {
-      type: Number,
-      default: null,
-    },
-    labelKey: {
-      type: String,
-      default: 'label',
-    },
-    valueKey: {
-      type: String,
-      default: 'value',
-    },
+<script setup>
+const props = defineProps({
+  data: {
+    type: Array,
+    default: () => [],
   },
-  computed: {
-    limitedData() {
-      if (this.maxBars !== null) {
-        return this.data.slice(0, this.maxBars)
-      }
-      return this.data
-    },
-    maxValue() {
-      if (!this.data.length) return 0
-      return Math.max(...this.data.map((d) => d[this.valueKey] || 0))
-    },
+  maxBars: {
+    type: Number,
+    default: null,
   },
-  methods: {
-    scaledHeight(item) {
-      if (this.maxValue === 0) return '0%'
-      const value = item[this.valueKey] || 0
-      // Ensure a minimum visible height of 2%
-      const percent = Math.max((value / this.maxValue) * 100, 2)
-      return percent + '%'
-    },
-    getBarStyle(item) {
-      const style = { height: this.scaledHeight(item) }
-      if (item.color) {
-        style.background = `linear-gradient(135deg, ${
-          item.color
-        } 0%, ${this.darkenColor(item.color)} 100%)`
-        style.boxShadow = `0 2px 6px ${item.color}40`
-      }
-      return style
-    },
-    darkenColor(color) {
-      // Simple color darkening for gradient
-      if (!color || !color.startsWith('#')) return color
-      const hex = color.slice(1)
-      const num = parseInt(hex, 16)
-      const r = Math.max(0, (num >> 16) - 30)
-      const g = Math.max(0, ((num >> 8) & 255) - 30)
-      const b = Math.max(0, (num & 255) - 30)
-      return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`
-    },
-    humanizeValue(minutes) {
-      if (!minutes || minutes < 1) return minutes + 'm'
-      const h = Math.floor(minutes / 60)
-      const m = minutes % 60
-      if (h > 0 && m > 0) return `${h}h ${m}m`
-      if (h > 0) return `${h}h`
-      return `${m}m`
-    },
+  labelKey: {
+    type: String,
+    default: 'label',
   },
+  valueKey: {
+    type: String,
+    default: 'value',
+  },
+})
+
+const limitedData = computed(() => {
+  if (props.maxBars !== null) {
+    return props.data.slice(0, props.maxBars)
+  }
+  return props.data
+})
+
+const maxValue = computed(() => {
+  if (!props.data.length) return 0
+  return Math.max(...props.data.map((d) => d[props.valueKey] || 0))
+})
+
+function scaledHeight(item) {
+  if (maxValue.value === 0) return '0%'
+  const value = item[props.valueKey] || 0
+  const percent = Math.max((value / maxValue.value) * 100, 2)
+  return percent + '%'
+}
+
+function darkenColor(color) {
+  if (!color || !color.startsWith('#')) return color
+  const hex = color.slice(1)
+  const num = parseInt(hex, 16)
+  const r = Math.max(0, (num >> 16) - 30)
+  const g = Math.max(0, ((num >> 8) & 255) - 30)
+  const b = Math.max(0, (num & 255) - 30)
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`
+}
+
+function getBarStyle(item) {
+  const style = { height: scaledHeight(item) }
+  if (item.color) {
+    style.background = `linear-gradient(135deg, ${item.color} 0%, ${darkenColor(item.color)} 100%)`
+    style.boxShadow = `0 2px 6px ${item.color}40`
+  }
+  return style
+}
+
+function humanizeValue(minutes) {
+  if (!minutes || minutes < 1) return minutes + 'm'
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h > 0 && m > 0) return `${h}h ${m}m`
+  if (h > 0) return `${h}h`
+  return `${m}m`
 }
 </script>
 
@@ -98,8 +92,8 @@ export default {
   justify-content: space-around;
   height: 200px;
   width: 100%;
-  background: rgba(13, 17, 23, 0.3);
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 0.5rem;
   padding: 1rem;
   position: relative;
@@ -118,30 +112,26 @@ export default {
 
 .bar {
   width: 100%;
-  background: linear-gradient(135deg, #02d35f 0%, #01b84f 100%);
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-active) 100%);
   min-height: 2px;
   transition: all 0.3s ease;
   border-radius: 2px 2px 0 0;
   position: relative;
   transform-origin: bottom;
-  box-shadow: 0 2px 6px rgba(2, 211, 95, 0.25);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .bar-container:hover .bar {
   filter: brightness(1.15);
   transform: scaleY(1.08);
-  box-shadow: 0 4px 12px rgba(2, 211, 95, 0.4);
-}
-
-.bar-chart.debug .bar {
-  border: 1px dashed #f00;
+  box-shadow: var(--app-shadow-md);
 }
 
 .label {
   margin-top: 8px;
   text-align: center;
   font-size: 0.75rem;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-weight: 500;
   word-wrap: break-word;
   text-transform: uppercase;
@@ -154,25 +144,14 @@ export default {
   text-align: center;
   font-weight: 600;
   white-space: nowrap;
-  color: #c9d1d9;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  color: var(--app-text-secondary);
   pointer-events: none;
-  background: rgba(13, 17, 23, 0.8);
+  background: var(--app-bg-primary);
   padding: 2px 6px;
   border-radius: 4px;
-  border: 1px solid #30363d;
+  border: 1px solid var(--app-border-color);
 }
 
-.bar-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  flex-grow: 1;
-  width: 100%;
-}
-
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .bar-chart {
     height: 160px;

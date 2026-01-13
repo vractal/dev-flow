@@ -4,57 +4,45 @@
     :class="{ minimized: minimized, maximized: !minimized, videocall: true }"
     class="videocall"
   >
-    <b-button pill variant="success" class="button" @click="toggleMinimize">{{
-      minimized ? 'Maximizar' : 'Minimizar'
-    }}</b-button>
-    <vue-jitsi-meet
-      ref="jitsiRef"
-      :domain="jitsiServerUrl"
-      :options="jitsiOptions"
-    ></vue-jitsi-meet>
+    <Button severity="success" rounded class="button" @click="toggleMinimize">
+      {{ minimized ? 'Maximizar' : 'Minimizar' }}
+    </Button>
+    <!-- Jitsi integration placeholder - needs Vue 3 compatible package -->
+    <div class="jitsi-placeholder">
+      <p>Video Call: {{ roomName }}</p>
+    </div>
   </div>
 </template>
 
 <script>
-import { JitsiMeet } from '@mycure/vue-jitsi-meet'
+import { useMainStore } from '~/stores/main'
+
 export default {
-  components: {
-    VueJitsiMeet: JitsiMeet,
-  },
   props: {
     isContinuation: {
       type: Boolean,
+      default: false,
     },
+  },
+  setup() {
+    const mainStore = useMainStore()
+    const config = useRuntimeConfig()
+    return {
+      mainStore,
+      jitsiServerUrl: config.public.jitsiServerUrl || '',
+    }
   },
   data() {
     return {
       minimized: false,
-      jitsiServerUrl: process.env.jitsiServerUrl,
     }
   },
-
   computed: {
     show() {
-      return this.$store.state.showVideoCall
+      return this.mainStore.showVideoCall
     },
-    jitsiOptions() {
-      return {
-        roomName: this.$store.state.activeRoom?.replace(/\W/g, ''),
-        noSSL: false,
-        userInfo: {
-          email: '',
-          displayName: this.$auth.user.name,
-        },
-        configOverwrite: {
-          enableNoisyMicDetection: false,
-        },
-        interfaceConfigOverwrite: {
-          SHOW_JITSI_WATERMARK: false,
-          SHOW_WATERMARK_FOR_GUESTS: false,
-          SHOW_CHROME_EXTENSION_BANNER: false,
-        },
-        onload: this.onIFrameLoad,
-      }
+    roomName() {
+      return this.mainStore.activeRoom?.replace(/\W/g, '') || ''
     },
   },
   watch: {
@@ -64,24 +52,15 @@ export default {
       }
     },
   },
-  created() {},
   methods: {
-    onIFrameLoad() {
-      this.$refs.jitsiRef.addEventListener(
-        'videoConferenceLeft',
-        this.onVideoCallEnd
-      )
-    },
-    onVideoCallEnd() {
-      this.$store.commit('stopVideoCall')
-    },
     toggleMinimize() {
       this.minimized = !this.minimized
     },
   },
 }
 </script>
-<style>
+
+<style scoped>
 .videocall {
   position: fixed;
   right: 0;
@@ -103,5 +82,12 @@ export default {
   position: absolute;
   margin-bottom: -100px;
   z-index: 100000000;
+}
+.jitsi-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #fff;
 }
 </style>

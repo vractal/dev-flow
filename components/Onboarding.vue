@@ -1,194 +1,139 @@
 <template>
   <div
-    v-if="!hasOrganization || !hasMatrixAccount"
-    class="onboarding-overlay d-flex justify-content-center align-items-center"
+    v-if="showOnboarding"
+    class="onboarding-overlay"
   >
     <div class="onboarding-content">
-      <b-spinner v-if="loading" />
+      <div v-if="loading" class="spinner-container">
+        <ProgressSpinner />
+      </div>
       <div v-else-if="showFirstScreen">
         <h1>Bem vinda(o) ao DevFlow</h1>
         <p>Para começar, vamos configurar rapidamente sua conta.</p>
-        <b-button block variant="success" @click="showFirstScreen = false"
-          >Continuar</b-button
+        <button
+          class="btn btn-primary w-100"
+          @click="showFirstScreen = false"
         >
+          Continuar
+        </button>
       </div>
-      <div
-        v-else-if="!hasMatrixAccount"
-        class="d-flex flex-column justify-content-center align-items-center"
-      >
-        <a href="https://matrix.org" target="_blank" rel="noreferrer noopener">
-          <img
-            class="matrix-logo"
-            src="~/assets/img/made-for-matrix-inverted.png"
-          />
-        </a>
-        <p>
-          As comunicações em tempo real do DevFlow são feitas através do
-          protocolo Matrix.
-        </p>
-        <p>
-          Você pode conectar uma conta existente, e acessar as conversas aqui
-          também através dos clientes matrix que costuma usar.
-        </p>
-
-        <b-input v-model="matrixForm.login" class="m-2" placeholder="Login" />
-        <b-input
-          v-model="matrixForm.password"
-          class="m-2"
-          type="password"
-          placeholder="Senha"
-        />
-        <b-button
-          block
-          class="m-2"
-          variant="primary"
-          @click="activateChat(true)"
-        >
-          <b-spinner v-if="loading" />
-          <span v-else>Conectar</span>
-        </b-button>
-        <p class="text-muted m-2 align-center">
-          Ou se preferir, apenas clique em "Continuar" abaixo e criaremos uma
-          nova conta para você automáticamente
-        </p>
-        <b-button
-          block
-          class="m-2"
-          variant="primary"
-          @click="registerMatrixUser(true)"
-        >
-          <b-spinner v-if="loading" />
-          <span v-else>Continuar</span>
-        </b-button>
-      </div>
-      <div
-        v-else-if="!hasOrganization"
-        class="d-flex flex-column justify-content-center"
-      >
+      <div v-else>
         <h1>Essa é sua primeira vez no DevFlow</h1>
-
         <p>Para começar, você precisa estar em uma organização.</p>
         <div>
-          <b-input
+          <input
             v-model="newOrganization.name"
-            class="mt-3"
+            type="text"
+            class="form-control mt-3"
             placeholder="Nome da Organização"
           />
-          <b-input
+          <input
             v-model="newOrganization.description"
-            class="mt-3"
+            type="text"
+            class="form-control mt-3"
             placeholder="Descrição"
           />
-          <b-btn
-            class="my-3"
-            variant="success"
-            block
+          <button
+            class="btn btn-primary w-100 mt-3"
             @click="createOrganization"
-            >Criar Organização</b-btn
           >
-          <!-- <small
-            >Ou também pode adicionar o ID de uma organização para entrar</small
-          >
-          <b-input
-            v-model="addOrganizationId"
-            class="my-3"
-            placeholder="ID da Organização"
-          />
-          <b-button variant="success" block @click="joinOrganization">
-            Adicionar
-          </b-button> -->
+            Criar Organização
+          </button>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      showFirstScreen: true,
-      loading: false,
-      matrixForm: {
-        login: '',
-        password: '',
-      },
-      newOrganization: { name: '', description: '' },
-      addOrganizationId: '',
-    }
-  },
-  computed: {
-    hasMatrixAccount() {
-      return this.$auth.user.matrixId && this.$auth.user.matrixAccessToken
-    },
-    hasOrganization() {
-      return (
-        this.$store.state.activeOrganization ||
-        this.$auth.user?.organizations?.length > 0
-      )
-    },
-  },
-  methods: {
-    async registerMatrixUser() {
-      this.loading = true
-      await this.$matrix.registerUser({ authenticatedAxios: this.$axios })
-      await this.$auth.fetchUser()
-      this.loading = false
-    },
-    async activateChat() {
-      this.loading = true
-      await this.$matrix.loginExistentUser(
-        this.matrixForm.login,
-        this.matrixForm.password,
-        this.$axios
-      )
-      await this.$auth.fetchUser()
-      this.loading = false
-    },
-    async createOrganization() {
-      this.loading = true
-      const organization = await this.$axios.$post('/api/organizations/new', {
-        name: this.newOrganization.name,
-        description: this.newOrganization.description,
-      })
-      this.$store.dispatch('setActiveOrganization', organization)
-      await this.$auth.fetchUser()
-      this.loading = false
-    },
-    async joinOrganization() {
-      this.loading = true
+<script setup>
+import { useMainStore } from '~/stores/main'
 
-      await this.$axios.$post(
-        `/api/organizations/${this.addOrganizationId}/join`
-      )
-      await this.$auth.fetchUser()
-      this.loading = false
-    },
-  },
+const { user, getAuthHeader, initAuth } = useAuth()
+const mainStore = useMainStore()
+
+const showFirstScreen = ref(true)
+const loading = ref(false)
+const newOrganization = ref({ name: '', description: '' })
+
+// Check if user has an organization
+const hasOrganization = computed(() => {
+  return (
+    mainStore.organization !== null ||
+    (user.value?.organizations && user.value.organizations.length > 0)
+  )
+})
+
+// Only show onboarding if user is logged in but has no organization
+const showOnboarding = computed(() => {
+  return user.value && !hasOrganization.value
+})
+
+async function createOrganization() {
+  loading.value = true
+  try {
+    const organization = await $fetch('/api/organizations/new', {
+      method: 'POST',
+      headers: getAuthHeader(),
+      body: {
+        name: newOrganization.value.name,
+        description: newOrganization.value.description,
+      },
+    })
+
+    // Update store with new organization
+    await mainStore.setActiveOrganization(organization)
+
+    // Refresh user data to get updated organizations list
+    await initAuth()
+  } catch (error) {
+    console.error('Error creating organization:', error)
+  }
+  loading.value = false
 }
 </script>
 
-<style>
+<style scoped>
 .onboarding-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 2;
-  background-color: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
+
 .onboarding-content {
-  border: 1px solid green;
+  border: 1px solid var(--app-primary);
   border-radius: 6px;
-  max-height: 70%;
-  padding: 26px;
-  background-color: rgb(45, 45, 45);
-  z-index: 9999 !important;
+  max-width: 400px;
+  width: 90%;
+  padding: 2rem;
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-secondary);
 }
-.matrix-logo {
-  max-width: 260px;
-  height: auto;
-  margin: 16px;
+
+.onboarding-content h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--app-text-secondary);
+}
+
+.onboarding-content p {
+  color: var(--app-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.w-100 {
+  width: 100%;
 }
 </style>

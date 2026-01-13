@@ -6,21 +6,21 @@
         :class="['mode-tab', { active: mode === 'timer' }]"
         @click="mode = 'timer'"
       >
-        <b-icon icon="clock"></b-icon>
+        <i class="pi pi-clock" />
         <span>Timer</span>
       </button>
       <button
         :class="['mode-tab', { active: mode === 'manual' }]"
         @click="mode = 'manual'"
       >
-        <b-icon icon="pencil-square"></b-icon>
+        <i class="pi pi-pencil" />
         <span>Manual</span>
       </button>
       <button
         :class="['mode-tab', { active: mode === 'calendar' }]"
         @click="mode = 'calendar'"
       >
-        <b-icon icon="calendar3"></b-icon>
+        <i class="pi pi-calendar" />
       </button>
     </div>
 
@@ -33,16 +33,15 @@
     <div v-else class="timer-content">
       <!-- Main input row -->
       <div class="input-row">
-        <!-- Input field -->
         <div class="input-container">
           <input
             ref="inputRef"
             v-model="inputValue"
             type="text"
-            class="main-input"
+            :class="['main-input', { tracking: isTracking && mode === 'timer' }]"
             :placeholder="
               mode === 'timer'
-                ? 'No que você está trabalhando? Use @projeto !card #tag'
+                ? 'No que voce esta trabalhando? Use @projeto !card #tag'
                 : 'Descreva a atividade... Use @projeto !card #tag'
             "
             @input="handleInput"
@@ -54,19 +53,13 @@
 
           <!-- Suggestions dropdown -->
           <div
-            v-if="
-              showSuggestions &&
-              (filteredSuggestions.length > 0 || canCreateNew)
-            "
+            v-if="showSuggestions && (filteredSuggestions.length > 0 || canCreateNew)"
             class="suggestions-dropdown"
           >
             <button
               v-for="(item, index) in filteredSuggestions"
               :key="item.id || item._id"
-              :class="[
-                'suggestion-item',
-                { highlighted: highlightedIndex === index },
-              ]"
+              :class="['suggestion-item', { highlighted: highlightedIndex === index }]"
               @mousedown.prevent="selectSuggestion(item)"
               @mouseenter="highlightedIndex = index"
             >
@@ -74,26 +67,18 @@
                 v-if="suggestionType === 'project'"
                 class="project-dot"
                 :style="{ backgroundColor: item.color || '#02d35f' }"
-              ></span>
-              <span v-else-if="suggestionType === 'card'" class="card-icon"
-                >!</span
-              >
+              />
+              <span v-else-if="suggestionType === 'card'" class="card-icon">!</span>
               <span v-else class="tag-icon">#</span>
               <span>{{ item.name }}</span>
-              <span v-if="item.projectName" class="suggestion-project-name"
-                >({{ item.projectName }})</span
-              >
+              <span v-if="item.projectName" class="suggestion-project-name">
+                ({{ item.projectName }})
+              </span>
             </button>
 
-            <!-- Create new tag -->
             <button
               v-if="canCreateNew && suggestionType === 'tag'"
-              :class="[
-                'suggestion-item create-new',
-                {
-                  highlighted: highlightedIndex === filteredSuggestions.length,
-                },
-              ]"
+              :class="['suggestion-item create-new', { highlighted: highlightedIndex === filteredSuggestions.length }]"
               @mousedown.prevent="createNewTag"
             >
               <span class="create-icon">+</span>
@@ -102,9 +87,9 @@
           </div>
         </div>
 
-        <!-- Timer display and controls (Timer mode) -->
+        <!-- Timer display and controls -->
         <template v-if="mode === 'timer'">
-          <div class="timer-display">{{ formattedTime }}</div>
+          <div :class="['timer-display', { active: isTracking }]">{{ formattedTime }}</div>
           <div class="timer-actions">
             <button
               v-if="!isTracking"
@@ -112,10 +97,10 @@
               :disabled="!canStart"
               @click="startTimer"
             >
-              <b-icon icon="play-fill"></b-icon>
+              <i class="pi pi-play" />
             </button>
             <button v-else class="btn-stop" @click="stopTimer">
-              <b-icon icon="stop-fill"></b-icon>
+              <i class="pi pi-stop" />
             </button>
           </div>
         </template>
@@ -131,8 +116,7 @@
               class="duration-digit"
               @focus="$event.target.select()"
               @keydown="onDurationKeydown($event, 'hours')"
-            /><span class="duration-separator">:</span
-            ><input
+            /><span class="duration-separator">:</span><input
               ref="minutesInput"
               v-model="minutesDisplay"
               type="text"
@@ -140,15 +124,6 @@
               class="duration-digit"
               @focus="$event.target.select()"
               @keydown="onDurationKeydown($event, 'minutes')"
-            /><span class="duration-separator">:</span
-            ><input
-              ref="secondsInput"
-              v-model="secondsDisplay"
-              type="text"
-              maxlength="2"
-              class="duration-digit"
-              @focus="$event.target.select()"
-              @keydown="onDurationKeydown($event, 'seconds')"
             />
           </div>
           <button
@@ -183,7 +158,7 @@
 
       <!-- Project, Card, Tags row -->
       <div class="metadata-row">
-        <!-- Project input with autocomplete -->
+        <!-- Project input -->
         <div class="autocomplete-field">
           <label class="field-label">
             <span class="label-icon">@</span>
@@ -206,7 +181,7 @@
                 type="button"
                 @mousedown.prevent="clearProject"
               >
-                ×
+                x
               </button>
             </div>
             <div
@@ -222,14 +197,14 @@
                 <span
                   class="project-dot"
                   :style="{ backgroundColor: project.color || '#02d35f' }"
-                ></span>
+                />
                 {{ project.name }}
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Card input with autocomplete -->
+        <!-- Card input -->
         <div class="autocomplete-field">
           <label class="field-label">
             <span class="label-icon card">!</span>
@@ -252,7 +227,7 @@
                 type="button"
                 @mousedown.prevent="clearCard"
               >
-                ×
+                x
               </button>
             </div>
             <div
@@ -285,9 +260,7 @@
                 class="tag-chip"
               >
                 {{ tag }}
-                <button class="tag-remove" @click="removeTagByIndex(index)">
-                  ×
-                </button>
+                <button class="tag-remove" @click="removeTagByIndex(index)">x</button>
               </span>
               <input
                 v-model="currentTagInput"
@@ -321,899 +294,811 @@
   </div>
 </template>
 
-<script>
-import { mapGetters, mapActions } from 'vuex'
-import TimelineView from './TimelineView.vue'
+<script setup>
+import { useTimeStore } from '~/stores/time'
+import { useMainStore } from '~/stores/main'
 
-export default {
-  name: 'CompactTimerInput',
-  components: {
-    TimelineView,
-  },
-  data() {
-    return {
-      mode: 'timer', // 'timer', 'manual', 'calendar'
-      inputValue: '',
-      inputRef: null,
-      showSuggestions: false,
-      suggestionType: null, // 'project' or 'tag'
-      suggestionQuery: '',
-      highlightedIndex: -1,
-      cursorPosition: 0,
-      showProjectDropdown: false,
-      showCardDropdown: false,
-      showTagDropdown: false,
-      projectSearchQuery: '',
-      tagSearchQuery: '',
-      cardSearchQuery: '',
-      selectedProjectId: null,
-      selectedCardId: null,
-      tagsArray: [],
-      currentTagInput: '',
-      // Timer
-      now: Date.now(),
-      timerInterval: null,
-      // Manual mode
-      manualDate: new Date().toISOString().split('T')[0],
-      manualStartTime: new Date().toTimeString().slice(0, 5),
-      manualEndTime: '',
-      manualDurationHours: 0,
-      manualDurationMinutes: 0,
-      manualDurationSeconds: 0,
-      hoursDisplay: '00',
-      minutesDisplay: '00',
-      secondsDisplay: '00',
-      saving: false,
+const emit = defineEmits(['create-tag'])
+
+const { user } = useAuth()
+const timeStore = useTimeStore()
+const mainStore = useMainStore()
+
+const inputRef = ref(null)
+const hoursInput = ref(null)
+const minutesInput = ref(null)
+
+const mode = ref('timer')
+const inputValue = ref('')
+const showSuggestions = ref(false)
+const suggestionType = ref(null)
+const suggestionQuery = ref('')
+const highlightedIndex = ref(-1)
+const cursorPosition = ref(0)
+
+const showProjectDropdown = ref(false)
+const showCardDropdown = ref(false)
+const showTagDropdown = ref(false)
+const projectSearchQuery = ref('')
+const cardSearchQuery = ref('')
+const selectedProjectId = ref(null)
+const selectedCardId = ref(null)
+const tagsArray = ref([])
+const currentTagInput = ref('')
+
+const now = ref(Date.now())
+let timerInterval = null
+
+const manualDate = ref(new Date().toISOString().split('T')[0])
+const manualStartTime = ref('08:00')
+const manualEndTime = ref('')
+
+// Calculate first available time slot after 8am
+function calculateNextAvailableSlot() {
+  const today = new Date().toISOString().split('T')[0]
+  const entries = timeStore.entries || []
+
+  // Get today's entries with valid times
+  const todayEntries = entries
+    .filter(e => {
+      if (!e.startTime || !e.endTime) return false
+      const entryDate = new Date(e.startTime).toISOString().split('T')[0]
+      return entryDate === today
+    })
+    .map(e => ({
+      start: new Date(e.startTime),
+      end: new Date(e.endTime)
+    }))
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+
+  // Start at 8am
+  const baseDate = new Date(today + 'T08:00:00')
+  let candidateTime = baseDate.getTime()
+  const now = Date.now()
+
+  // If it's already past 8am, we could start from current time,
+  // but user wants to fill gaps, so we start from 8am
+
+  // Check each entry and find the first gap
+  for (const entry of todayEntries) {
+    const entryStart = entry.start.getTime()
+    const entryEnd = entry.end.getTime()
+
+    if (candidateTime < entryStart) {
+      // There's a gap before this entry
+      break
+    } else if (candidateTime >= entryStart && candidateTime < entryEnd) {
+      // Candidate overlaps with this entry, move to end of entry
+      candidateTime = entryEnd
     }
-  },
-  computed: {
-    ...mapGetters(['cardsByProject']),
-    allProjects() {
-      return this.$store.state.projects || []
-    },
-    cardsForSelectedProject() {
-      if (!this.selectedProjectId) return []
-      // Filter cards locally instead of using Vuex getter
-      return this.allCards.filter((c) => {
-        const cardProjectId =
-          c.project && c.project._id ? c.project._id : c.project
-        return cardProjectId === this.selectedProjectId
-      })
-    },
-    filteredProjectsForDropdown() {
-      const query = this.projectSearchQuery.toLowerCase().trim()
-      if (!this.allProjects || !this.allProjects.length) return []
-      return this.allProjects
-        .filter((p) => !query || p.name.toLowerCase().includes(query))
-        .slice(0, 10)
-    },
-    filteredCardsForDropdown() {
-      const query = this.cardSearchQuery.toLowerCase().trim()
-      // Use project-filtered cards if project selected, otherwise all cards
-      const cards = this.selectedProjectId
-        ? this.cardsForSelectedProject
-        : this.allCards
-      if (!cards || !cards.length) return []
-      return cards
-        .filter((c) => !query || c.title.toLowerCase().includes(query))
-        .slice(0, 8)
-    },
-    filteredTagSuggestions() {
-      const query = this.currentTagInput.toLowerCase().trim()
-      if (!query) return this.existingTags.slice(0, 6)
-      return this.existingTags
-        .filter(
-          (t) => t.toLowerCase().includes(query) && !this.tagsArray.includes(t)
-        )
-        .slice(0, 6)
-    },
-    selectedCard() {
-      if (!this.selectedCardId) return null
-      return this.cardsForSelectedProject.find(
-        (c) => c._id === this.selectedCardId
-      )
-    },
-    // Tags are stored as string arrays on time entries, gather existing ones
-    existingTags() {
-      const entries = this.$store.state.time?.entries || []
-      const tagSet = new Set()
-      entries.forEach((e) => {
-        if (e.tags && Array.isArray(e.tags)) {
-          e.tags.forEach((t) => tagSet.add(t))
-        }
-      })
-      return Array.from(tagSet)
-    },
-    filteredExistingTags() {
-      const query = this.tagSearchQuery.toLowerCase().trim()
-      return this.existingTags
-        .filter((t) => !query || t.toLowerCase().includes(query))
-        .slice(0, 8)
-    },
-    canCreateTagFromDropdown() {
-      const query = this.tagSearchQuery.trim()
-      if (!query) return false
-      return !this.existingTags.some(
-        (t) => t.toLowerCase() === query.toLowerCase()
-      )
-    },
-    allTags() {
-      // Compatibility - not used anymore but kept for reference
-      return []
-    },
-    isTracking() {
-      return this.$store.state.time?.activeEntry !== null
-    },
-    elapsedSeconds() {
-      // Use getter which calculates from activeEntry, trigger reactivity with now
-      // eslint-disable-next-line no-unused-expressions
-      this.now
-      return this.$store.getters['time/elapsedTime'] || 0
-    },
-    formattedTime() {
-      const hours = Math.floor(this.elapsedSeconds / 3600)
-      const minutes = Math.floor((this.elapsedSeconds % 3600) / 60)
-      const seconds = this.elapsedSeconds % 60
-      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(
-        2,
-        '0'
-      )}:${String(seconds).padStart(2, '0')}`
-    },
-    // Parse input for @project and #tag tokens
-    parsedInput() {
-      const text = this.inputValue
-      const tokens = []
-      let i = 0
-      let currentText = ''
-      let currentTextStart = 0
+  }
 
-      while (i < text.length) {
-        const char = text[i]
+  // Convert to time string
+  const resultDate = new Date(candidateTime)
+  const hours = String(resultDate.getHours()).padStart(2, '0')
+  const minutes = String(resultDate.getMinutes()).padStart(2, '0')
 
-        if (char === '#' || char === '@') {
-          if (currentText) {
-            tokens.push({
-              type: 'text',
-              value: currentText,
-              start: currentTextStart,
-              end: i,
-            })
-            currentText = ''
-          }
-
-          const tokenStart = i
-          const tokenType = char === '#' ? 'tag' : 'project'
-          i++
-          let tokenValue = ''
-
-          while (
-            i < text.length &&
-            text[i] !== ' ' &&
-            text[i] !== '#' &&
-            text[i] !== '@'
-          ) {
-            tokenValue += text[i]
-            i++
-          }
-
-          if (tokenValue) {
-            const isValid =
-              tokenType === 'tag'
-                ? this.allTags.some(
-                    (t) => t.name.toLowerCase() === tokenValue.toLowerCase()
-                  )
-                : this.allProjects.some(
-                    (p) => p.name.toLowerCase() === tokenValue.toLowerCase()
-                  )
-
-            tokens.push({
-              type: isValid ? tokenType : `${tokenType}-pending`,
-              value: tokenValue,
-              start: tokenStart,
-              end: i,
-            })
-          } else {
-            tokens.push({
-              type: `${tokenType}-pending`,
-              value: '',
-              start: tokenStart,
-              end: i,
-            })
-          }
-
-          currentTextStart = i
-        } else {
-          if (!currentText) currentTextStart = i
-          currentText += char
-          i++
-        }
-      }
-
-      if (currentText) {
-        tokens.push({
-          type: 'text',
-          value: currentText,
-          start: currentTextStart,
-          end: i,
-        })
-      }
-
-      return tokens
-    },
-    description() {
-      return this.parsedInput
-        .filter((t) => t.type === 'text')
-        .map((t) => t.value)
-        .join('')
-        .trim()
-    },
-    selectedProject() {
-      if (!this.selectedProjectId) return null
-      return this.allProjects.find((p) => p._id === this.selectedProjectId)
-    },
-    selectedTags() {
-      return this.selectedTagNames.map((name) => ({ name, _id: name }))
-    },
-    allCards() {
-      return this.$store.state.cards || []
-    },
-    cardsForSuggestions() {
-      // If a project is selected, filter cards by that project
-      if (this.selectedProjectId) {
-        return this.allCards.filter((c) => {
-          const cardProjectId =
-            c.project && c.project._id ? c.project._id : c.project
-          return cardProjectId === this.selectedProjectId
-        })
-      }
-      // Otherwise, show all cards
-      return this.allCards
-    },
-    filteredSuggestions() {
-      if (this.suggestionType === 'project') {
-        const query = this.suggestionQuery.toLowerCase()
-        return this.allProjects
-          .filter((p) => !query || p.name.toLowerCase().includes(query))
-          .slice(0, 6)
-      } else if (this.suggestionType === 'card') {
-        const query = this.suggestionQuery.toLowerCase()
-        return this.cardsForSuggestions
-          .filter((c) => !query || c.title.toLowerCase().includes(query))
-          .map((c) => {
-            // Get project name for display when no project is selected
-            let projectName = null
-            if (!this.selectedProjectId && c.project) {
-              const projectId = c.project._id || c.project
-              const project = this.allProjects.find((p) => p._id === projectId)
-              projectName = project ? project.name : null
-            }
-            return { ...c, name: c.title, projectName }
-          })
-          .slice(0, 6)
-      } else if (this.suggestionType === 'tag') {
-        const query = this.suggestionQuery.toLowerCase()
-        return this.existingTags
-          .filter((t) => !query || t.toLowerCase().includes(query))
-          .map((t) => ({ name: t, _id: t }))
-          .slice(0, 6)
-      }
-      return []
-    },
-    canCreateNew() {
-      if (this.suggestionType !== 'tag') return false
-      const query = this.suggestionQuery.trim().toLowerCase()
-      if (!query) return false
-      return !this.existingTags.some((t) => t.toLowerCase() === query)
-    },
-    canStart() {
-      return this.description.length > 0
-    },
-    isManualValid() {
-      return (
-        this.description.trim().length > 0 &&
-        this.manualDate &&
-        this.manualStartTime &&
-        this.manualEndTime
-      )
-    },
-    formattedHours() {
-      return String(this.manualDurationHours || 0).padStart(2, '0')
-    },
-    formattedMinutes() {
-      return String(this.manualDurationMinutes || 0).padStart(2, '0')
-    },
-    formattedSeconds() {
-      return String(this.manualDurationSeconds || 0).padStart(2, '0')
-    },
-  },
-  watch: {
-    manualStartTime() {
-      this.updateDurationFromTimes()
-    },
-    manualEndTime() {
-      this.updateDurationFromTimes()
-    },
-    manualDurationHours(val) {
-      this.hoursDisplay = String(val || 0).padStart(2, '0')
-    },
-    manualDurationMinutes(val) {
-      this.minutesDisplay = String(val || 0).padStart(2, '0')
-    },
-    manualDurationSeconds(val) {
-      this.secondsDisplay = String(val || 0).padStart(2, '0')
-    },
-    hoursDisplay(val) {
-      const num = parseInt(val.replace(/\D/g, ''), 10) || 0
-      if (this.manualDurationHours !== num) {
-        this.manualDurationHours = num
-        this.updateEndTimeFromDuration()
-      }
-      // Auto-advance after typing 2 digits
-      if (val.replace(/\D/g, '').length >= 2) {
-        this.$nextTick(() => {
-          if (this.$refs.minutesInput) {
-            this.$refs.minutesInput.focus()
-            this.$refs.minutesInput.select()
-          }
-        })
-      }
-    },
-    minutesDisplay(val) {
-      let num = parseInt(val.replace(/\D/g, ''), 10) || 0
-      if (num > 59) num = 59
-      if (this.manualDurationMinutes !== num) {
-        this.manualDurationMinutes = num
-        this.updateEndTimeFromDuration()
-      }
-      // Auto-advance after typing 2 digits or if first digit > 5
-      const digits = val.replace(/\D/g, '')
-      if (
-        digits.length >= 2 ||
-        (digits.length === 1 && parseInt(digits, 10) > 5)
-      ) {
-        this.$nextTick(() => {
-          if (this.$refs.secondsInput) {
-            this.$refs.secondsInput.focus()
-            this.$refs.secondsInput.select()
-          }
-        })
-      }
-    },
-    secondsDisplay(val) {
-      let num = parseInt(val.replace(/\D/g, ''), 10) || 0
-      if (num > 59) num = 59
-      if (this.manualDurationSeconds !== num) {
-        this.manualDurationSeconds = num
-        this.updateEndTimeFromDuration()
-      }
-    },
-  },
-  async mounted() {
-    // Ensure organization is set first
-    if (!this.$store.state.organization) {
-      await this.$store.dispatch('activateDefaultOrganization')
-    }
-    // Load projects and cards
-    try {
-      await this.$store.dispatch('loadProjects')
-      await this.$store.dispatch('loadCards')
-      await this.$store.dispatch('time/fetchEntries')
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error('Error loading data:', e)
-    }
-
-    // Close dropdowns when clicking outside
-    document.addEventListener('click', this.handleDocumentClick)
-
-    // Start timer for elapsed time display
-    this.timerInterval = setInterval(() => {
-      this.now = Date.now()
-    }, 1000)
-  },
-  beforeDestroy() {
-    document.removeEventListener('click', this.handleDocumentClick)
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval)
-    }
-  },
-  methods: {
-    ...mapActions(['loadCards']),
-    handleDocumentClick(e) {
-      // Close dropdowns when clicking outside
-      const target = e.target
-      if (!this.$el.contains(target)) {
-        this.showProjectDropdown = false
-        this.showCardDropdown = false
-        this.showTagDropdown = false
-      }
-    },
-    handleProjectBlur() {
-      setTimeout(() => {
-        this.showProjectDropdown = false
-      }, 150)
-    },
-    handleCardBlur() {
-      setTimeout(() => {
-        this.showCardDropdown = false
-      }, 150)
-    },
-    handleProjectInput() {
-      this.showProjectDropdown = true
-      // If user clears the input manually, clear the selection
-      if (!this.projectSearchQuery.trim()) {
-        this.selectedProjectId = null
-        this.selectedCardId = null
-        this.cardSearchQuery = ''
-      }
-    },
-    handleCardInput() {
-      this.showCardDropdown = true
-      // If user clears the input manually, clear the selection
-      if (!this.cardSearchQuery.trim()) {
-        this.selectedCardId = null
-      }
-    },
-    clearProject() {
-      this.selectedProjectId = null
-      this.projectSearchQuery = ''
-      this.selectedCardId = null
-      this.cardSearchQuery = ''
-    },
-    clearCard() {
-      this.selectedCardId = null
-      this.cardSearchQuery = ''
-    },
-    selectProject(project) {
-      this.selectedProjectId = project._id
-      this.projectSearchQuery = project.name
-      this.showProjectDropdown = false
-      // Clear card when project changes
-      this.selectedCardId = null
-      this.cardSearchQuery = ''
-      // Cards are filtered locally via computed properties, no need to reload
-    },
-    selectCard(card) {
-      this.selectedCardId = card._id
-      this.cardSearchQuery = card.title
-      this.showCardDropdown = false
-      // Auto-select the card's project if not already selected
-      const cardProjectId =
-        card.project && card.project._id ? card.project._id : card.project
-      if (cardProjectId && !this.selectedProjectId) {
-        this.selectedProjectId = cardProjectId
-        // Find and set project name
-        const project = this.allProjects.find((p) => p._id === cardProjectId)
-        if (project) {
-          this.projectSearchQuery = project.name
-        }
-      }
-    },
-    addCurrentTag() {
-      const tag = this.currentTagInput.trim()
-      if (tag && !this.tagsArray.includes(tag)) {
-        this.tagsArray.push(tag)
-      }
-      this.currentTagInput = ''
-    },
-    removeTagByIndex(index) {
-      this.tagsArray.splice(index, 1)
-    },
-    handleTagBackspace() {
-      if (!this.currentTagInput && this.tagsArray.length > 0) {
-        this.tagsArray.pop()
-      }
-    },
-    handleTagBlur() {
-      setTimeout(() => {
-        this.showTagDropdown = false
-      }, 150)
-    },
-    selectTagSuggestion(tag) {
-      if (!this.tagsArray.includes(tag)) {
-        this.tagsArray.push(tag)
-      }
-      this.currentTagInput = ''
-      this.showTagDropdown = false
-    },
-    handleInput(e) {
-      this.cursorPosition = e.target.selectionStart || 0
-      this.checkForSuggestions()
-    },
-    handleKeydown(e) {
-      const currentSuggestions = this.filteredSuggestions
-
-      if (
-        this.showSuggestions &&
-        (currentSuggestions.length > 0 || this.canCreateNew)
-      ) {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault()
-          const max = currentSuggestions.length + (this.canCreateNew ? 0 : -1)
-          this.highlightedIndex = Math.min(this.highlightedIndex + 1, max)
-          return
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault()
-          this.highlightedIndex = Math.max(this.highlightedIndex - 1, 0)
-          return
-        } else if (e.key === 'Enter' || e.key === 'Tab') {
-          e.preventDefault()
-          if (
-            this.highlightedIndex === currentSuggestions.length &&
-            this.canCreateNew
-          ) {
-            this.createNewTag()
-          } else if (
-            this.highlightedIndex >= 0 &&
-            this.highlightedIndex < currentSuggestions.length
-          ) {
-            this.selectSuggestion(currentSuggestions[this.highlightedIndex])
-          }
-          return
-        } else if (e.key === 'Escape') {
-          e.preventDefault()
-          this.showSuggestions = false
-          return
-        }
-      }
-
-      if (e.key === 'Enter' && !this.showSuggestions) {
-        e.preventDefault()
-        if (this.mode === 'timer') {
-          if (!this.isTracking) {
-            this.startTimer()
-          }
-        } else {
-          this.saveManualEntry()
-        }
-      }
-    },
-    handleClick() {
-      const target = this.$refs.inputRef
-      if (target) {
-        this.cursorPosition = target.selectionStart || 0
-        this.checkForSuggestions()
-      }
-    },
-    handleBlur() {
-      setTimeout(() => {
-        this.showSuggestions = false
-      }, 150)
-    },
-    checkForSuggestions() {
-      const pos = this.cursorPosition
-      const text = this.inputValue.substring(0, pos)
-
-      const lastAt = text.lastIndexOf('@')
-      const lastHash = text.lastIndexOf('#')
-      const lastExclaim = text.lastIndexOf('!')
-
-      // Find the most recent trigger character
-      const lastTrigger = Math.max(lastAt, lastHash, lastExclaim)
-
-      if (lastTrigger === -1) {
-        this.showSuggestions = false
-        this.suggestionType = null
-        this.suggestionQuery = ''
-        return
-      }
-
-      const query = text.substring(lastTrigger + 1)
-      if (query.includes(' ')) {
-        this.showSuggestions = false
-        this.suggestionType = null
-        this.suggestionQuery = ''
-        return
-      }
-
-      if (lastTrigger === lastAt) {
-        this.suggestionType = 'project'
-      } else if (lastTrigger === lastExclaim) {
-        this.suggestionType = 'card'
-      } else {
-        this.suggestionType = 'tag'
-      }
-
-      this.suggestionQuery = query
-      this.showSuggestions = true
-      this.highlightedIndex = 0
-    },
-    selectSuggestion(item) {
-      const pos = this.cursorPosition
-      const text = this.inputValue
-
-      const beforeCursor = text.substring(0, pos)
-      const lastSymbol = Math.max(
-        beforeCursor.lastIndexOf('@'),
-        beforeCursor.lastIndexOf('#'),
-        beforeCursor.lastIndexOf('!')
-      )
-
-      if (lastSymbol !== -1) {
-        const before = text.substring(0, lastSymbol + 1)
-        const afterCursor = text.substring(pos)
-        let afterTokenEnd = 0
-        while (
-          afterTokenEnd < afterCursor.length &&
-          afterCursor[afterTokenEnd] !== ' ' &&
-          afterCursor[afterTokenEnd] !== '@' &&
-          afterCursor[afterTokenEnd] !== '#' &&
-          afterCursor[afterTokenEnd] !== '!'
-        ) {
-          afterTokenEnd++
-        }
-        const after = afterCursor.substring(afterTokenEnd)
-
-        this.inputValue = before + item.name + ' ' + after.trimStart()
-
-        // Actually set the selected values based on suggestion type
-        if (this.suggestionType === 'project') {
-          this.selectedProjectId = item._id
-          this.projectSearchQuery = item.name
-          // Clear card when project changes
-          this.selectedCardId = null
-          this.cardSearchQuery = ''
-          // Cards are filtered locally via computed properties, no need to reload
-        } else if (this.suggestionType === 'card') {
-          this.selectedCardId = item._id
-          this.cardSearchQuery = item.title || item.name
-          // Auto-select the card's project if not already selected
-          const cardProjectId =
-            item.project && item.project._id ? item.project._id : item.project
-          if (cardProjectId && !this.selectedProjectId) {
-            this.selectedProjectId = cardProjectId
-            // Find and set project name
-            const project = this.allProjects.find(
-              (p) => p._id === cardProjectId
-            )
-            if (project) {
-              this.projectSearchQuery = project.name
-            }
-          }
-        } else if (this.suggestionType === 'tag') {
-          // Add tag to tagsArray if not already present
-          if (!this.tagsArray.includes(item.name)) {
-            this.tagsArray.push(item.name)
-          }
-        }
-
-        this.$nextTick(() => {
-          const newPos = before.length + item.name.length + 1
-          this.$refs.inputRef.setSelectionRange(newPos, newPos)
-          this.cursorPosition = newPos
-          this.$refs.inputRef.focus()
-        })
-      }
-
-      this.showSuggestions = false
-      this.highlightedIndex = -1
-    },
-    createNewTag() {
-      const name = this.suggestionQuery.trim()
-      if (!name) return
-
-      try {
-        // Emit event to parent to handle tag creation
-        this.$emit('create-tag', name)
-        // For now, just insert it
-        const tag = { name, _id: Date.now().toString() }
-        this.selectSuggestion(tag)
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to create tag:', e)
-      }
-    },
-    async selectProjectFromDropdown(project) {
-      if (project) {
-        this.selectedProjectId = project._id
-        // Clear card when project changes
-        this.selectedCardId = null
-        // Load cards for project using mapActions
-        await this.loadCards({ projectId: project._id })
-      } else {
-        this.selectedProjectId = null
-        this.selectedCardId = null
-      }
-      this.showProjectDropdown = false
-      this.projectSearchQuery = ''
-    },
-    selectCardFromDropdown(card) {
-      this.selectedCardId = card ? card._id : null
-      this.showCardDropdown = false
-      this.cardSearchQuery = ''
-    },
-    closeCardDropdown() {
-      this.showCardDropdown = false
-    },
-    toggleTagByName(tagName) {
-      const index = this.selectedTagNames.indexOf(tagName)
-      if (index >= 0) {
-        this.selectedTagNames.splice(index, 1)
-      } else {
-        this.selectedTagNames.push(tagName)
-      }
-    },
-    addTagFromInput() {
-      const name = this.tagSearchQuery.trim()
-      if (!name) return
-      if (!this.selectedTagNames.includes(name)) {
-        this.selectedTagNames.push(name)
-      }
-      this.tagSearchQuery = ''
-    },
-    removeTag(tag) {
-      const index = this.selectedTagNames.indexOf(tag.name)
-      if (index >= 0) {
-        this.selectedTagNames.splice(index, 1)
-      }
-    },
-    closeProjectDropdown() {
-      this.showProjectDropdown = false
-    },
-    closeTagDropdown() {
-      this.showTagDropdown = false
-    },
-    updateDurationFromTimes() {
-      if (!this.manualStartTime || !this.manualEndTime) return
-      const [startHours, startMinutes] = this.manualStartTime
-        .split(':')
-        .map(Number)
-      const [endHours, endMinutes] = this.manualEndTime.split(':').map(Number)
-      const startTotalSeconds = startHours * 3600 + startMinutes * 60
-      const endTotalSeconds = endHours * 3600 + endMinutes * 60
-      let durationSeconds = endTotalSeconds - startTotalSeconds
-      if (durationSeconds < 0) durationSeconds += 24 * 3600
-      this.manualDurationHours = Math.floor(durationSeconds / 3600)
-      this.manualDurationMinutes = Math.floor((durationSeconds % 3600) / 60)
-      this.manualDurationSeconds = durationSeconds % 60
-    },
-    updateEndTimeFromDuration() {
-      const [hours, minutes] = this.manualStartTime.split(':').map(Number)
-      const startSeconds = hours * 3600 + minutes * 60
-      const endSeconds =
-        startSeconds +
-        (this.manualDurationHours || 0) * 3600 +
-        (this.manualDurationMinutes || 0) * 60 +
-        (this.manualDurationSeconds || 0)
-      const endHours = Math.floor(endSeconds / 3600) % 24
-      const endMins = Math.floor((endSeconds % 3600) / 60)
-      this.manualEndTime = `${String(endHours).padStart(2, '0')}:${String(
-        endMins
-      ).padStart(2, '0')}`
-    },
-    onDurationKeydown(e, field) {
-      // Arrow up/down to increment/decrement
-      if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        if (field === 'hours') {
-          this.manualDurationHours = (this.manualDurationHours || 0) + 1
-        } else if (field === 'minutes') {
-          this.manualDurationMinutes =
-            ((this.manualDurationMinutes || 0) + 1) % 60
-        } else {
-          this.manualDurationSeconds =
-            ((this.manualDurationSeconds || 0) + 1) % 60
-        }
-        this.updateEndTimeFromDuration()
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        if (field === 'hours') {
-          this.manualDurationHours = Math.max(
-            0,
-            (this.manualDurationHours || 0) - 1
-          )
-        } else if (field === 'minutes') {
-          this.manualDurationMinutes =
-            (this.manualDurationMinutes || 0) > 0
-              ? this.manualDurationMinutes - 1
-              : 59
-        } else {
-          this.manualDurationSeconds =
-            (this.manualDurationSeconds || 0) > 0
-              ? this.manualDurationSeconds - 1
-              : 59
-        }
-        this.updateEndTimeFromDuration()
-      } else if (e.key === ':' || e.key === 'Tab') {
-        // Move to next field on colon or tab
-        if (field === 'hours') {
-          e.preventDefault()
-          this.$refs.minutesInput.focus()
-          this.$refs.minutesInput.select()
-        } else if (field === 'minutes' && e.key === ':') {
-          e.preventDefault()
-          this.$refs.secondsInput.focus()
-          this.$refs.secondsInput.select()
-        }
-      } else if (e.key === 'Backspace' && e.target.value === '') {
-        // Move to previous field on backspace when empty
-        if (field === 'seconds') {
-          this.$refs.minutesInput.focus()
-        } else if (field === 'minutes') {
-          this.$refs.hoursInput.focus()
-        }
-      }
-    },
-    async startTimer() {
-      if (!this.canStart) return
-      try {
-        await this.$store.dispatch('time/startTracking', {
-          description: this.description,
-          projectId: this.selectedProjectId || null,
-          cardId: this.selectedCardId || null,
-          tags: [...this.tagsArray],
-        })
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to start timer:', e)
-      }
-    },
-    async stopTimer() {
-      try {
-        await this.$store.dispatch('time/stopTracking')
-        this.inputValue = ''
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to stop timer:', e)
-      }
-    },
-    async saveManualEntry() {
-      if (!this.isManualValid || this.saving) return
-      this.saving = true
-      try {
-        const startDateTime = new Date(
-          `${this.manualDate}T${this.manualStartTime}`
-        )
-        const endDateTime = new Date(`${this.manualDate}T${this.manualEndTime}`)
-        await this.$store.dispatch('time/createEntry', {
-          startTime: startDateTime,
-          endTime: endDateTime,
-          description: this.description,
-          projectId: this.selectedProjectId || null,
-          cardId: this.selectedCardId || null,
-          userId: this.$store.state.auth?.user?._id || null,
-          tags: [...this.tagsArray],
-        })
-        // Reset
-        this.inputValue = ''
-        this.selectedProjectId = null
-        this.selectedCardId = null
-        this.projectSearchQuery = ''
-        this.cardSearchQuery = ''
-        this.tagsArray = []
-        this.currentTagInput = ''
-        this.manualDate = new Date().toISOString().split('T')[0]
-        this.manualStartTime = new Date().toTimeString().slice(0, 5)
-        this.manualEndTime = ''
-        this.manualDurationHours = 0
-        this.manualDurationMinutes = 0
-        this.manualDurationSeconds = 0
-        this.hoursDisplay = '00'
-        this.minutesDisplay = '00'
-        this.secondsDisplay = '00'
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to save manual entry:', e)
-      } finally {
-        this.saving = false
-      }
-    },
-  },
+  return `${hours}:${minutes}`
 }
+
+// Watch for mode changes to set smart defaults
+watch(mode, (newMode) => {
+  if (newMode === 'manual') {
+    manualDate.value = new Date().toISOString().split('T')[0]
+    manualStartTime.value = calculateNextAvailableSlot()
+    manualEndTime.value = ''
+    manualDurationHours.value = 0
+    manualDurationMinutes.value = 0
+    hoursDisplay.value = '00'
+    minutesDisplay.value = '00'
+  }
+})
+const manualDurationHours = ref(0)
+const manualDurationMinutes = ref(0)
+const hoursDisplay = ref('00')
+const minutesDisplay = ref('00')
+const saving = ref(false)
+
+const allProjects = computed(() => mainStore.projects || [])
+const allCards = computed(() => mainStore.cards || [])
+
+const cardsForSelectedProject = computed(() => {
+  if (!selectedProjectId.value) return []
+  return allCards.value.filter((c) => {
+    const cardProjectId = c.project?._id || c.project
+    return cardProjectId === selectedProjectId.value
+  })
+})
+
+const filteredProjectsForDropdown = computed(() => {
+  const query = projectSearchQuery.value.toLowerCase().trim()
+  return allProjects.value
+    .filter((p) => !query || p.name.toLowerCase().includes(query))
+    .slice(0, 10)
+})
+
+const filteredCardsForDropdown = computed(() => {
+  const query = cardSearchQuery.value.toLowerCase().trim()
+  const cards = selectedProjectId.value ? cardsForSelectedProject.value : allCards.value
+  return cards
+    .filter((c) => !query || c.title.toLowerCase().includes(query))
+    .slice(0, 8)
+})
+
+const existingTags = computed(() => {
+  const entries = timeStore.entries || []
+  const tagSet = new Set()
+  entries.forEach((e) => {
+    if (e.tags && Array.isArray(e.tags)) {
+      e.tags.forEach((t) => tagSet.add(t))
+    }
+  })
+  return Array.from(tagSet)
+})
+
+const filteredTagSuggestions = computed(() => {
+  const query = currentTagInput.value.toLowerCase().trim()
+  if (!query) return existingTags.value.slice(0, 6)
+  return existingTags.value
+    .filter((t) => t.toLowerCase().includes(query) && !tagsArray.value.includes(t))
+    .slice(0, 6)
+})
+
+const isTracking = computed(() => timeStore.isTracking)
+const activeEntry = computed(() => timeStore.activeEntry)
+
+// Calculate elapsed seconds directly from activeEntry.startTime
+const elapsedSeconds = computed(() => {
+  if (!activeEntry.value?.startTime) return 0
+  const start = new Date(activeEntry.value.startTime).getTime()
+  // Reference now.value to make this reactive to timer updates
+  const elapsed = Math.floor((now.value - start) / 1000)
+  return Math.max(0, elapsed)
+})
+
+const formattedTime = computed(() => {
+  const total = elapsedSeconds.value
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+})
+
+// Flag to prevent re-populating while user is editing
+const isUserEditing = ref(false)
+let updateDebounceTimer = null
+
+// Function to populate form from active entry
+function populateFromActiveEntry() {
+  const entry = activeEntry.value
+  if (!entry || entry.endTime || isUserEditing.value) return
+
+  // Populate form with active entry data
+  inputValue.value = entry.description || ''
+
+  // Set project
+  const projectId = entry.projectId?._id || entry.projectId
+  if (projectId) {
+    selectedProjectId.value = projectId
+    const project = allProjects.value.find((p) => p._id === projectId)
+    if (project) {
+      projectSearchQuery.value = project.name
+    }
+  } else {
+    selectedProjectId.value = null
+    projectSearchQuery.value = ''
+  }
+
+  // Set card
+  const cardId = entry.cardId?._id || entry.cardId
+  if (cardId) {
+    selectedCardId.value = cardId
+    const card = allCards.value.find((c) => c._id === cardId)
+    if (card) {
+      cardSearchQuery.value = card.title
+    }
+  } else {
+    selectedCardId.value = null
+    cardSearchQuery.value = ''
+  }
+
+  // Set tags
+  tagsArray.value = entry.tags ? [...entry.tags] : []
+}
+
+// Debounced function to update active entry (1 second debounce, single request for multiple changes)
+function updateActiveEntry() {
+  if (!activeEntry.value || activeEntry.value.endTime) return
+
+  // Clear any existing timer - this ensures only one request is made
+  // even if multiple fields change in quick succession
+  if (updateDebounceTimer) {
+    clearTimeout(updateDebounceTimer)
+    updateDebounceTimer = null
+  }
+
+  updateDebounceTimer = setTimeout(async () => {
+    if (!activeEntry.value) return
+
+    try {
+      await timeStore.updateEntry({
+        _id: activeEntry.value._id,
+        description: description.value,
+        projectId: selectedProjectId.value || null,
+        cardId: selectedCardId.value || null,
+        tags: [...tagsArray.value],
+      })
+    } catch (e) {
+      console.error('Failed to update active entry:', e)
+    } finally {
+      updateDebounceTimer = null
+    }
+  }, 1000)
+}
+
+// Watch for active entry changes and populate form
+watch(activeEntry, (newEntry, oldEntry) => {
+  // Only populate if it's a different entry or we're not editing
+  if (newEntry?._id !== oldEntry?._id) {
+    isUserEditing.value = false
+  }
+  populateFromActiveEntry()
+}, { immediate: true })
+
+// Also re-populate when projects/cards are loaded (in case they weren't available initially)
+watch([allProjects, allCards], () => {
+  if (activeEntry.value && !activeEntry.value.endTime && !isUserEditing.value) {
+    populateFromActiveEntry()
+  }
+})
+
+// Watch for user edits and update active entry
+watch(inputValue, () => {
+  if (isTracking.value) {
+    isUserEditing.value = true
+    updateActiveEntry()
+  }
+})
+
+watch(selectedProjectId, () => {
+  if (isTracking.value) {
+    isUserEditing.value = true
+    updateActiveEntry()
+  }
+})
+
+watch(selectedCardId, () => {
+  if (isTracking.value) {
+    isUserEditing.value = true
+    updateActiveEntry()
+  }
+})
+
+watch(tagsArray, () => {
+  if (isTracking.value) {
+    isUserEditing.value = true
+    updateActiveEntry()
+  }
+}, { deep: true })
+
+const description = computed(() => {
+  return inputValue.value
+    .replace(/@\S+/g, '')
+    .replace(/!\S+/g, '')
+    .replace(/#\S+/g, '')
+    .trim()
+})
+
+const filteredSuggestions = computed(() => {
+  if (suggestionType.value === 'project') {
+    const query = suggestionQuery.value.toLowerCase()
+    return allProjects.value
+      .filter((p) => !query || p.name.toLowerCase().includes(query))
+      .slice(0, 6)
+  } else if (suggestionType.value === 'card') {
+    const query = suggestionQuery.value.toLowerCase()
+    const cards = selectedProjectId.value ? cardsForSelectedProject.value : allCards.value
+    return cards
+      .filter((c) => !query || c.title.toLowerCase().includes(query))
+      .map((c) => {
+        let projectName = null
+        if (!selectedProjectId.value && c.project) {
+          const projectId = c.project._id || c.project
+          const project = allProjects.value.find((p) => p._id === projectId)
+          projectName = project ? project.name : null
+        }
+        return { ...c, name: c.title, projectName }
+      })
+      .slice(0, 6)
+  } else if (suggestionType.value === 'tag') {
+    const query = suggestionQuery.value.toLowerCase()
+    return existingTags.value
+      .filter((t) => !query || t.toLowerCase().includes(query))
+      .map((t) => ({ name: t, _id: t }))
+      .slice(0, 6)
+  }
+  return []
+})
+
+const canCreateNew = computed(() => {
+  if (suggestionType.value !== 'tag') return false
+  const query = suggestionQuery.value.trim().toLowerCase()
+  if (!query) return false
+  return !existingTags.value.some((t) => t.toLowerCase() === query)
+})
+
+const canStart = computed(() => description.value.length > 0 || isTracking.value)
+
+const isManualValid = computed(() =>
+  description.value.trim().length > 0 &&
+  manualDate.value &&
+  manualStartTime.value &&
+  manualEndTime.value
+)
+
+// Watchers
+watch(manualStartTime, () => updateDurationFromTimes())
+watch(manualEndTime, () => updateDurationFromTimes())
+watch(manualDurationHours, (val) => {
+  hoursDisplay.value = String(val || 0).padStart(2, '0')
+})
+watch(manualDurationMinutes, (val) => {
+  minutesDisplay.value = String(val || 0).padStart(2, '0')
+})
+watch(hoursDisplay, (val) => {
+  const num = parseInt(val.replace(/\D/g, ''), 10) || 0
+  if (manualDurationHours.value !== num) {
+    manualDurationHours.value = num
+    updateEndTimeFromDuration()
+  }
+  if (val.replace(/\D/g, '').length >= 2) {
+    nextTick(() => {
+      minutesInput.value?.focus()
+      minutesInput.value?.select()
+    })
+  }
+})
+watch(minutesDisplay, (val) => {
+  let num = parseInt(val.replace(/\D/g, ''), 10) || 0
+  if (num > 59) num = 59
+  if (manualDurationMinutes.value !== num) {
+    manualDurationMinutes.value = num
+    updateEndTimeFromDuration()
+  }
+})
+
+function handleProjectBlur() {
+  setTimeout(() => {
+    showProjectDropdown.value = false
+  }, 150)
+}
+
+function handleCardBlur() {
+  setTimeout(() => {
+    showCardDropdown.value = false
+  }, 150)
+}
+
+function handleTagBlur() {
+  setTimeout(() => {
+    showTagDropdown.value = false
+  }, 150)
+}
+
+function handleProjectInput() {
+  showProjectDropdown.value = true
+  if (!projectSearchQuery.value.trim()) {
+    selectedProjectId.value = null
+    selectedCardId.value = null
+    cardSearchQuery.value = ''
+  }
+}
+
+function handleCardInput() {
+  showCardDropdown.value = true
+  if (!cardSearchQuery.value.trim()) {
+    selectedCardId.value = null
+  }
+}
+
+function clearProject() {
+  selectedProjectId.value = null
+  projectSearchQuery.value = ''
+  selectedCardId.value = null
+  cardSearchQuery.value = ''
+}
+
+function clearCard() {
+  selectedCardId.value = null
+  cardSearchQuery.value = ''
+}
+
+function selectProject(project) {
+  selectedProjectId.value = project._id
+  projectSearchQuery.value = project.name
+  showProjectDropdown.value = false
+  selectedCardId.value = null
+  cardSearchQuery.value = ''
+}
+
+function selectCard(card) {
+  selectedCardId.value = card._id
+  cardSearchQuery.value = card.title
+  showCardDropdown.value = false
+  const cardProjectId = card.project?._id || card.project
+  if (cardProjectId && !selectedProjectId.value) {
+    selectedProjectId.value = cardProjectId
+    const project = allProjects.value.find((p) => p._id === cardProjectId)
+    if (project) {
+      projectSearchQuery.value = project.name
+    }
+  }
+}
+
+function addCurrentTag() {
+  const tag = currentTagInput.value.trim()
+  if (tag && !tagsArray.value.includes(tag)) {
+    tagsArray.value.push(tag)
+  }
+  currentTagInput.value = ''
+}
+
+function removeTagByIndex(index) {
+  tagsArray.value.splice(index, 1)
+}
+
+function handleTagBackspace() {
+  if (!currentTagInput.value && tagsArray.value.length > 0) {
+    tagsArray.value.pop()
+  }
+}
+
+function selectTagSuggestion(tag) {
+  if (!tagsArray.value.includes(tag)) {
+    tagsArray.value.push(tag)
+  }
+  currentTagInput.value = ''
+  showTagDropdown.value = false
+}
+
+function handleInput(e) {
+  cursorPosition.value = e.target.selectionStart || 0
+  checkForSuggestions()
+}
+
+function handleKeydown(e) {
+  const currentSuggestions = filteredSuggestions.value
+
+  if (showSuggestions.value && (currentSuggestions.length > 0 || canCreateNew.value)) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      const max = currentSuggestions.length + (canCreateNew.value ? 0 : -1)
+      highlightedIndex.value = Math.min(highlightedIndex.value + 1, max)
+      return
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      highlightedIndex.value = Math.max(highlightedIndex.value - 1, 0)
+      return
+    } else if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault()
+      if (highlightedIndex.value === currentSuggestions.length && canCreateNew.value) {
+        createNewTag()
+      } else if (highlightedIndex.value >= 0 && highlightedIndex.value < currentSuggestions.length) {
+        selectSuggestion(currentSuggestions[highlightedIndex.value])
+      }
+      return
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      showSuggestions.value = false
+      return
+    }
+  }
+
+  if (e.key === 'Enter' && !showSuggestions.value) {
+    e.preventDefault()
+    if (mode.value === 'timer') {
+      if (!isTracking.value) {
+        startTimer()
+      }
+    } else {
+      saveManualEntry()
+    }
+  }
+}
+
+function handleClick() {
+  const target = inputRef.value
+  if (target) {
+    cursorPosition.value = target.selectionStart || 0
+    checkForSuggestions()
+  }
+}
+
+function handleBlur() {
+  setTimeout(() => {
+    showSuggestions.value = false
+  }, 150)
+}
+
+function checkForSuggestions() {
+  const pos = cursorPosition.value
+  const text = inputValue.value.substring(0, pos)
+
+  const lastAt = text.lastIndexOf('@')
+  const lastHash = text.lastIndexOf('#')
+  const lastExclaim = text.lastIndexOf('!')
+
+  const lastTrigger = Math.max(lastAt, lastHash, lastExclaim)
+
+  if (lastTrigger === -1) {
+    showSuggestions.value = false
+    suggestionType.value = null
+    suggestionQuery.value = ''
+    return
+  }
+
+  const query = text.substring(lastTrigger + 1)
+  if (query.includes(' ')) {
+    showSuggestions.value = false
+    suggestionType.value = null
+    suggestionQuery.value = ''
+    return
+  }
+
+  if (lastTrigger === lastAt) {
+    suggestionType.value = 'project'
+  } else if (lastTrigger === lastExclaim) {
+    suggestionType.value = 'card'
+  } else {
+    suggestionType.value = 'tag'
+  }
+
+  suggestionQuery.value = query
+  showSuggestions.value = true
+  highlightedIndex.value = 0
+}
+
+function selectSuggestion(item) {
+  const pos = cursorPosition.value
+  const text = inputValue.value
+
+  const beforeCursor = text.substring(0, pos)
+  const lastSymbol = Math.max(
+    beforeCursor.lastIndexOf('@'),
+    beforeCursor.lastIndexOf('#'),
+    beforeCursor.lastIndexOf('!')
+  )
+
+  if (lastSymbol !== -1) {
+    const before = text.substring(0, lastSymbol + 1)
+    const afterCursor = text.substring(pos)
+    let afterTokenEnd = 0
+    while (
+      afterTokenEnd < afterCursor.length &&
+      afterCursor[afterTokenEnd] !== ' ' &&
+      afterCursor[afterTokenEnd] !== '@' &&
+      afterCursor[afterTokenEnd] !== '#' &&
+      afterCursor[afterTokenEnd] !== '!'
+    ) {
+      afterTokenEnd++
+    }
+    const after = afterCursor.substring(afterTokenEnd)
+
+    inputValue.value = before + item.name + ' ' + after.trimStart()
+
+    if (suggestionType.value === 'project') {
+      selectedProjectId.value = item._id
+      projectSearchQuery.value = item.name
+      selectedCardId.value = null
+      cardSearchQuery.value = ''
+    } else if (suggestionType.value === 'card') {
+      selectedCardId.value = item._id
+      cardSearchQuery.value = item.title || item.name
+      const cardProjectId = item.project?._id || item.project
+      if (cardProjectId && !selectedProjectId.value) {
+        selectedProjectId.value = cardProjectId
+        const project = allProjects.value.find((p) => p._id === cardProjectId)
+        if (project) {
+          projectSearchQuery.value = project.name
+        }
+      }
+    } else if (suggestionType.value === 'tag') {
+      if (!tagsArray.value.includes(item.name)) {
+        tagsArray.value.push(item.name)
+      }
+    }
+
+    nextTick(() => {
+      const newPos = before.length + item.name.length + 1
+      inputRef.value?.setSelectionRange(newPos, newPos)
+      cursorPosition.value = newPos
+      inputRef.value?.focus()
+    })
+  }
+
+  showSuggestions.value = false
+  highlightedIndex.value = -1
+}
+
+function createNewTag() {
+  const name = suggestionQuery.value.trim()
+  if (!name) return
+  emit('create-tag', name)
+  const tag = { name, _id: Date.now().toString() }
+  selectSuggestion(tag)
+}
+
+function updateDurationFromTimes() {
+  if (!manualStartTime.value || !manualEndTime.value) return
+  const [startHours, startMinutes] = manualStartTime.value.split(':').map(Number)
+  const [endHours, endMinutes] = manualEndTime.value.split(':').map(Number)
+  const startTotalMinutes = startHours * 60 + startMinutes
+  const endTotalMinutes = endHours * 60 + endMinutes
+  let durationMinutes = endTotalMinutes - startTotalMinutes
+  if (durationMinutes < 0) durationMinutes += 24 * 60
+  manualDurationHours.value = Math.floor(durationMinutes / 60)
+  manualDurationMinutes.value = durationMinutes % 60
+}
+
+function updateEndTimeFromDuration() {
+  const [hours, minutes] = manualStartTime.value.split(':').map(Number)
+  const startMinutes = hours * 60 + minutes
+  const endTotalMinutes =
+    startMinutes +
+    (manualDurationHours.value || 0) * 60 +
+    (manualDurationMinutes.value || 0)
+  const endHours = Math.floor(endTotalMinutes / 60) % 24
+  const endMins = endTotalMinutes % 60
+  manualEndTime.value = `${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}`
+}
+
+function onDurationKeydown(e, field) {
+  if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    if (field === 'hours') {
+      manualDurationHours.value = (manualDurationHours.value || 0) + 1
+    } else if (field === 'minutes') {
+      manualDurationMinutes.value = ((manualDurationMinutes.value || 0) + 1) % 60
+    }
+    updateEndTimeFromDuration()
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    if (field === 'hours') {
+      manualDurationHours.value = Math.max(0, (manualDurationHours.value || 0) - 1)
+    } else if (field === 'minutes') {
+      manualDurationMinutes.value =
+        (manualDurationMinutes.value || 0) > 0 ? manualDurationMinutes.value - 1 : 59
+    }
+    updateEndTimeFromDuration()
+  } else if (e.key === ':' || e.key === 'Tab') {
+    if (field === 'hours') {
+      e.preventDefault()
+      minutesInput.value?.focus()
+      minutesInput.value?.select()
+    }
+  } else if (e.key === 'Backspace' && e.target.value === '') {
+    if (field === 'minutes') {
+      hoursInput.value?.focus()
+    }
+  }
+}
+
+async function startTimer() {
+  if (!canStart.value) return
+  try {
+    await timeStore.startTracking({
+      description: description.value,
+      projectId: selectedProjectId.value || null,
+      cardId: selectedCardId.value || null,
+      organizationId: mainStore.organization?._id || null,
+      tags: [...tagsArray.value],
+      userId: user.value?._id,
+    })
+  } catch (e) {
+    console.error('Failed to start timer:', e)
+  }
+}
+
+async function stopTimer() {
+  try {
+    // Cancel any pending updates
+    if (updateDebounceTimer) {
+      clearTimeout(updateDebounceTimer)
+      updateDebounceTimer = null
+    }
+
+    await timeStore.stopTracking()
+
+    // Reset editing flag and clear form
+    isUserEditing.value = false
+    inputValue.value = ''
+    selectedProjectId.value = null
+    selectedCardId.value = null
+    projectSearchQuery.value = ''
+    cardSearchQuery.value = ''
+    tagsArray.value = []
+    currentTagInput.value = ''
+  } catch (e) {
+    console.error('Failed to stop timer:', e)
+  }
+}
+
+async function saveManualEntry() {
+  if (!isManualValid.value || saving.value) return
+  saving.value = true
+  try {
+    const startDateTime = new Date(`${manualDate.value}T${manualStartTime.value}`)
+    const endDateTime = new Date(`${manualDate.value}T${manualEndTime.value}`)
+    const orgId = mainStore.organization?._id
+    await timeStore.createEntry({
+      startTime: startDateTime,
+      endTime: endDateTime,
+      description: description.value,
+      projectId: selectedProjectId.value || null,
+      cardId: selectedCardId.value || null,
+      organizationId: orgId || null,
+      userId: user.value?._id || null,
+      tags: [...tagsArray.value],
+    })
+
+    // Refetch entries to include the new one
+    if (orgId) {
+      await timeStore.fetchEntries({ organizationId: orgId })
+    }
+
+    // Reset form but keep project/card for quick successive entries
+    inputValue.value = ''
+    tagsArray.value = []
+    currentTagInput.value = ''
+    manualDate.value = new Date().toISOString().split('T')[0]
+    // Recalculate start time for next entry (starts after the one we just saved)
+    manualStartTime.value = calculateNextAvailableSlot()
+    manualEndTime.value = ''
+    manualDurationHours.value = 0
+    manualDurationMinutes.value = 0
+    hoursDisplay.value = '00'
+    minutesDisplay.value = '00'
+  } catch (e) {
+    console.error('Failed to save manual entry:', e)
+  } finally {
+    saving.value = false
+  }
+}
+
+onMounted(async () => {
+  timerInterval = setInterval(() => {
+    now.value = Date.now()
+  }, 1000)
+  await mainStore.loadProjects()
+  await mainStore.loadCards()
+  // Note: entries are fetched by the parent page with organizationId filter
+})
+
+onUnmounted(() => {
+  if (timerInterval) {
+    clearInterval(timerInterval)
+  }
+  if (updateDebounceTimer) {
+    clearTimeout(updateDebounceTimer)
+  }
+})
 </script>
 
 <style scoped>
 .compact-timer-card {
-  background: #1a1d23;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--app-shadow-sm);
+  overflow: visible;
 }
 
-/* Mode tabs */
 .mode-tabs {
   display: flex;
-  background: #0d1117;
-  border-bottom: 1px solid #21262d;
+  background: var(--app-bg-primary);
+  border-bottom: 1px solid var(--app-border-color);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
 }
 
 .mode-tab {
@@ -1225,7 +1110,7 @@ export default {
   padding: 12px;
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -1233,26 +1118,20 @@ export default {
 }
 
 .mode-tab:hover {
-  background: #161b22;
-  color: #c9d1d9;
+  background: var(--app-bg-secondary);
+  color: var(--app-text-secondary);
 }
 
 .mode-tab.active {
-  background: #1a1d23;
-  color: #02d35f;
-  border-bottom: 2px solid #02d35f;
+  background: var(--app-bg-secondary);
+  color: var(--app-primary);
+  border-bottom: 2px solid var(--app-primary);
 }
 
-/* Content */
 .timer-content {
   padding: 20px;
 }
 
-.calendar-view {
-  /* No padding needed, TimelineView handles its own layout */
-}
-
-/* Input row */
 .input-row {
   display: flex;
   align-items: center;
@@ -1268,34 +1147,38 @@ export default {
 .main-input {
   width: 100%;
   padding: 12px 16px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 15px;
   transition: all 0.15s;
 }
 
 .main-input:focus {
   outline: none;
-  border-color: #02d35f;
-  background: #161b22;
+  border-color: var(--app-primary);
+  background: var(--app-bg-secondary);
+}
+
+.main-input.tracking {
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
 }
 
 .main-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
-/* Suggestions dropdown */
 .suggestions-dropdown {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: #161b22;
-  border: 1px solid #30363d;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--app-shadow-lg);
   z-index: 100;
   max-height: 240px;
   overflow-y: auto;
@@ -1309,7 +1192,7 @@ export default {
   padding: 10px 14px;
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
@@ -1318,12 +1201,12 @@ export default {
 
 .suggestion-item:hover,
 .suggestion-item.highlighted {
-  background: #21262d;
+  background: var(--app-bg-tertiary);
 }
 
 .suggestion-item.create-new {
-  border-top: 1px solid #30363d;
-  color: #02d35f;
+  border-top: 1px solid var(--app-border-color);
+  color: var(--app-primary);
 }
 
 .project-dot {
@@ -1334,63 +1217,69 @@ export default {
 }
 
 .tag-icon {
-  color: #8b949e;
+  color: var(--app-text-muted);
   font-weight: 600;
 }
 
 .card-icon {
-  color: #58a6ff;
+  color: var(--app-info);
   font-weight: 600;
 }
 
 .suggestion-project-name {
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 12px;
   margin-left: auto;
 }
 
 .create-icon {
-  color: #02d35f;
+  color: var(--app-primary);
   font-size: 18px;
   font-weight: 600;
 }
 
-/* Timer display */
 .timer-display {
   font-family: 'Monaco', 'Menlo', monospace;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
-  color: #c9d1d9;
+  color: var(--app-text-muted);
   min-width: 140px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  transition: color 0.2s;
+}
+
+.timer-display.active {
+  color: var(--app-primary);
 }
 
 .timer-display.editable {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  padding: 4px 8px;
+  padding: 8px 12px;
+  min-width: 160px;
 }
 
 .timer-display.editable:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .duration-digit {
-  width: 36px;
+  width: 32px;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-family: 'Monaco', 'Menlo', monospace;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
+  padding: 0;
 }
 
 .duration-digit::-webkit-outer-spin-button,
@@ -1401,16 +1290,16 @@ export default {
 
 .duration-digit:focus {
   outline: none;
-  color: #02d35f;
+  color: var(--app-primary);
 }
 
 .duration-separator {
-  color: #6e7681;
-  font-size: 28px;
+  color: var(--app-text-muted);
+  font-size: 24px;
   font-weight: 600;
+  padding: 0 2px;
 }
 
-/* Buttons */
 .timer-actions {
   display: flex;
   gap: 8px;
@@ -1428,39 +1317,39 @@ export default {
   font-size: 20px;
   cursor: pointer;
   transition: all 0.15s;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .btn-start {
-  background: #02d35f;
-  color: white;
+  background: var(--app-primary);
+  color: var(--app-text-inverse);
 }
 
 .btn-start:disabled {
-  background: #30363d;
-  color: #6e7681;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   cursor: not-allowed;
   box-shadow: none;
 }
 
 .btn-start:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
   transform: scale(1.05);
 }
 
 .btn-stop {
-  background: #f85149;
+  background: var(--app-danger);
   color: white;
 }
 
 .btn-stop:hover {
-  background: #da3633;
+  filter: brightness(1.1);
   transform: scale(1.05);
 }
 
 .btn-add {
   padding: 12px 24px;
-  background: #02d35f;
+  background: var(--app-primary);
   color: white;
   border: none;
   border-radius: 8px;
@@ -1472,16 +1361,15 @@ export default {
 }
 
 .btn-add:disabled {
-  background: #30363d;
-  color: #6e7681;
+  background: var(--app-bg-tertiary);
+  color: var(--app-text-muted);
   cursor: not-allowed;
 }
 
 .btn-add:hover:not(:disabled) {
-  background: #01b850;
+  background: var(--app-primary-hover);
 }
 
-/* Manual controls */
 .manual-controls {
   display: flex;
   gap: 12px;
@@ -1493,8 +1381,8 @@ export default {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   padding: 8px 12px;
 }
@@ -1502,7 +1390,7 @@ export default {
 .control-input {
   background: none;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 14px;
 }
 
@@ -1515,43 +1403,9 @@ export default {
 }
 
 .separator {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
-.control-group.duration {
-  gap: 4px;
-}
-
-.duration-input {
-  width: 32px;
-  background: none;
-  border: none;
-  color: #c9d1d9;
-  font-size: 14px;
-  text-align: center;
-}
-
-.duration-input:focus {
-  outline: none;
-}
-
-.unit {
-  color: #6e7681;
-  font-size: 13px;
-}
-
-/* Hide number input spinners */
-input[type='number'] {
-  -moz-appearance: textfield;
-}
-
-input[type='number']::-webkit-outer-spin-button,
-input[type='number']::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Metadata row */
 .metadata-row {
   display: flex;
   align-items: center;
@@ -1569,7 +1423,7 @@ input[type='number']::-webkit-inner-spin-button {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #8b949e;
+  color: var(--app-text-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1577,18 +1431,18 @@ input[type='number']::-webkit-inner-spin-button {
 
 .label-icon {
   font-weight: 700;
-  color: #02d35f;
+  color: var(--app-primary);
   width: 12px;
   text-align: center;
   display: inline-block;
 }
 
 .label-icon.card {
-  color: #58a6ff;
+  color: var(--app-info);
 }
 
 .label-icon.tag {
-  color: #8b949e;
+  color: var(--app-text-muted);
 }
 
 .autocomplete-container {
@@ -1606,7 +1460,7 @@ input[type='number']::-webkit-inner-spin-button {
   right: 8px;
   background: none;
   border: none;
-  color: #6e7681;
+  color: var(--app-text-muted);
   font-size: 16px;
   cursor: pointer;
   padding: 0;
@@ -1620,32 +1474,27 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .clear-btn:hover {
-  background: rgba(248, 81, 73, 0.2);
-  color: #f85149;
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
 }
 
 .metadata-input {
   width: 100%;
   padding: 8px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
 .metadata-input:focus {
   outline: none;
-  border-color: #02d35f;
-}
-
-.metadata-input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  border-color: var(--app-primary);
 }
 
 .metadata-input::placeholder {
-  color: #6e7681;
+  color: var(--app-text-muted);
 }
 
 .input-with-clear .metadata-input {
@@ -1657,10 +1506,10 @@ input[type='number']::-webkit-inner-spin-button {
   top: 100%;
   left: 0;
   right: 0;
-  background: #21262d;
-  border: 1px solid #30363d;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--app-shadow-lg);
   z-index: 1000;
   max-height: 200px;
   overflow-y: auto;
@@ -1673,9 +1522,9 @@ input[type='number']::-webkit-inner-spin-button {
   gap: 8px;
   padding: 10px 12px;
   cursor: pointer;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
 .autocomplete-item:last-child {
@@ -1683,18 +1532,10 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .autocomplete-item:hover {
-  background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
 }
 
-.autocomplete-item .project-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* Tags input */
 .tags-field {
   flex: 1.5;
 }
@@ -1704,15 +1545,15 @@ input[type='number']::-webkit-inner-spin-button {
   flex-wrap: wrap;
   gap: 6px;
   padding: 6px 10px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
   min-height: 36px;
   align-items: center;
 }
 
 .tags-input-container:focus-within {
-  border-color: #02d35f;
+  border-color: var(--app-primary);
 }
 
 .tag-chip {
@@ -1720,8 +1561,8 @@ input[type='number']::-webkit-inner-spin-button {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  background: rgba(2, 211, 95, 0.15);
-  color: #02d35f;
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
   border-radius: 4px;
   font-size: 12px;
 }
@@ -1729,7 +1570,7 @@ input[type='number']::-webkit-inner-spin-button {
 .tag-remove {
   background: none;
   border: none;
-  color: #02d35f;
+  color: var(--app-primary);
   cursor: pointer;
   padding: 0;
   font-size: 14px;
@@ -1746,175 +1587,12 @@ input[type='number']::-webkit-inner-spin-button {
   min-width: 80px;
   background: transparent;
   border: none;
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 13px;
   outline: none;
 }
 
 .tags-input::placeholder {
-  color: #6e7681;
-}
-
-.dropdown-container {
-  position: relative;
-}
-
-.dropdown-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  color: #c9d1d9;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.dropdown-btn:hover {
-  background: #161b22;
-  border-color: #484f58;
-}
-
-.dropdown-btn .icon {
-  color: #8b949e;
-  font-size: 14px;
-}
-
-.dropdown-btn .chevron {
-  color: #6e7681;
-  font-size: 12px;
-  margin-left: auto;
-}
-
-.dropdown-text {
-  color: #c9d1d9;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  min-width: 200px;
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  z-index: 100;
-  max-height: 280px;
-  overflow-y: auto;
-}
-
-.dropdown-search {
-  padding: 8px;
-  border-bottom: 1px solid #30363d;
-}
-
-.search-input {
-  width: 100%;
-  padding: 8px;
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  color: #c9d1d9;
-  font-size: 13px;
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: #02d35f;
-}
-
-.search-input::placeholder {
-  color: #6e7681;
-}
-
-.dropdown-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: none;
-  border: none;
-  color: #c9d1d9;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-.dropdown-item:hover {
-  background: #21262d;
-}
-
-.dropdown-item.clear,
-.dropdown-item.create {
-  color: #02d35f;
-}
-
-.dropdown-item.no-results {
-  color: #8b949e;
-  cursor: default;
-  font-style: italic;
-}
-
-.dropdown-item.no-results:hover {
-  background: transparent;
-}
-
-.card-status {
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-left: auto;
-}
-
-.status-developing {
-  background: rgba(255, 193, 7, 0.2);
-  color: #ffc107;
-}
-
-.status-testing {
-  background: rgba(13, 202, 240, 0.2);
-  color: #0dcaf0;
-}
-
-.status-done {
-  background: rgba(25, 135, 84, 0.2);
-  color: #198754;
-}
-
-.status-todo {
-  background: rgba(108, 117, 125, 0.2);
-  color: #6c757d;
-}
-
-.dropdown-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Selected tags */
-.selected-tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.tag-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: #21262d;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  color: #c9d1d9;
-  font-size: 13px;
+  color: var(--app-text-muted);
 }
 </style>

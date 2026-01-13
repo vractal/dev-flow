@@ -1,86 +1,93 @@
 <template>
-  <div>
-    <b-row>
-      <b-col sm="4">
-        <div class="mb-3 bg-dark rounded-lg p-3 mr-1">
-          <h4>Processo de ciclo de desenvolvimento do projeto:</h4>
-          <hr />
-          <p>
-            O projeto {{ project.name }} opera em um ciclo mensal de
-            <strong>{{ project.numberCycleDays }}</strong> dias, com o início de
-            cada ciclo programado para o dia
-            <strong>{{ project.startDayEachCycle }}</strong> de cada mês.
-          </p>
-          <p>
-            Na última semana de cada ciclo, realizamos uma cerimônia que
-            chamamos de 'Retrospectiva e Planejamento'. Durante a retrospectiva,
-            revisamos todas as tarefas concluídas no ciclo atual e planejamos as
-            tarefas que serão incorporadas no próximo ciclo.
-          </p>
-          <p>
-            Como resultado dessa cerimônia, geramos e salvamos um relatório na
-            plataforma DevFlow.
-          </p>
-          <img class="w-100" src="~/assets/img/process.png" />
+  <div v-if="project" class="information">
+    <div class="info-container">
+      <h4 class="info-title">Informacoes do Projeto</h4>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Nome</label>
+          <p>{{ project.name }}</p>
         </div>
-      </b-col>
-      <b-col sm="3">
-        <div class="mb-3 bg-dark rounded-lg p-3 mr-1">
-          <h4>Links Rápidos:</h4>
-          <hr />
-          <a
-            v-if="project.matrixRoomLink"
-            class="btn btn-secondary btn-sm btns"
-            :href="project.matrixRoomLink"
-            target="_blanck"
-          >
-            <b-icon-messenger />
-            <p>Sala de Chat na Matrix</p>
-          </a>
-          <a
-            v-if="project.linkDocNextclound"
-            class="btn btn-secondary btn-sm btns"
-            :href="project.linkDocNextclound"
-            target="_blanck"
-          >
-            <b-icon-cloud-download />
-            <p>Arquivos na Nuvem</p>
-          </a>
-          <a
-            v-if="project.documentationLink"
-            class="btn btn-secondary btn-sm btns"
-            :href="project.documentationLink"
-            target="_blanck"
-          >
-            <b-icon-file-earmark-font />
-            <p>Documentação</p>
-          </a>
-          <a
-            v-if="project.gitRepositoryLink"
-            class="btn btn-secondary btn-sm btns"
-            :href="project.gitRepositoryLink"
-            target="_blanck"
-          >
-            <b-icon-github />
-            <p>Repositorio Git</p>
-          </a>
+        <div class="info-item">
+          <label>Cor</label>
+          <div class="color-display">
+            <span
+              class="color-preview"
+              :style="{ backgroundColor: project.color || '#02d35f' }"
+            />
+            <span class="color-value">{{ project.color || '#02d35f' }}</span>
+          </div>
         </div>
-        <div class="mb-3 bg-dark rounded-lg p-3 mr-1">
-          <h4>Tags:</h4>
-          <hr />
-          <b-badge
-            v-for="(tag, index) in project.tags"
-            :key="index"
-            variant="secondary"
-            class="mr-2"
-          >
+      </div>
+
+      <div class="info-item">
+        <label>Descricao</label>
+        <p>{{ project.description || 'Sem descricao' }}</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Dias do Ciclo</label>
+          <p>{{ project.numberCycleDays || 30 }}</p>
+        </div>
+        <div class="info-item">
+          <label>Dia Inicio Ciclo</label>
+          <p>{{ project.startDayEachCycle || 5 }}</p>
+        </div>
+      </div>
+
+      <div v-if="project.gitRepositoryLink" class="info-item">
+        <label>Repositorio Git</label>
+        <p>
+          <a :href="project.gitRepositoryLink" target="_blank" class="info-link">
+            <i class="pi pi-github" />
+            {{ project.gitRepositoryLink }}
+          </a>
+        </p>
+      </div>
+
+      <div v-if="project.linkDocNextclound" class="info-item">
+        <label>NextCloud</label>
+        <p>
+          <a :href="project.linkDocNextclound" target="_blank" class="info-link">
+            <i class="pi pi-cloud" />
+            {{ project.linkDocNextclound }}
+          </a>
+        </p>
+      </div>
+
+      <div v-if="project.matrixRoomLink" class="info-item">
+        <label>Sala Matrix</label>
+        <p>
+          <a :href="project.matrixRoomLink" target="_blank" class="info-link">
+            <i class="pi pi-comments" />
+            {{ project.matrixRoomLink }}
+          </a>
+        </p>
+      </div>
+
+      <div v-if="project.documentationLink" class="info-item">
+        <label>Documentacao</label>
+        <p>
+          <a :href="project.documentationLink" target="_blank" class="info-link">
+            <i class="pi pi-book" />
+            {{ project.documentationLink }}
+          </a>
+        </p>
+      </div>
+
+      <div v-if="project.tags?.length" class="info-item">
+        <label>Tags</label>
+        <div class="tags-container">
+          <span v-for="tag in project.tags" :key="tag" class="tag-badge">
             {{ tag }}
-          </b-badge>
+          </span>
         </div>
-      </b-col>
-    </b-row>
+      </div>
+    </div>
   </div>
 </template>
+
 <script>
 export default {
   props: {
@@ -93,13 +100,96 @@ export default {
 </script>
 
 <style scoped>
-.btns {
-  width: 180px;
-  height: 150px;
-  padding: 45px;
-  margin-bottom: 10px;
+.info-container {
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 8px;
+  padding: 1.5rem;
 }
-.btns .b-icon {
-  font-size: 30px;
+
+.info-title {
+  color: var(--app-text-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--app-border-color);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.info-item {
+  margin-bottom: 1.25rem;
+}
+
+.info-item label {
+  display: block;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.375rem;
+}
+
+.info-item p {
+  color: var(--app-text-secondary);
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.color-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.color-preview {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border-color);
+}
+
+.color-value {
+  color: #6e7681;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+.info-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-info);
+  text-decoration: none;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.info-link:hover {
+  text-decoration: underline;
+}
+
+.info-link i {
+  flex-shrink: 0;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag-badge {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 20px;
+  color: var(--app-text-secondary);
+  font-size: 0.85rem;
 }
 </style>

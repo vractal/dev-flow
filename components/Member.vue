@@ -1,38 +1,41 @@
-<!-- eslint-disable vue/no-v-html -->
 <template>
-  <b-avatar
+  <AppAvatar
     v-if="member"
+    :name="member.name"
     :src="avatarSrc"
-    class="mr-1"
     :size="size"
-    :alt="member.name"
   />
 </template>
-<script>
-export default {
-  props: {
-    id: {
-      type: String,
-      default: null,
-    },
-    size: {
-      type: String,
-      default: '2rem',
-    },
+
+<script setup>
+import { useMainStore } from '~/stores/main'
+
+const props = defineProps({
+  id: {
+    type: String,
+    default: null,
   },
-  computed: {
-    member() {
-      return this.members.find((member) => member.id.toString() === this.id)
-    },
-    members() {
-      return this.$store.state.organization?.members
-    },
-    avatarSrc() {
-      if (!this.member.avatarUrl) {
-        return null
-      }
-      return `${process.env.DEFAULT_STORAGE_BUCKET_FULL_URL}${this.member.avatarUrl}`
-    },
+  size: {
+    type: String,
+    default: '2rem',
   },
-}
+})
+
+const config = useRuntimeConfig()
+const mainStore = useMainStore()
+
+const member = computed(() => {
+  if (!props.id) return null
+  const members = mainStore.organization?.members || []
+  return members.find((m) => {
+    const memberId = m._id || m.id
+    return memberId?.toString() === props.id?.toString()
+  })
+})
+
+const avatarSrc = computed(() => {
+  if (!member.value?.avatarUrl) return null
+  const baseUrl = config.public.storageUrl || ''
+  return `${baseUrl}${member.value.avatarUrl}`
+})
 </script>

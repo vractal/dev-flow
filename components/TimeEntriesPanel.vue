@@ -1,248 +1,357 @@
 <template>
   <div class="time-entries-wrapper">
-    <div
-      class="tracked-time-container d-flex align-items-center justify-content-center"
-      @click="toggleEntries"
-    >
-      <b-icon-clock class="mr-2" />
-      <i class="mr-2">{{ totalTrackedTime }}</i
-      ><small><i>(editar)</i></small>
+    <div class="tracked-time-display" @click="toggleEntries">
+      <i class="pi pi-clock" />
+      <span class="tracked-time">{{ totalTrackedTime }}</span>
+      <small class="edit-hint">(editar)</small>
     </div>
 
-    <CustomModal :visible="showEntries" @close="toggleEntries">
-      <h5 class="text-primary mb-3">
-        <b-icon-clock class="mr-1" /> Registros de Tempo
-      </h5>
-      <div class="entries-container">
-        <div v-if="timeEntries.length" class="entries-list">
-          <div v-for="entry in timeEntries" :key="entry._id" class="entry-card">
-            <div class="entry-header">
-              <h5 class="entry-title">
-                {{ entry.description || 'Sessão sem descrição' }}
-              </h5>
-              <span class="duration">{{ formatDuration(entry) }}</span>
+    <!-- Modal -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showEntries" class="modal-overlay" @click.self="toggleEntries">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>
+                <i class="pi pi-clock" />
+                Registros de Tempo
+              </h3>
+              <button class="modal-close" @click="toggleEntries">
+                <i class="pi pi-times" />
+              </button>
             </div>
-            <div class="entry-meta">
-              <span class="minimal">{{ formatMinimal(entry) }}</span>
-            </div>
-            <div class="chips">
-              <span v-if="entry.projectId" class="chip">
-                Projeto: {{ entry.projectId.name || entry.projectId }}
-              </span>
-              <span v-if="entry.userId" class="chip user-chip">
-                <b-icon icon="person-fill" class="mr-1"></b-icon>
-                {{ entry.userId.name || entry.userId.email || entry.userId }}
-              </span>
+            <div class="modal-body">
+              <div v-if="timeEntries.length" class="entries-list">
+                <div v-for="entry in timeEntries" :key="entry._id" class="entry-card">
+                  <div class="entry-header">
+                    <span class="entry-title">
+                      {{ entry.description || 'Sessao sem descricao' }}
+                    </span>
+                    <span class="entry-duration">{{ formatDuration(entry) }}</span>
+                  </div>
+                  <div class="entry-meta">
+                    {{ formatMinimal(entry) }}
+                  </div>
+                  <div v-if="entry.projectId || entry.userId" class="entry-chips">
+                    <span v-if="entry.projectId" class="chip">
+                      Projeto: {{ entry.projectId.name || entry.projectId }}
+                    </span>
+                    <span v-if="entry.userId" class="chip user-chip">
+                      <i class="pi pi-user" />
+                      {{ entry.userId.name || entry.userId.email || entry.userId }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="empty-state">
+                <i class="pi pi-clock" />
+                <p>Nenhum registro de tempo</p>
+              </div>
             </div>
           </div>
         </div>
-        <div v-else class="empty-state">
-          <b-icon icon="clock" class="empty-icon"></b-icon>
-          <p class="empty-text">Nenhum registro de tempo</p>
-        </div>
-      </div>
-    </CustomModal>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
-<script>
-import CustomModal from '@/components/CustomModal.vue'
+<script setup>
+import { useTimeStore } from '~/stores/time'
 
-export default {
-  name: 'TimeEntriesPanel',
-  components: { CustomModal },
-  props: {
-    cardId: {
-      type: String,
-      required: true,
-    },
-    showCard: {
-      type: Boolean,
-      required: true,
-    },
-    entries: {
-      type: Array,
-      required: false,
-    },
+const props = defineProps({
+  cardId: {
+    type: String,
+    required: true,
   },
-  data() {
-    return {
-      timeEntries: [],
-      showEntries: false,
-    }
+  entries: {
+    type: Array,
+    default: () => [],
   },
-  computed: {
-    totalTrackedTime() {
-      if (!this.timeEntries.length) return '0h registradas'
-      const totalMs = this.timeEntries.reduce((acc, e) => {
-        if (!e.startTime || !e.endTime) return acc
-        return acc + (new Date(e.endTime) - new Date(e.startTime))
-      }, 0)
-      const totalMinutes = Math.floor(totalMs / 60000)
-      const h = Math.floor(totalMinutes / 60)
-      const m = totalMinutes % 60
-      return h ? `${h}h ${m}m registradas` : `${m}m registradas`
-    },
-  },
-  watch: {
-    showCard(val) {
-      if (val) {
-        this.$store
-          .dispatch('time/fetchTimeEntriesByCard', this.cardId)
-          .then((entries) => {
-            this.timeEntries = entries
-          })
-      }
-    },
-  },
-  mounted() {
-    if (this.entries) {
-      this.timeEntries = this.entries
-    }
-  },
-  methods: {
-    formatMinimal(entry) {
-      const start = new Date(entry.startTime)
-      const end = entry.endTime ? new Date(entry.endTime) : null
-      const date = start.toLocaleDateString('pt-BR')
-      const startTime = start.toLocaleTimeString('pt-BR', {
+})
+
+const timeStore = useTimeStore()
+
+const showEntries = ref(false)
+const timeEntries = ref([])
+
+const totalTrackedTime = computed(() => {
+  if (!timeEntries.value.length) return '0h registradas'
+  const totalMs = timeEntries.value.reduce((acc, e) => {
+    if (!e.startTime || !e.endTime) return acc
+    return acc + (new Date(e.endTime).getTime() - new Date(e.startTime).getTime())
+  }, 0)
+  const totalMinutes = Math.floor(totalMs / 60000)
+  const h = Math.floor(totalMinutes / 60)
+  const m = totalMinutes % 60
+  return h ? `${h}h ${m}m registradas` : `${m}m registradas`
+})
+
+function formatMinimal(entry) {
+  const start = new Date(entry.startTime)
+  const end = entry.endTime ? new Date(entry.endTime) : null
+  const date = start.toLocaleDateString('pt-BR')
+  const startTime = start.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const endTime = end
+    ? end.toLocaleTimeString('pt-BR', {
         hour: '2-digit',
         minute: '2-digit',
       })
-      const endTime = end
-        ? end.toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })
-        : '...'
-      return `${date} ${startTime}-${endTime}`
-    },
-    formatDuration(entry) {
-      const start = new Date(entry.startTime).getTime()
-      const end = entry.endTime ? new Date(entry.endTime).getTime() : Date.now()
-      const diff = end - start
-      let seconds = Math.floor(diff / 1000)
-      const h = Math.floor(seconds / 3600)
-      seconds %= 3600
-      const m = Math.floor(seconds / 60)
-      return `${h}h ${m}m`
-    },
-    toggleEntries() {
-      this.showEntries = !this.showEntries
-      if (this.showEntries) {
-        this.$store
-          .dispatch('time/fetchTimeEntriesByCard', this.cardId)
-          .then((entries) => {
-            this.timeEntries = entries
-          })
-      }
-    },
-  },
+    : '...'
+  return `${date} ${startTime}-${endTime}`
 }
+
+function formatDuration(entry) {
+  const start = new Date(entry.startTime).getTime()
+  const end = entry.endTime ? new Date(entry.endTime).getTime() : Date.now()
+  const diff = end - start
+  let seconds = Math.floor(diff / 1000)
+  const h = Math.floor(seconds / 3600)
+  seconds %= 3600
+  const m = Math.floor(seconds / 60)
+  return `${h}h ${m}m`
+}
+
+async function loadEntries() {
+  try {
+    const entries = await timeStore.fetchEntriesByCard(props.cardId)
+    timeEntries.value = entries || []
+  } catch (error) {
+    console.error('Error loading time entries:', error)
+  }
+}
+
+function toggleEntries() {
+  showEntries.value = !showEntries.value
+  if (showEntries.value) {
+    loadEntries()
+  }
+}
+
+// Initialize with passed entries
+onMounted(() => {
+  if (props.entries && props.entries.length) {
+    timeEntries.value = props.entries
+  }
+})
+
+watch(() => props.entries, (val) => {
+  if (val && val.length) {
+    timeEntries.value = val
+  }
+}, { deep: true })
 </script>
+
 <style scoped>
-.entries-container {
+.tracked-time-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background-color 0.15s;
+}
+
+.tracked-time-display:hover {
+  background: var(--app-bg-tertiary);
+}
+
+.tracked-time-display i {
+  color: var(--app-primary);
+}
+
+.tracked-time {
+  color: var(--app-text-secondary);
+}
+
+.edit-hint {
+  color: #6e7681;
+  font-style: italic;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.modal-content {
+  position: relative;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--app-border-color);
+}
+
+.modal-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--app-primary);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 148, 158, 0.1);
+  border: none;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.modal-close:hover {
+  background: rgba(248, 81, 73, 0.15);
+  color: var(--app-danger);
+}
+
+.modal-body {
+  padding: 1.5rem;
   max-height: 400px;
   overflow-y: auto;
-  margin-top: 10px;
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 8px;
-  padding: 12px;
 }
+
 .entries-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 0.75rem;
 }
+
 .entry-card {
-  background: #1e1e1e;
-  border: 1px solid #333;
+  background: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
   border-radius: 8px;
-  padding: 14px;
-  font-size: 0.9rem;
-  color: #e0e0e0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  padding: 1rem;
 }
+
 .entry-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
 }
+
 .entry-title {
-  margin: 0;
+  color: var(--app-text-primary);
   font-size: 0.95rem;
   font-weight: 500;
-  color: #f0f6fc;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 75%;
+  max-width: 70%;
 }
+
+.entry-duration {
+  color: var(--app-primary);
+  font-weight: 600;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.9rem;
+}
+
 .entry-meta {
+  color: var(--app-text-muted);
   font-size: 0.8rem;
-  color: #aaa;
+  margin-bottom: 0.5rem;
 }
-.chips {
+
+.entry-chips {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
-  margin-top: 6px;
+  gap: 0.5rem;
 }
+
 .chip {
-  background: #2a2a2a;
-  color: #e0e0e0;
-  border: 1px solid #444;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--app-bg-tertiary);
+  border: 1px solid var(--app-border-color);
   border-radius: 12px;
-  padding: 2px 8px;
-  font-size: 12px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--app-text-secondary);
 }
+
 .user-chip {
-  background: #1e3a8a;
+  background: #1f3a5f;
   border-color: #3b82f6;
   color: #dbeafe;
 }
-.duration {
-  font-weight: 600;
-  color: #02d35f;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-}
+
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: 2rem 1rem;
-  color: #8b949e;
+  color: #484f58;
+  text-align: center;
 }
-.empty-icon {
+
+.empty-state i {
   font-size: 2rem;
-  margin-bottom: 0.5rem;
-  color: #444;
+  margin-bottom: 0.75rem;
 }
-.empty-text {
+
+.empty-state p {
+  margin: 0;
   font-size: 0.9rem;
   font-style: italic;
 }
-.modal-title {
-  color: #c9d1d9;
-  font-weight: 600;
-  margin-bottom: 15px;
+
+/* Modal transitions */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 0.2s ease;
 }
-.tracked-time-container {
-  cursor: pointer;
+
+.modal-enter-active .modal-content,
+.modal-leave-active .modal-content {
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
-@media (max-width: 768px) {
-  .entry-card {
-    font-size: 0.8rem;
-    padding: 10px;
-  }
-  .entry-title {
-    max-width: 65%;
-    font-size: 0.85rem;
-  }
-  .duration {
-    font-size: 0.8rem;
-  }
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .modal-content,
+.modal-leave-to .modal-content {
+  transform: scale(0.95) translateY(-10px);
+  opacity: 0;
 }
 </style>

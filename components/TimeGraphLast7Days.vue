@@ -5,71 +5,66 @@
   </div>
 </template>
 
-<script>
-import BarChart from './BarChart.vue'
-
-export default {
-  name: 'TimeGraphLast7Days',
-  components: { BarChart },
-  props: {
-    entries: { type: Array, required: true },
-    title: { type: String, default: '' },
+<script setup>
+const props = defineProps({
+  entries: {
+    type: Array,
+    required: true,
   },
-  computed: {
-    chartData() {
-      // Defensive check for entries
-      if (!this.entries || !Array.isArray(this.entries)) {
-        return []
-      }
-
-      // Generate the last 7 calendar days (including today)
-      const today = new Date()
-      const last7Days = []
-
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date(today)
-        date.setDate(today.getDate() - i)
-        date.setHours(0, 0, 0, 0)
-        last7Days.push(date)
-      }
-
-      // Aggregate entries by day
-      const dayTotals = {}
-
-      this.entries.forEach((entry) => {
-        if (!entry.startTime) return
-
-        const entryDate = new Date(entry.startTime)
-        entryDate.setHours(0, 0, 0, 0)
-        const dayKey = entryDate.getTime()
-
-        const start = new Date(entry.startTime).getTime()
-        const end = entry.endTime
-          ? new Date(entry.endTime).getTime()
-          : Date.now()
-        const duration = (end - start) / 1000 / 60 // minutes
-
-        dayTotals[dayKey] = (dayTotals[dayKey] || 0) + duration
-      })
-
-      // Create chart data for each of the last 7 days
-      return last7Days.map((date) => {
-        const dayKey = date.getTime()
-        const value = Math.round(dayTotals[dayKey] || 0)
-        const label = date.toLocaleDateString('pt-BR', {
-          weekday: 'short',
-          day: '2-digit',
-          month: '2-digit',
-        })
-
-        return {
-          label,
-          value,
-        }
-      })
-    },
+  title: {
+    type: String,
+    default: '',
   },
-}
+})
+
+const chartData = computed(() => {
+  if (!props.entries || !Array.isArray(props.entries)) {
+    return []
+  }
+
+  const today = new Date()
+  const last7Days = []
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date(today)
+    date.setDate(today.getDate() - i)
+    date.setHours(0, 0, 0, 0)
+    last7Days.push(date)
+  }
+
+  const dayTotals = {}
+
+  props.entries.forEach((entry) => {
+    if (!entry.startTime) return
+
+    const entryDate = new Date(entry.startTime)
+    entryDate.setHours(0, 0, 0, 0)
+    const dayKey = entryDate.getTime()
+
+    const start = new Date(entry.startTime).getTime()
+    const end = entry.endTime
+      ? new Date(entry.endTime).getTime()
+      : Date.now()
+    const duration = (end - start) / 1000 / 60
+
+    dayTotals[dayKey] = (dayTotals[dayKey] || 0) + duration
+  })
+
+  return last7Days.map((date) => {
+    const dayKey = date.getTime()
+    const value = Math.round(dayTotals[dayKey] || 0)
+    const label = date.toLocaleDateString('pt-BR', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    })
+
+    return {
+      label,
+      value,
+    }
+  })
+})
 </script>
 
 <style scoped>
@@ -80,17 +75,16 @@ export default {
 }
 
 .chart-title {
-  color: #c9d1d9;
+  color: var(--app-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--app-border-color);
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .time-graph {
     padding: 1rem;

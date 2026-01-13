@@ -1,0 +1,9 @@
+[
+  {
+    "_id": "test-user-1",
+    "email": "test@example.com",
+    "password": "$2b$10$K4GIjVdqY5U5U5U5U5U5UeK4GIjVdqY5U5U5U5U5U5U5U5U5U5U",
+    "name": "Test User",
+    "organizations": ["test-org-1"]
+  }
+]

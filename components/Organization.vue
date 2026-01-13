@@ -1,13 +1,7 @@
 <template>
-  <b-container v-if="organization" fluid>
+  <div v-if="organization" class="container-fluid">
     <div class="mt-1 ml-4 d-flex justify-content-start relative">
       <Logo class="logo-top" />
-      <Avatar
-        :src="organization.avatarUrl"
-        :name="organization.name"
-        size="62px"
-        class="mr-3 ml-5"
-      />
       <div>
         <h3>{{ organization.name }}</h3>
         <p :class="{ hide: !organization.description }">
@@ -15,18 +9,25 @@
         </p>
       </div>
     </div>
-  </b-container>
+  </div>
 </template>
+
 <script>
+import { useMainStore } from '~/stores/main'
+
 export default {
-  computed: {
-    organization() {
-      return this.$store.state.organization
-    },
+  setup() {
+    const mainStore = useMainStore()
+    const organization = computed(() => mainStore.organization)
+
+    return {
+      organization,
+    }
   },
 }
 </script>
-<style>
+
+<style scoped>
 .logo-top {
   position: absolute;
   bottom: 20px;
@@ -35,10 +36,16 @@ export default {
   z-index: 0;
   opacity: 0.9;
 }
+
 .navbar-brand {
   margin-bottom: -16px;
 }
+
 .hide {
   visibility: hidden;
+}
+
+.relative {
+  position: relative;
 }
 </style>

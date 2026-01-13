@@ -1,0 +1,35 @@
+version: '3.8'
+
+# Test production build locally
+# Usage: docker-compose -f docker-compose.local-prod.yml up --build
+
+services:
+  devflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    container_name: devflow-local-prod
+    ports:
+      - "3000:3000"
+    environment:
+      # MongoDB
+      - MONGODB_URI=mongodb+srv://devflow:UsBZ32F54AYK1609@db-mongodb-043b3a5e.mongo.ondigitalocean.com/dev-flow?authSource=admin&replicaSet=db-mongodb&tls=true
+      # Auth
+      - SECRET=cfjPQpq9PWNx5b7NAFK7oOjPUFfveNAO
+      # Local URL
+      - BASE_URL=http://localhost:3000
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+      # Storage
+      - STORAGE_BUCKET_ENDPOINT=https://nyc3.digitaloceanspaces.com/
+      - SPACES_KEY=OF6AL3HH7ISCPYH5OXG3
+      - SPACES_SECRET=T0Z1OBjA1+yjvVcd7Z4PvTYpgAn32gwd3NH+xdLjm5Q
+      - DEFAULT_STORAGE_BUCKET=terrakryaproduction
+      - DEFAULT_STORAGE_BUCKET_ROOT_FOLDER=devflow-development/
+      - DEFAULT_STORAGE_BUCKET_FULL_URL=https://terrakryaproduction.nyc3.digitaloceanspaces.com/devflow-development/
+      # Matrix (optional)
+      - MATRIX_HOMESERVER=https://matrix.terrakrya.com
+      # Node
+      - NODE_ENV=production
+    volumes:
+      - ./ca-certificate-mongo.crt:/app/ca-certificate-mongo.crt:ro

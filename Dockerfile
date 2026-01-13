@@ -1,18 +1,25 @@
-FROM node:14.17.0
-RUN mkdir -p /usr/src/app
+FROM node:20-alpine
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
+# Install dependencies for native modules
+RUN apk add --no-cache python3 make g++ libc6-compat
+
+# Copy package files
 COPY package.json ./
 
+# Install dependencies (skip postinstall to avoid native binding issues)
+# Use npm install to resolve correct platform bindings
+RUN npm install --ignore-scripts
 
-RUN yarn
+# Copy rest of the application
 COPY . .
-RUN yarn build
-ENV NUXT_HOST=0.0.0.0
-ENV HOST=0.0.0.0
-ENV NUXT_PORT 8080
 
+# Run nuxt prepare after copying source
+RUN npm run postinstall || true
 
-EXPOSE 8080            
-CMD [ "yarn", "start" ]                                                                                                                                                  
+# Expose port
+EXPOSE 3001
+
+# Start development server
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "3001"]

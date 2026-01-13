@@ -1,0 +1,12 @@
+[
+  {
+    "_id": "test-org-1",
+    "name": "Test Organization",
+    "members": [
+      {
+        "user": "test-user-1",
+        "role": "owner"
+      }
+    ]
+  }
+]

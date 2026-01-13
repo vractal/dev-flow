@@ -58,6 +58,8 @@ typings/
 
 # dotenv environment variables file
 .env
+.env.*
+!.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -68,7 +70,7 @@ typings/
 # nuxt.js build output
 .nuxt
 
-nuxt3/.output
+.output
 
 .backupnuxt
 
@@ -94,5 +96,14 @@ sw.*
 *.swp
 
 api/uploads/
+uploads/
 
 ca-certificate-mongo.crt
+
+# Auth tokens (local dev)
+.auth/
+
+# Playwright test outputs
+playwright-report/
+test-results/
+test-results.json
