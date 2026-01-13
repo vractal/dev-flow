@@ -91,11 +91,7 @@ export const useTimeStore = defineStore('time', {
 
         const queryString = queryParams.toString()
         const url = queryString ? `/api/time-entries?${queryString}` : '/api/time-entries'
-
-        console.log('[TIME STORE] Fetching from:', url)
-
         const entries = await $fetch<TimeEntry[]>(url)
-        console.log('[TIME STORE] Got entries:', entries.length)
 
         // Normalize populated objects (extract IDs for consistency)
         this.entries = entries.map((e) => ({

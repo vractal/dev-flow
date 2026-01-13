@@ -4,7 +4,17 @@ import jwt from 'jsonwebtoken'
 
 export interface IProfileSettings {
   chatEnabled?: boolean
-  // Add more feature flags here as needed
+  // Wiki preferences (per organization)
+  wikiWelcomeDismissed?: boolean
+  wikiHomeNotes?: Record<string, string> // orgId → noteId
+  wikiDashboardNotes?: Record<string, string[]> // orgId → noteIds[]
+  // User preferences (global)
+  theme?: 'light' | 'dark'
+  wikiSidebarStyle?: 'floating' | 'docked'
+  darkAccentColor?: string
+  lightAccentColor?: string
+  darkHeaderBrightness?: string
+  lightHeaderBrightness?: string
 }
 
 export interface IProfile extends Document {
@@ -57,6 +67,17 @@ const ProfileSchema = new Schema<IProfile>(
     settings: {
       type: {
         chatEnabled: { type: Boolean, default: undefined },
+        // Wiki preferences
+        wikiWelcomeDismissed: { type: Boolean, default: undefined },
+        wikiHomeNotes: { type: Map, of: String, default: undefined },
+        wikiDashboardNotes: { type: Map, of: [String], default: undefined },
+        // User preferences
+        theme: { type: String, enum: ['light', 'dark'], default: undefined },
+        wikiSidebarStyle: { type: String, enum: ['floating', 'docked'], default: undefined },
+        darkAccentColor: { type: String, default: undefined },
+        lightAccentColor: { type: String, default: undefined },
+        darkHeaderBrightness: { type: String, default: undefined },
+        lightHeaderBrightness: { type: String, default: undefined },
       },
       default: {},
     },

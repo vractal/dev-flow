@@ -10,5 +10,6 @@ export default defineEventHandler(async (event) => {
     username: user.username,
     avatarUrl: user.avatarUrl,
     organizations: user.organizations,
+    settings: user.settings || {},
   }
 })

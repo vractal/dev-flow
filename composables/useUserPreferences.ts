@@ -50,6 +50,9 @@ export const lightAccentColorOptions: { value: AccentColor; label: string; color
 // For backwards compatibility
 export const accentColorOptions = darkAccentColorOptions
 
+// Debounced save timeout reference
+let saveTimeout: ReturnType<typeof setTimeout> | null = null
+
 export function useUserPreferences() {
   const preferences = useState<UserPreferences>('userPreferences', () => {
     return { ...defaultPreferences }
@@ -57,27 +60,49 @@ export function useUserPreferences() {
 
   const initialized = useState('userPreferencesInit', () => false)
 
-  // Load preferences from localStorage on client
+  // Load preferences from database (user settings) or localStorage fallback
   function loadPreferences() {
     if (import.meta.client) {
       try {
-        const saved = localStorage.getItem('user_preferences')
-        if (saved) {
-          const parsed = JSON.parse(saved)
-          // Migration: if old format with single accentColor, migrate to new format
-          if (parsed.accentColor && !parsed.darkAccentColor) {
-            parsed.darkAccentColor = parsed.accentColor
-            parsed.lightAccentColor = parsed.accentColor
-            delete parsed.accentColor
+        // First try to load from user settings (database)
+        const { user } = useAuth()
+        if (user.value?.settings) {
+          const dbSettings = user.value.settings
+          const prefs: Partial<UserPreferences> = {}
+
+          if (dbSettings.theme) prefs.theme = dbSettings.theme
+          if (dbSettings.wikiSidebarStyle) prefs.wikiSidebarStyle = dbSettings.wikiSidebarStyle
+          if (dbSettings.darkAccentColor) prefs.darkAccentColor = dbSettings.darkAccentColor as AccentColor
+          if (dbSettings.lightAccentColor) prefs.lightAccentColor = dbSettings.lightAccentColor as AccentColor
+          if (dbSettings.darkHeaderBrightness) prefs.darkHeaderBrightness = dbSettings.darkHeaderBrightness as HeaderBrightness
+          if (dbSettings.lightHeaderBrightness) prefs.lightHeaderBrightness = dbSettings.lightHeaderBrightness as HeaderBrightness
+
+          if (Object.keys(prefs).length > 0) {
+            preferences.value = { ...defaultPreferences, ...prefs }
+            // Also update localStorage as cache
+            localStorage.setItem('user_preferences', JSON.stringify(preferences.value))
           }
-          // Migration: if old format with single headerBrightness, migrate to new format
-          if (parsed.headerBrightness && !parsed.darkHeaderBrightness) {
-            parsed.darkHeaderBrightness = parsed.headerBrightness
-            parsed.lightHeaderBrightness = parsed.headerBrightness
-            delete parsed.headerBrightness
+        } else {
+          // Fallback to localStorage
+          const saved = localStorage.getItem('user_preferences')
+          if (saved) {
+            const parsed = JSON.parse(saved)
+            // Migration: if old format with single accentColor, migrate to new format
+            if (parsed.accentColor && !parsed.darkAccentColor) {
+              parsed.darkAccentColor = parsed.accentColor
+              parsed.lightAccentColor = parsed.accentColor
+              delete parsed.accentColor
+            }
+            // Migration: if old format with single headerBrightness, migrate to new format
+            if (parsed.headerBrightness && !parsed.darkHeaderBrightness) {
+              parsed.darkHeaderBrightness = parsed.headerBrightness
+              parsed.lightHeaderBrightness = parsed.headerBrightness
+              delete parsed.headerBrightness
+            }
+            preferences.value = { ...defaultPreferences, ...parsed }
           }
-          preferences.value = { ...defaultPreferences, ...parsed }
         }
+
         initialized.value = true
         // Apply theme, accent color, and header brightness immediately after loading
         applyTheme(preferences.value.theme)
@@ -89,10 +114,31 @@ export function useUserPreferences() {
     }
   }
 
-  // Save preferences to localStorage
+  // Save preferences to localStorage and database (debounced)
   function savePreferences() {
     if (import.meta.client) {
+      // Always save to localStorage immediately (cache)
       localStorage.setItem('user_preferences', JSON.stringify(preferences.value))
+
+      // Debounce database save to avoid too many requests
+      if (saveTimeout) clearTimeout(saveTimeout)
+      saveTimeout = setTimeout(async () => {
+        const { user, updateSettings } = useAuth()
+        if (user.value) {
+          try {
+            await updateSettings({
+              theme: preferences.value.theme,
+              wikiSidebarStyle: preferences.value.wikiSidebarStyle,
+              darkAccentColor: preferences.value.darkAccentColor,
+              lightAccentColor: preferences.value.lightAccentColor,
+              darkHeaderBrightness: preferences.value.darkHeaderBrightness,
+              lightHeaderBrightness: preferences.value.lightHeaderBrightness,
+            })
+          } catch (e) {
+            console.error('Error saving preferences to database:', e)
+          }
+        }
+      }, 500)
     }
   }
 

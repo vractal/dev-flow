@@ -314,22 +314,18 @@ async function restartTracking(entry) {
   }
 }
 
-function handleCreateTag(tag) {
-  console.log('New tag created:', tag)
+function handleCreateTag(_tag) {
+  // Tag created, no action needed
 }
 
 const organizationId = computed(() => mainStore.organization?._id)
 
 async function loadTimeEntries() {
-  if (!organizationId.value) {
-    console.log('[TIME] No organization, skipping fetch')
-    return
-  }
-  console.log('[TIME] Fetching entries for org:', organizationId.value)
+  if (!organizationId.value) return
+
   loading.value = true
   try {
     await timeStore.fetchEntries({ organizationId: organizationId.value })
-    console.log('[TIME] Fetched entries:', timeStore.entries.length)
   } finally {
     loading.value = false
   }
@@ -350,8 +346,7 @@ onMounted(async () => {
 })
 
 // Re-fetch when organization changes
-watch(organizationId, async (newOrgId, oldOrgId) => {
-  console.log('[TIME] Organization changed:', oldOrgId, '->', newOrgId)
+watch(organizationId, async (newOrgId) => {
   if (newOrgId) {
     await loadTimeEntries()
   }

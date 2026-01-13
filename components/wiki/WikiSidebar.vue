@@ -295,7 +295,8 @@ watch(activeOrgId, async (orgId) => {
 // Handle welcome dialog on mount
 onMounted(() => {
   if (import.meta.client) {
-    const dismissed = localStorage.getItem('wiki_welcome_dismissed') === 'true'
+    const { user } = useAuth()
+    const dismissed = user.value?.settings?.wikiWelcomeDismissed === true
     welcomeDismissed.value = dismissed
     welcomeChecked.value = true
 
@@ -424,11 +425,13 @@ function cancelInlineFolder() {
   newFolderName.value = ''
 }
 
-function closeWelcome() {
+async function closeWelcome() {
   showWelcome.value = false
   if (dontShowAgain.value && import.meta.client) {
-    localStorage.setItem('wiki_welcome_dismissed', 'true')
     welcomeDismissed.value = true
+    // Save to database
+    const { updateSettings } = useAuth()
+    await updateSettings({ wikiWelcomeDismissed: true })
   }
 }
 

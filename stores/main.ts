@@ -95,19 +95,14 @@ export const useMainStore = defineStore('main', {
       // Save to localStorage for cache hydration on next visit
       if (import.meta.client && organization?._id) {
         localStorage.setItem('lastActiveOrgId', organization._id)
-        console.log('[STORE] Saved lastActiveOrgId to localStorage:', organization._id)
       }
     },
 
     async loadOrganization(id: string) {
       try {
-        console.time('[PERF] loadOrganization API fetch')
         const organization = await $fetch<Organization>(`/api/organizations/${id}`)
-        console.timeEnd('[PERF] loadOrganization API fetch')
         this.setOrganization(organization)
-        console.time('[PERF] loadOrganization loadProjects')
         await this.loadProjects()
-        console.timeEnd('[PERF] loadOrganization loadProjects')
       } catch (error) {
         console.error('Error loading organization:', error)
         throw error
@@ -188,7 +183,6 @@ export const useMainStore = defineStore('main', {
           })
           if (isValid) {
             targetOrgId = lastActiveOrgId
-            console.log('[STORE] Using lastActiveOrgId from localStorage:', targetOrgId)
           }
         }
       }
@@ -197,7 +191,6 @@ export const useMainStore = defineStore('main', {
       if (!targetOrgId) {
         const firstOrg = user.value.organizations[0]
         targetOrgId = typeof firstOrg === 'string' ? firstOrg : firstOrg._id
-        console.log('[STORE] Using first org as default:', targetOrgId)
       }
 
       if (targetOrgId) {

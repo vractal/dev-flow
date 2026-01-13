@@ -714,10 +714,7 @@ export const useWikiStore = defineStore('wiki', {
       const database = useDatabase()
       const orgId = this.currentOrgId
 
-      console.log('[updateNote] Called with:', { id, data, orgId })
-
       if (!orgId) {
-        console.error('[updateNote] No organization set!')
         throw new Error('No organization set')
       }
 
@@ -725,20 +722,13 @@ export const useWikiStore = defineStore('wiki', {
       const notes = orgData.notes
       const index = notes.findIndex(n => n.id === id)
 
-      console.log('[updateNote] Found note at index:', index, 'total notes:', notes.length)
-
       if (index === -1) {
-        console.error('[updateNote] Note not found! Looking for id:', id)
-        console.log('[updateNote] Available note IDs:', notes.map(n => n.id))
         throw new Error('Note not found')
       }
 
       // Store original for rollback
       const original = { ...notes[index] }
       const updatedNote = { ...original, ...data, updatedAt: new Date().toISOString() }
-
-      console.log('[updateNote] Before update - note.folder:', original.folder)
-      console.log('[updateNote] After update - note.folder:', updatedNote.folder)
 
       // 1. Apply optimistic update - replace entire byOrg entry for GUARANTEED reactivity
       const newNotes = [
@@ -750,8 +740,6 @@ export const useWikiStore = defineStore('wiki', {
         ...orgData,
         notes: newNotes
       }
-
-      console.log('[updateNote] Optimistic update applied! New notes array length:', this.byOrg[orgId].notes.length)
 
       try {
         // 2. Send to server
@@ -870,60 +858,81 @@ export const useWikiStore = defineStore('wiki', {
       this.selectedItem = null
     },
 
-    setHomeNote(noteId: string) {
+    async setHomeNote(noteId: string) {
       this.homeNoteId = noteId
       const orgId = this.currentOrgId
-      if (orgId && import.meta.client) {
-        localStorage.setItem(`wiki_home_${orgId}`, noteId)
+      if (!orgId) return
+
+      // Save to database
+      const { user, updateSettings } = useAuth()
+      if (user.value) {
+        const currentHomeNotes = user.value.settings?.wikiHomeNotes || {}
+        await updateSettings({
+          wikiHomeNotes: { ...currentHomeNotes, [orgId]: noteId },
+        })
       }
     },
 
-    clearHomeNote() {
-      if (this.homeNoteId && import.meta.client) {
-        const orgId = this.currentOrgId
-        if (orgId) {
-          localStorage.removeItem(`wiki_home_${orgId}`)
-        }
-      }
+    async clearHomeNote() {
+      const orgId = this.currentOrgId
+      if (!orgId) return
+
       this.homeNoteId = null
+
+      // Remove from database
+      const { user, updateSettings } = useAuth()
+      if (user.value) {
+        const currentHomeNotes = { ...(user.value.settings?.wikiHomeNotes || {}) }
+        delete currentHomeNotes[orgId]
+        await updateSettings({
+          wikiHomeNotes: currentHomeNotes,
+        })
+      }
     },
 
     loadHomeNote(organizationId: string) {
-      if (import.meta.client) {
-        const savedHomeId = localStorage.getItem(`wiki_home_${organizationId}`)
-        if (savedHomeId) {
-          this.homeNoteId = savedHomeId
+      // Load from user settings (database)
+      const { user } = useAuth()
+      if (user.value?.settings) {
+        const homeNotes = user.value.settings.wikiHomeNotes
+        if (homeNotes?.[organizationId]) {
+          this.homeNoteId = homeNotes[organizationId]
         }
-        const savedDashboardIds = localStorage.getItem(`wiki_dashboard_${organizationId}`)
-        if (savedDashboardIds) {
-          try {
-            this.dashboardNoteIds = JSON.parse(savedDashboardIds)
-          } catch {
-            this.dashboardNoteIds = []
-          }
+        const dashboardNotes = user.value.settings.wikiDashboardNotes
+        if (dashboardNotes?.[organizationId]) {
+          this.dashboardNoteIds = dashboardNotes[organizationId]
+        } else {
+          this.dashboardNoteIds = []
         }
       }
     },
 
-    addDashboardNote(noteId: string) {
+    async addDashboardNote(noteId: string) {
       if (!this.dashboardNoteIds.includes(noteId)) {
         this.dashboardNoteIds.push(noteId)
-        this.saveDashboardNotes()
+        await this.saveDashboardNotes()
       }
     },
 
-    removeDashboardNote(noteId: string) {
+    async removeDashboardNote(noteId: string) {
       const index = this.dashboardNoteIds.indexOf(noteId)
       if (index !== -1) {
         this.dashboardNoteIds.splice(index, 1)
-        this.saveDashboardNotes()
+        await this.saveDashboardNotes()
       }
     },
 
-    saveDashboardNotes() {
+    async saveDashboardNotes() {
       const orgId = this.currentOrgId
-      if (orgId && import.meta.client) {
-        localStorage.setItem(`wiki_dashboard_${orgId}`, JSON.stringify(this.dashboardNoteIds))
+      if (!orgId) return
+
+      // Save to database
+      const { user, updateSettings } = useAuth()
+      if (user.value) {
+        const currentDashboardNotes = user.value.settings?.wikiDashboardNotes || {}
+        await updateSettings({
+          wikiDashboardNotes: { ...currentDashboardNotes, [orgId]: this.dashboardNoteIds },
+        })
       }
     },
 
@@ -936,10 +945,8 @@ export const useWikiStore = defineStore('wiki', {
     },
 
     getHomeNoteId(organizationId: string): string | null {
-      if (import.meta.client) {
-        return localStorage.getItem(`wiki_home_${organizationId}`)
-      }
-      return null
+      const { user } = useAuth()
+      return user.value?.settings?.wikiHomeNotes?.[organizationId] || null
     },
 
     isFolderDescendant(targetFolderId: string, parentFolderId: string): boolean {

@@ -1,5 +1,16 @@
 interface UserSettings {
   chatEnabled?: boolean
+  // Wiki preferences (per organization)
+  wikiWelcomeDismissed?: boolean
+  wikiHomeNotes?: Record<string, string> // orgId → noteId
+  wikiDashboardNotes?: Record<string, string[]> // orgId → noteIds[]
+  // User preferences (global)
+  theme?: 'light' | 'dark'
+  wikiSidebarStyle?: 'floating' | 'docked'
+  darkAccentColor?: string
+  lightAccentColor?: string
+  darkHeaderBrightness?: string
+  lightHeaderBrightness?: string
 }
 
 interface Organization {
@@ -116,6 +127,32 @@ export function useAuth() {
     return token.value ? { Authorization: `Token ${token.value}` } : {}
   }
 
+  // Update user settings (partial update)
+  async function updateSettings(settings: Partial<UserSettings>) {
+    if (!token.value) return
+
+    try {
+      const updatedSettings = await $fetch<UserSettings>('/api/auth/settings', {
+        method: 'PUT',
+        headers: getAuthHeader(),
+        body: settings,
+      })
+
+      // Update local user state
+      if (user.value) {
+        user.value = {
+          ...user.value,
+          settings: updatedSettings,
+        }
+      }
+
+      return updatedSettings
+    } catch (error) {
+      console.error('Failed to update settings:', error)
+      throw error
+    }
+  }
+
   return {
     user,
     token,
@@ -125,5 +162,6 @@ export function useAuth() {
     register,
     logout,
     getAuthHeader,
+    updateSettings,
   }
 }

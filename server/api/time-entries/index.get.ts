@@ -5,8 +5,6 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const filter: Record<string, any> = {}
 
-  console.log('[TIME-ENTRIES API] Query params:', query)
-
   // Organization filter
   if (query.organizationId) {
     if (!mongoose.Types.ObjectId.isValid(query.organizationId as string)) {
@@ -14,8 +12,6 @@ export default defineEventHandler(async (event) => {
     }
     filter.organizationId = query.organizationId
   }
-
-  console.log('[TIME-ENTRIES API] Filter:', filter)
 
   // Date range filtering
   if (query.start && query.end) {
