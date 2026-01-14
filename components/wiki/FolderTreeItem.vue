@@ -144,39 +144,82 @@ watch(() => props.creatingSubfolder, (creating) => {
   }
 })
 
-const isExpanded = computed(() => wikiStore.expandedFolders.has(props.folder.id))
+const isExpanded = computed(() => !!wikiStore.expandedFolders[props.folder.id])
 const isSelected = computed(
   () => wikiStore.selectedItem?.type === 'folder' && wikiStore.selectedItem?.id === props.folder.id
 )
-// Use folder.children array (HyperFolder style) for determining children
-// This is more efficient as we don't need to filter all notes
+// Merge HyperFolder children array with legacy parent field (handles partial migrations)
 const childFolders = computed(() => {
-  // Get subfolder IDs from folder.children
-  const subfolderIds = (props.folder.children || [])
+  const childrenArray = props.folder.children || []
+  const seenIds = new Set<string>()
+  const result: typeof wikiStore.folders = []
+
+  // First: get subfolders from HyperFolder children array (preserves order)
+  const subfolderIds = childrenArray
     .filter(c => c.itemType === 'folder')
     .sort((a, b) => a.order - b.order)
     .map(c => c.item)
 
-  // Map to actual folder objects
-  return subfolderIds
-    .map(id => wikiStore.folders.find(f => f.id === id))
-    .filter((f): f is typeof f & {} => !!f)
+  for (const id of subfolderIds) {
+    const folder = wikiStore.folders.find(f => f.id === id)
+    if (folder && !seenIds.has(id)) {
+      seenIds.add(id)
+      result.push(folder)
+    }
+  }
+
+  // Second: add any folders using legacy parent field (not already included)
+  const legacyFolders = wikiStore.folders
+    .filter(f => f.parent === props.folder.id && !seenIds.has(f.id))
+    .sort((a, b) => a.order - b.order)
+
+  for (const folder of legacyFolders) {
+    result.push(folder)
+  }
+
+  return result
 })
 
 const folderNotes = computed(() => {
-  // Get note IDs from folder.children
-  const noteIds = (props.folder.children || [])
+  const childrenArray = props.folder.children || []
+  const seenIds = new Set<string>()
+  const result: typeof wikiStore.notes = []
+
+  // First: get notes from HyperFolder children array (preserves order)
+  const noteIds = childrenArray
     .filter(c => c.itemType === 'note')
     .sort((a, b) => a.order - b.order)
     .map(c => c.item)
 
-  // Map to actual note objects
-  return noteIds
-    .map(id => wikiStore.notes.find(n => n.id === id))
-    .filter((n): n is typeof n & {} => !!n)
+  for (const id of noteIds) {
+    const note = wikiStore.notes.find(n => n.id === id)
+    if (note && !seenIds.has(id)) {
+      seenIds.add(id)
+      result.push(note)
+    }
+  }
+
+  // Second: add any notes using legacy folder field (not already included)
+  const legacyNotes = wikiStore.notes
+    .filter(n => n.folder === props.folder.id && !seenIds.has(n.id))
+
+  for (const note of legacyNotes) {
+    result.push(note)
+  }
+
+  return result
 })
 
-const hasChildren = computed(() => (props.folder.children || []).length > 0)
+// Check both HyperFolder children array AND legacy parent/folder fields
+const hasChildren = computed(() => {
+  // Check HyperFolder children array
+  if ((props.folder.children || []).length > 0) return true
+  // Check for subfolders using legacy parent field
+  if (wikiStore.folders.some(f => f.parent === props.folder.id)) return true
+  // Check for notes using legacy folder field
+  if (wikiStore.notes.some(n => n.folder === props.folder.id)) return true
+  return false
+})
 
 const iconStyle = computed(() => {
   if (props.folder.color) {

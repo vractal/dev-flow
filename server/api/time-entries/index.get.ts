@@ -1,9 +1,16 @@
 import mongoose from 'mongoose'
 import TimeEntry from '~/server/models/TimeEntry'
+import { requireAuth } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
+  // Get authenticated user - always filter by current user by default
+  const user = await requireAuth(event)
+
   const query = getQuery(event)
   const filter: Record<string, any> = {}
+
+  // Always filter by current user (security: users can only see their own entries)
+  filter.userId = user._id
 
   // Organization filter
   if (query.organizationId) {
@@ -35,14 +42,6 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid projectId' })
     }
     filter.projectId = query.projectId
-  }
-
-  // User filter
-  if (query.userId) {
-    if (!mongoose.Types.ObjectId.isValid(query.userId as string)) {
-      throw createError({ statusCode: 400, message: 'Invalid userId' })
-    }
-    filter.userId = query.userId
   }
 
   try {

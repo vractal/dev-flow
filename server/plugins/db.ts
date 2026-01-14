@@ -1,4 +1,6 @@
 import mongoose from 'mongoose'
+import { existsSync } from 'fs'
+import { resolve } from 'path'
 
 // Import all models to register them with mongoose
 // This is required for production builds where tree-shaking removes unused imports
@@ -21,13 +23,30 @@ export default defineNitroPlugin(async () => {
     console.log(`[Mongoose] ${collectionName}.${method}`, JSON.stringify(query).slice(0, 200))
   })
 
+  // Build connection options
+  const connectionOptions: mongoose.ConnectOptions = {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 45000,
+  }
+
+  // Load TLS certificate if it exists (for DigitalOcean managed MongoDB)
+  const certPaths = [
+    resolve(process.cwd(), 'ca-certificate-mongo.crt'),
+    resolve('/app', 'ca-certificate-mongo.crt'), // Docker path
+  ]
+
+  for (const certPath of certPaths) {
+    if (existsSync(certPath)) {
+      console.log(`Loading MongoDB TLS certificate from: ${certPath}`)
+      connectionOptions.tls = true
+      connectionOptions.tlsCAFile = certPath
+      break
+    }
+  }
+
   try {
-    await mongoose.connect(config.mongodbUri, {
-      // Connection pool settings
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 45000,
-    })
+    await mongoose.connect(config.mongodbUri, connectionOptions)
     console.log('MongoDB connected successfully')
     console.log('MongoDB connection state:', mongoose.connection.readyState)
   } catch (error) {

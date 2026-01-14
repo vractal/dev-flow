@@ -408,7 +408,7 @@ async function confirmSubfolderFromChild(name: string) {
       order: 0,
     })
     // Expand parent folder using the store action (not direct mutation)
-    if (creatingFolderParent.value && !wikiStore.expandedFolders.has(creatingFolderParent.value)) {
+    if (creatingFolderParent.value && !wikiStore.expandedFolders[creatingFolderParent.value]) {
       wikiStore.toggleFolder(creatingFolderParent.value)
     }
     creatingFolder.value = false

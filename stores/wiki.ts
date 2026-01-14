@@ -1,6 +1,15 @@
 import { defineStore } from 'pinia'
 import { useDatabase, type DBNote, type DBFolder } from '~/composables/useDatabase'
 
+// Helper to safely get auth - avoids calling useAuth() inside actions
+function getAuth() {
+  try {
+    return useAuth()
+  } catch {
+    return null
+  }
+}
+
 // Child item in a folder (HyperFolder style)
 export interface IFolderChild {
   item: string
@@ -74,7 +83,7 @@ interface OrgWikiData {
 export interface WikiState {
   byOrg: Record<string, OrgWikiData>
   currentOrgId: string | null
-  expandedFolders: Set<string>
+  expandedFolders: Record<string, boolean>
   selectedItem: { type: 'folder' | 'note'; id: string } | null
   loadingByOrg: Record<string, boolean>
   homeNoteId: string | null
@@ -185,7 +194,7 @@ export const useWikiStore = defineStore('wiki', {
   state: (): WikiState => ({
     byOrg: {},
     currentOrgId: null,
-    expandedFolders: new Set(),
+    expandedFolders: {},
     selectedItem: null,
     loadingByOrg: {},
     homeNoteId: null,
@@ -345,7 +354,7 @@ export const useWikiStore = defineStore('wiki', {
     setCurrentOrg(orgId: string) {
       if (this.currentOrgId !== orgId) {
         this.currentOrgId = orgId
-        this.expandedFolders = new Set()
+        this.expandedFolders = {}
         this.selectedItem = null
       }
     },
@@ -824,27 +833,22 @@ export const useWikiStore = defineStore('wiki', {
     },
 
     toggleFolder(id: string) {
-      // Create new Set to ensure reactivity triggers
-      const newSet = new Set(this.expandedFolders)
-      if (newSet.has(id)) {
-        newSet.delete(id)
+      if (this.expandedFolders[id]) {
+        delete this.expandedFolders[id]
       } else {
-        newSet.add(id)
+        this.expandedFolders[id] = true
       }
-      this.expandedFolders = newSet
     },
 
     expandToNote(noteId: string) {
       const note = this.notes.find(n => n.id === noteId)
       if (note?.folder) {
-        const newSet = new Set(this.expandedFolders)
         let currentId: string | null = note.folder
         while (currentId) {
-          newSet.add(currentId)
+          this.expandedFolders[currentId] = true
           const folder = this.folders.find(f => f.id === currentId)
           currentId = folder?.parent || null
         }
-        this.expandedFolders = newSet
       }
     },
 
@@ -864,10 +868,10 @@ export const useWikiStore = defineStore('wiki', {
       if (!orgId) return
 
       // Save to database
-      const { user, updateSettings } = useAuth()
-      if (user.value) {
-        const currentHomeNotes = user.value.settings?.wikiHomeNotes || {}
-        await updateSettings({
+      const auth = getAuth()
+      if (auth?.user.value) {
+        const currentHomeNotes = auth.user.value.settings?.wikiHomeNotes || {}
+        await auth.updateSettings({
           wikiHomeNotes: { ...currentHomeNotes, [orgId]: noteId },
         })
       }
@@ -880,11 +884,11 @@ export const useWikiStore = defineStore('wiki', {
       this.homeNoteId = null
 
       // Remove from database
-      const { user, updateSettings } = useAuth()
-      if (user.value) {
-        const currentHomeNotes = { ...(user.value.settings?.wikiHomeNotes || {}) }
+      const auth = getAuth()
+      if (auth?.user.value) {
+        const currentHomeNotes = { ...(auth.user.value.settings?.wikiHomeNotes || {}) }
         delete currentHomeNotes[orgId]
-        await updateSettings({
+        await auth.updateSettings({
           wikiHomeNotes: currentHomeNotes,
         })
       }
@@ -892,13 +896,13 @@ export const useWikiStore = defineStore('wiki', {
 
     loadHomeNote(organizationId: string) {
       // Load from user settings (database)
-      const { user } = useAuth()
-      if (user.value?.settings) {
-        const homeNotes = user.value.settings.wikiHomeNotes
+      const auth = getAuth()
+      if (auth?.user.value?.settings) {
+        const homeNotes = auth.user.value.settings.wikiHomeNotes
         if (homeNotes?.[organizationId]) {
           this.homeNoteId = homeNotes[organizationId]
         }
-        const dashboardNotes = user.value.settings.wikiDashboardNotes
+        const dashboardNotes = auth.user.value.settings.wikiDashboardNotes
         if (dashboardNotes?.[organizationId]) {
           this.dashboardNoteIds = dashboardNotes[organizationId]
         } else {
@@ -927,10 +931,10 @@ export const useWikiStore = defineStore('wiki', {
       if (!orgId) return
 
       // Save to database
-      const { user, updateSettings } = useAuth()
-      if (user.value) {
-        const currentDashboardNotes = user.value.settings?.wikiDashboardNotes || {}
-        await updateSettings({
+      const auth = getAuth()
+      if (auth?.user.value) {
+        const currentDashboardNotes = auth.user.value.settings?.wikiDashboardNotes || {}
+        await auth.updateSettings({
           wikiDashboardNotes: { ...currentDashboardNotes, [orgId]: this.dashboardNoteIds },
         })
       }
@@ -945,8 +949,8 @@ export const useWikiStore = defineStore('wiki', {
     },
 
     getHomeNoteId(organizationId: string): string | null {
-      const { user } = useAuth()
-      return user.value?.settings?.wikiHomeNotes?.[organizationId] || null
+      const auth = getAuth()
+      return auth?.user.value?.settings?.wikiHomeNotes?.[organizationId] || null
     },
 
     isFolderDescendant(targetFolderId: string, parentFolderId: string): boolean {
